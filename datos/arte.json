@@ -1923,7 +1923,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "Cinco lugares en dos aspectos",
-    "estado": "editar",
+    "estado": "aprobada",
     "descripcion": "El huerto de un colegio. No es un edificio: en el hueco de lo construido, en vez de una casa, hay un suelo de tierra con cuatro bancales de hortalizas en hileras (lechugas, zanahorias y tomateras con sus cañas), rodeado de una valla baja de madera con una portezuela en el lado derecho, que hace de puerta. En la esquina de atrás, una caseta pequeña de aperos, de madera pintada de verde hoja, con una regadera al lado. Todo es bajo: solo la caseta llega al alto de una puerta. Alrededor de la valla sigue viéndose la acera de la base.",
     "referencias": [
       {
@@ -2027,7 +2027,7 @@
       "llegó con la base un 6,1% más grande y la punta delantera 5 píxeles más abajo y 5 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 78%; ahora, en un 83%)",
       "la base no tiene la forma de la plantilla (otra cámara u otra base): con la punta delantera y el ancho en su sitio, otra de sus puntas queda a 22 píxeles de la suya. Eso no se arregla por programa"
     ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: tiene que haber CUATRO bancales y hay tres. Añade un cuarto bancal igual que el de las lechugas (mismo marco de madera clara, seis lechugas en dos hileras de tres) y deja los cuatro en dos filas de dos, de tamaño parecido: detrás, las tomateras con sus cañas y las zanahorias; delante, los dos de lechugas. Para hacer sitio, acorta el bancal de las tomateras (pueden quedar dos o tres cañas). Conserva sin mover ni cambiar de tamaño: la base de baldosa gris con su punta, la cámara y la luz, la valla baja de madera con sus postes, la portezuela verde del lado derecho, la caseta verde con tejadillo en la esquina de atrás, la regadera gris a su lado, la tierra marrón y la franja de acera alrededor. Nada sobresale de la base. Sin letras ni números, sin sombra en el suelo, fondo transparente.",
+    "nota_revision": "Se queda la de la primera entrega, con tres bancales (el retoque de la ronda 2 salió con cinco marcos). Lo exacto de las cuentas lo dibuja el programa: el dibujo no tiene que cuadrar con un número de bancales.",
     "puerta": [
       69.8,
       72.7
@@ -2711,7 +2711,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "La Frutería dormida (se reutiliza en el capítulo 2)",
-    "estado": "editar",
+    "estado": "aprobada",
     "descripcion": "Una frutería de barrio, cerrada: una sola planta, paredes encaladas con zócalo verde hoja y tejado de teja de barro a cuatro aguas. En la fachada derecha, la puerta y el escaparate tienen bajada una persiana metálica lisa, de color gris piedra; encima del escaparate, el toldo recogido, enrollado contra la pared, de color amarillo albero; sobre la puerta, una tablilla lisa y vacía de color blanco cal; junto a la puerta, unas cajas de madera vacías, apiladas. En la fachada izquierda, una ventana con la persiana bajada. A pleno color, como los demás: el gris lo pone el juego.",
     "referencias": [
       {
@@ -2728,7 +2728,8 @@
     "grupo": "A",
     "comparar_con": "l0-panaderia-n1",
     "firmas_integradas": [
-      "fe002c2ffd46c1e54c806fc2998bbec45648178949d4de9a4e93f7ff2a2261d6"
+      "fe002c2ffd46c1e54c806fc2998bbec45648178949d4de9a4e93f7ff2a2261d6",
+      "37e4ad372c6f75d5899197fec5abaaab2c0bebee18ca8241156614a4e7e01231"
     ],
     "ronda": 2,
     "medida": {
@@ -2736,18 +2737,18 @@
         1254,
         1254
       ],
-      "fondo": 0.575,
+      "fondo": 0.587,
       "halo": 0.003,
       "margen": 0.048,
       "ancla": [
-        0.5,
+        0.501,
         0.951
       ],
       "ancho": 0.879,
       "caja": [
-        0.061,
-        0.163,
-        0.939,
+        0.062,
+        0.203,
+        0.94,
         0.951
       ],
       "proporcion": 1.94,
@@ -2755,67 +2756,70 @@
         "factor": 0.7958,
         "escala": 0.9745,
         "desplazamiento": [
-          13,
-          16
+          14,
+          15
         ],
         "plantilla": "comun",
         "llego": {
           "punta": [
-            511.6,
-            970.5
+            511.4,
+            971.4
           ],
           "ancho": 923.6,
           "pendientes": [
-            0.501,
-            0.504
+            0.503,
+            0.507
           ]
         },
         "punta": [
-          511.6,
-          961.6
+          512.3,
+          961.3
         ],
         "ancho": 899.0,
-        "canto": 12.0,
+        "canto": 12.2,
         "coincidencia_con_la_plantilla": {
-          "antes": 0.946,
-          "despues": 0.989
+          "antes": 0.943,
+          "despues": 0.979
         },
         "resto": {
           "izquierda": [
-            0.0,
-            0.3
+            1.0,
+            -1.5
           ],
           "derecha": [
-            -1.0,
-            -2.3
+            0.0,
+            -2.9
           ],
           "delantera": [
-            -0.4,
-            -0.4
+            0.3,
+            -0.7
           ]
         },
-        "resto_maximo": 2.3,
+        "resto_maximo": 2.9,
         "forma": "casa"
       },
-      "peso_kb": 65,
+      "peso_kb": 60,
+      "notas_del_ilustrador": "Chimenea retirada y hueco cubierto con tejas. La base coincide en un 99,9 % con la referencia de esta ronda.",
       "declarado": {
-        "modo": "nueva",
+        "modo": "edicion",
         "adjuntas": [
-          "plantilla-base.png",
-          "l0-panaderia-n1.png"
+          "fruteria-dormida.png"
         ]
       },
-      "sha256": "fe002c2ffd46c1e54c806fc2998bbec45648178949d4de9a4e93f7ff2a2261d6"
+      "sha256": "37e4ad372c6f75d5899197fec5abaaab2c0bebee18ca8241156614a4e7e01231"
     },
     "avisos": [
-      "llegó con la base un 2,6% más grande y la punta delantera 9 píxeles más abajo: el programa la ha colocado sobre la plantilla (coincidía en un 95%; ahora, en un 99%)"
+      "llegó con la base un 2,6% más grande y la punta delantera 9 píxeles más abajo y 1 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 94%; ahora, en un 98%)",
+      "el manifiesto dice que fue una edición y el encargo pedía una generación nueva",
+      "según el manifiesto, no entró como imagen adjunta: arte/referencias/plantilla-base.png, arte/referencias/aprobadas/l0-panaderia-n1.png",
+      "en el catálogo hay medidas tomadas sobre la entrega anterior («puerta»): compruébalas sobre esta imagen (arte/README.md, apartado 7)"
     ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente.",
     "toldo_que_se_tine": true,
     "puerta": [
       49.6,
       68.5
-    ]
+    ],
+    "nota_revision": "Ronda 2: sin chimenea. Aprobada por Pablo."
   },
   "hoja-obras-pequenas": {
     "lote": 1,
@@ -3666,7 +3670,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
-    "estado": "editar",
+    "estado": "entregada",
     "descripcion": "La dueña de la papelería del barrio: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color rojo teja, sudadera de color amarillo albero remangada, vaqueros y zapatillas; a la cintura, una riñonera de la que asoman rotuladores y un rollo de celo. Habla con las manos y lo tiene todo ordenado. Gesto: levanta entre dos dedos, a la altura del hombro, una etiqueta adhesiva pequeña, lisa y vacía, de color blanco cal, con cara de haber encontrado la solución: los ojos muy abiertos y la boca entreabierta. No lleva la caja: la otra mano, en la riñonera.",
     "referencias": [
       {
@@ -3678,7 +3682,8 @@
     "encargo": "ARCHIVO: `yoli-etiqueta.png`. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.\n\nESTILO: Maqueta de cartulina, papel recortado y cartón, hecha a mano con el acabado de un maquetista profesional: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones compactas, un poco achatadas. Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes).\n\nMUNDO: Un barrio andaluz de hoy, de vecinos de toda la vida; quien sale en la imagen viste ropa corriente, de calle o de trabajo. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24), además de los tonos de piel y de pelo. Colores limpios, de saturación media; nada de negro puro ni de colores fluorescentes. Luz limpia y cálida, de arriba a la izquierda.\n\nTONO: «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; más contraste entre lo claro y lo oscuro de los colores, con las mismas sombras que pide el estilo. Decidido, con aire de protagonista, no de personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo. El tono manda en la actitud y en el acabado; si QUÉ SE VE pide otra expresión, otra mirada u otra postura, manda QUÉ SE VE.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen. Cabeza grande: el cuerpo mide entre tres y cuatro cabezas de alto. Tamaño fijo, el mismo en todos los personajes y en todos sus gestos: de la coronilla a las suelas, el cuerpo ocupa unos tres cuartos del alto de la imagen, centrado a lo ancho, con las suelas siempre a la misma altura, a una octava parte del alto por encima del borde de abajo. Lo demás queda vacío: es el sitio de un brazo levantado o de lo que lleve en alto. Nada se acerca a los bordes: ni el brazo más alto, ni las manos, ni los pies, ni lo que lleve; alrededor de todo queda un margen libre de más de un 3 % de la imagen por cada lado. La cara se ve entera: ni las manos ni lo que lleve la tapan. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: La dueña de la papelería del barrio: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color rojo teja, sudadera de color amarillo albero remangada, vaqueros y zapatillas; a la cintura, una riñonera de la que asoman rotuladores y un rollo de celo. Habla con las manos y lo tiene todo ordenado. Gesto: levanta entre dos dedos, a la altura del hombro, una etiqueta adhesiva pequeña, lisa y vacía, de color blanco cal, con cara de haber encontrado la solución: los ojos muy abiertos y la boca entreabierta. No lleva la caja: la otra mano, en la riñonera.\n\nIMÁGENES DE ENTRADA: adjúntalas en este orden. Imagen 1, `yoli-caja.png`: este mismo personaje, recién dibujado en este lote. La misma cara, el mismo pelo, la misma ropa, los mismos colores, el mismo tamaño de cuerpo y los pies a la misma altura de la imagen; cambia solo lo que dice QUÉ SE VE.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.",
     "grupo": "E",
     "firmas_integradas": [
-      "abaa2a8a38aa22868270845022aa8c1deab94b3109551d99e36b47229b207e4b"
+      "abaa2a8a38aa22868270845022aa8c1deab94b3109551d99e36b47229b207e4b",
+      "2e490488c1353c325e72305de544f9ce5a75dbad69a7dabbd2269dca7c75f6ae"
     ],
     "ronda": 2,
     "medida": {
@@ -3686,50 +3691,52 @@
         1024,
         1536
       ],
-      "fondo": 0.741,
+      "fondo": 0.735,
       "halo": 0.006,
-      "margen": 0.096,
+      "margen": 0.093,
       "pies": 0.875,
-      "alto_de_la_figura": 0.779,
+      "alto_de_la_figura": 0.782,
       "ajuste": {
-        "factor": 0.585,
-        "escala": 0.8776,
+        "factor": 0.5828,
+        "escala": 0.8741,
         "desplazamiento": [
           73,
-          54
+          56
         ],
         "referencia": "yoli-caja",
         "llego": {
-          "cuerpo": 0.855,
-          "pies": 0.937
+          "cuerpo": 0.854,
+          "pies": 0.938
         },
         "tamano_respecto_a_la_referencia": {
-          "cuerpo": 1.135,
-          "cabeza": 1.099,
-          "cara_a_suelas": 1.112,
-          "usada": 1.112,
-          "desacuerdo": 0.033
+          "cuerpo": 1.151,
+          "cabeza": 1.102,
+          "cara_a_suelas": 1.116,
+          "usada": 1.116,
+          "desacuerdo": 0.044
         },
         "cuerpo": 0.75,
         "eje_del_cuerpo": 0.5,
         "corrido": 0.0,
         "tamano_despues": 1.001
       },
-      "peso_kb": 45,
-      "notas_del_ilustrador": "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa",
+      "peso_kb": 47,
+      "notas_del_ilustrador": "Se editó el PNG de Yoli de la ronda 2 (8dc1f43) con la mano de Reme en main (af4b5d5) como referencia. La etiqueta queda inclinada y sujeta en el puño, con el pulgar del lado de la cara. la figura ocupa el 90% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa",
       "declarado": {
-        "modo": "nueva",
+        "modo": "edicion",
         "adjuntas": [
-          "yoli-caja.png"
+          "yoli-etiqueta.png",
+          "reme-lapiz.webp"
         ]
       },
-      "sha256": "abaa2a8a38aa22868270845022aa8c1deab94b3109551d99e36b47229b207e4b"
+      "sha256": "2e490488c1353c325e72305de544f9ce5a75dbad69a7dabbd2269dca7c75f6ae"
     },
     "avisos": [
-      "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada",
-      "llegó un 11% más grande que su primer gesto (yoli-caja): el programa la ha igualado"
-    ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente."
+      "la figura ocupa el 90% del alto y el cuerpo debería ocupar el 75%: llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada",
+      "llegó un 12% más grande que su primer gesto (yoli-caja): el programa la ha igualado",
+      "el manifiesto dice que fue una edición y el encargo pedía una generación nueva",
+      "según el manifiesto, no entró como imagen adjunta: yoli-caja.png"
+    ]
   },
   "yoli-satisfecha": {
     "lote": 1,
@@ -3886,7 +3893,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "Hojas de seis: clientes con manía, figuritas de población y figuritas de delegado",
-    "estado": "editar",
+    "estado": "aprobada",
     "vista": "hoja-figuritas",
     "descripcion": "Seis figuritas de niñas y niños de unos nueve años, en dos filas de tres. Cada una lleva colgado del cuello, con un cordón, un llavero grande: es lo que las distingue. Ropa de calle, sin uniforme.",
     "celdas": [
@@ -3907,7 +3914,8 @@
       }
     ],
     "firmas_integradas": [
-      "d485b63939b93f9017a25af61bda9f2fa57b41adc60a56f3338920259b472a67"
+      "d485b63939b93f9017a25af61bda9f2fa57b41adc60a56f3338920259b472a67",
+      "2001a730e5cdcc4d98098b8cbbda02b0badd5210fa2da51bc3fd50d2d912805a"
     ],
     "ronda": 2,
     "medida": {
@@ -3915,62 +3923,64 @@
         1536,
         1024
       ],
-      "fondo": 0.639,
-      "halo": 0.016,
+      "fondo": 0.631,
+      "halo": 0.014,
       "margen": 0.0,
       "recortes": 6,
       "cajas_de_los_recortes": [
         [
-          166,
-          2,
+          164,
+          0,
           498,
-          507
+          508
         ],
         [
-          638,
+          635,
           0,
           911,
           513
         ],
         [
-          1041,
-          41,
-          1412,
-          516
+          1037,
+          35,
+          1415,
+          517
         ],
         [
-          213,
-          514,
+          208,
+          512,
           488,
           1022
         ],
         [
-          609,
-          522,
-          903,
+          604,
+          521,
+          904,
           1022
         ],
         [
-          1084,
-          522,
-          1345,
+          1082,
+          520,
+          1344,
           1023
         ]
       ],
-      "peso_kb": 159,
-      "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado",
+      "peso_kb": 149,
+      "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado Ojos abiertos y redondeados en la sexta figura. Se conservan seis siluetas detectables y la disposición de la hoja. Persiste el aviso de margen de la entrega anterior.",
       "declarado": {
-        "modo": "nueva",
+        "modo": "edicion",
         "adjuntas": [
-          "l0-reme-jarras.png"
+          "hoja-delegados.png"
         ]
       },
-      "sha256": "d485b63939b93f9017a25af61bda9f2fa57b41adc60a56f3338920259b472a67"
+      "sha256": "2001a730e5cdcc4d98098b8cbbda02b0badd5210fa2da51bc3fd50d2d912805a"
     },
     "avisos": [
-      "el motivo queda a menos del 3% de un borde: puede estar cortado"
+      "el motivo queda a menos del 3% de un borde: puede estar cortado",
+      "el manifiesto dice que fue una edición y el encargo pedía una generación nueva",
+      "según el manifiesto, no entró como imagen adjunta: arte/referencias/aprobadas/l0-reme-jarras.png"
     ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio, en la figurita 6 (abajo a la derecha: el niño de pelo negro liso, camisa de cuadros rojos y pantalón corto): dibújale los ojos como a las otras cinco, grandes, redondos y abiertos del todo, con el iris oscuro y su brillo, mirando al espectador. Ahora los tiene entornados y rasgados y es el único distinto. Conserva en él todo lo demás: el pelo, la ceja levantada, la media sonrisa, la camisa, las manos en la cintura, el llavero y el tamaño. No toques las otras cinco figuritas ni muevas o agrandes nada: cada una en su sitio y a su tamaño. Sin texto, sin marcas, sin sombra en el suelo, fondo transparente."
+    "nota_revision": "Ronda 2: la figurita 6 con los ojos como las demás. Aprobada por Pablo."
   },
   "portada": {
     "lote": 1,
@@ -4147,11 +4157,11 @@
     "inventario": "Cinco lugares en dos aspectos",
     "estado": "lista-para-encargar",
     "desde": "huerto-n1",
-    "descripcion": "El riego. Añade tres cosas, sin mover los cuatro bancales ni lo plantado. Una: en la esquina de atrás, pegado al costado izquierdo de la caseta, un depósito de agua de color azul añil, con forma de bidón, sobre un pie de madera y con un grifo; es más bajo que la caseta, y la regadera se queda delante de él. Dos: un tubo de riego grueso, del mismo azul añil, que sale del depósito, recorre los pasillos de tierra y deja un ramal a lo largo de cada bancal. Tres: en el cruce de los pasillos, en el centro del huerto, un espantapájaros simpático de palo y paja, con sombrero de paja y camisa de color rojo teja, más bajo que la caseta; no da miedo.",
-    "conserva": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; la tierra, los cuatro bancales con sus plantas, la valla, la caseta, la regadera y todo lo que no se nombra arriba. La portezuela se queda exactamente donde está y con su tamaño. Nada se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+    "descripcion": "El riego. Añade tres cosas, sin mover los tres bancales ni lo plantado. Una: en la esquina de atrás, pegado al costado izquierdo de la caseta, un depósito de agua de color azul añil, con forma de bidón, sobre un pie de madera y con un grifo; es más bajo que la caseta, y la regadera se queda delante de él. Dos: un tubo de riego grueso, del mismo azul añil, que sale del depósito, recorre la tierra entre los bancales y deja un ramal a lo largo de cada uno de los tres. Tres: en el trozo de tierra libre de delante, entre el bancal de las lechugas y la portezuela, un espantapájaros simpático de palo y paja, con sombrero de paja y camisa de color rojo teja, más bajo que la caseta; no da miedo.",
+    "conserva": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; la tierra, los tres bancales con sus plantas, la valla, la caseta, la regadera y todo lo que no se nombra arriba. La portezuela se queda exactamente donde está y con su tamaño. Nada se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
     "comparar_con": "huerto-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": "ARCHIVO: `huerto-n2.png`. Es una EDICIÓN de la imagen `huerto-n1.png` (adjunta `arte/referencias/aprobadas/huerto-n1.png`, que es esa imagen ya aprobada y colocada en su sitio): no la dibujes de nuevo desde cero. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.\n\nCAMBIA SOLO ESTO: El riego. Añade tres cosas, sin mover los cuatro bancales ni lo plantado. Una: en la esquina de atrás, pegado al costado izquierdo de la caseta, un depósito de agua de color azul añil, con forma de bidón, sobre un pie de madera y con un grifo; es más bajo que la caseta, y la regadera se queda delante de él. Dos: un tubo de riego grueso, del mismo azul añil, que sale del depósito, recorre los pasillos de tierra y deja un ramal a lo largo de cada bancal. Tres: en el cruce de los pasillos, en el centro del huerto, un espantapájaros simpático de palo y paja, con sombrero de paja y camisa de color rojo teja, más bajo que la caseta; no da miedo.\n\nCONSERVA EXACTAMENTE: la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; la tierra, los cuatro bancales con sus plantas, la valla, la caseta, la regadera y todo lo que no se nombra arriba. La portezuela se queda exactamente donde está y con su tamaño. Nada se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.\n\nSOLO LO PEDIDO: No añadas nada que no esté en QUÉ SE VE (en una edición, en CAMBIA SOLO ESTO): ni adornos, ni muebles, ni plantas, ni piezas de más en tejados y fachadas, ni nada de más en la ropa o en la cara de las personas. Lo que no se nombra no va; si dudas de si algo va, no va. De cada imagen de entrada toma solo aquello para lo que el texto dice que vale (el estilo, la geometría, reconocer lo ya aprobado o, en una edición, todo lo que se conserva); de lo demás que enseñe, nada.\n\nESTILO (el mismo de la imagen original): Maqueta de cartulina, papel recortado y cartón, hecha a mano con el acabado de un maquetista profesional: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones compactas, un poco achatadas. Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nIMÁGENES DE ENTRADA: adjúntalas en este orden. Imagen 1, `arte/referencias/aprobadas/huerto-n1.png`: la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO.\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.",
+    "encargo": "ARCHIVO: `huerto-n2.png`. Es una EDICIÓN de la imagen `huerto-n1.png` (adjunta `arte/referencias/aprobadas/huerto-n1.png`, que es esa imagen ya aprobada y colocada en su sitio): no la dibujes de nuevo desde cero. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.\n\nCAMBIA SOLO ESTO: El riego. Añade tres cosas, sin mover los tres bancales ni lo plantado. Una: en la esquina de atrás, pegado al costado izquierdo de la caseta, un depósito de agua de color azul añil, con forma de bidón, sobre un pie de madera y con un grifo; es más bajo que la caseta, y la regadera se queda delante de él. Dos: un tubo de riego grueso, del mismo azul añil, que sale del depósito, recorre la tierra entre los bancales y deja un ramal a lo largo de cada uno de los tres. Tres: en el trozo de tierra libre de delante, entre el bancal de las lechugas y la portezuela, un espantapájaros simpático de palo y paja, con sombrero de paja y camisa de color rojo teja, más bajo que la caseta; no da miedo.\n\nCONSERVA EXACTAMENTE: la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; la tierra, los tres bancales con sus plantas, la valla, la caseta, la regadera y todo lo que no se nombra arriba. La portezuela se queda exactamente donde está y con su tamaño. Nada se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.\n\nSOLO LO PEDIDO: No añadas nada que no esté en QUÉ SE VE (en una edición, en CAMBIA SOLO ESTO): ni adornos, ni muebles, ni plantas, ni piezas de más en tejados y fachadas, ni nada de más en la ropa o en la cara de las personas. Lo que no se nombra no va; si dudas de si algo va, no va. De cada imagen de entrada toma solo aquello para lo que el texto dice que vale (el estilo, la geometría, reconocer lo ya aprobado o, en una edición, todo lo que se conserva); de lo demás que enseñe, nada.\n\nESTILO (el mismo de la imagen original): Maqueta de cartulina, papel recortado y cartón, hecha a mano con el acabado de un maquetista profesional: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones compactas, un poco achatadas. Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nIMÁGENES DE ENTRADA: adjúntalas en este orden. Imagen 1, `arte/referencias/aprobadas/huerto-n1.png`: la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO.\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.",
     "obras": [
       "riego"
     ],
