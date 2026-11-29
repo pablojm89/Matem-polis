@@ -12,13 +12,18 @@
   Sirve para lo que una imagen suelta no enseña: el filtro gris, el color de los toldos, la ola de
   color y cómo quedan dos edificios juntos. Lo que se decide se apunta en arte/lote-N/REVISION.md.
 
+  Los toldos: todos llegan de color amarillo albero y la página los TIÑE (no gira el tono). Cada edificio
+  con toldo sale con el color de su tienda y el mando «Color del toldo» prueba los seis. Las funciones que
+  lo hacen (medirToldo, capaDeToldo y tenirToldo) están en el bloque «TEÑIDO DE TOLDOS» del script, escrito
+  para copiarlo al juego tal cual. Hace falta servidor: con file:// el navegador no deja leer los píxeles.
+
   Modo para enseñársela a los alumnos: arte/revision.html?lote=0&alumno=1&orden=231
   Solo las comparaciones, una por pantalla y con sus imágenes en una fila; sin nombres, sin el nombre del
   juego, sin estados ni avisos. «orden» es el orden de los tres estilos para ese alumno (123, 231, 312…):
   salen como A, B y C, y al pie de la página se dice qué estilo es cada letra, para apuntarlo.
 -->
 <style>
-  :root { --tinta: #26324a; --papel: #f6f1e7; --raya: #cfcac0; --acento: #2f4b8f; --giro: 0deg; }
+  :root { --tinta: #26324a; --papel: #f6f1e7; --raya: #cfcac0; --acento: #2f4b8f; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: var(--tinta); background: var(--papel); }
   header, main { max-width: 1400px; margin: 0 auto; padding: 0.8rem; }
@@ -29,15 +34,19 @@
   /* Los mandos pasan a una segunda línea si no caben: en el móvil no se corta ninguno. */
   .mandos { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
   .mandos > * { flex: none; }
-  button, label.giro { font: inherit; padding: 0.55rem 0.8rem; min-height: 44px; border: 2px solid var(--tinta);
+  button, label.mando { font: inherit; padding: 0.55rem 0.8rem; min-height: 44px; border: 2px solid var(--tinta);
            border-radius: 0.5rem; background: #fff; color: var(--tinta); }
   button[aria-pressed="true"] { background: var(--acento); color: #fff; }
-  label.giro { display: flex; gap: 0.5rem; align-items: center; }
+  label.mando { display: flex; gap: 0.5rem; align-items: center; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  label.mando select { font: inherit; color: inherit; min-height: 32px; max-width: 100%; border: 1px solid var(--tinta);
+           border-radius: 0.3rem; background: #fff; }
+  /* La muestra del color elegido: un cuadrado al lado del nombre (el color nunca va sin su nombre). */
+  .muestra { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--tinta); border-radius: 0.2rem; vertical-align: -0.12em; }
   @media (max-width: 760px) {
     .barra { padding: 0.3rem 0.5rem; }
     .mandos { gap: 0.3rem; }
-    button, label.giro { font-size: 0.9rem; padding: 0.35rem 0.55rem; min-height: 40px; }
-    label.giro input { width: 6.5rem; }
+    button, label.mando { font-size: 0.9rem; padding: 0.35rem 0.55rem; min-height: 40px; }
+    label.mando select { max-width: 11rem; }
   }
   /* Una comparación: sus fichas, juntas en una fila que encoge hasta caber entera (sin desplazar de lado);
      en pantallas estrechas, una debajo de otra y a todo el ancho. */
@@ -55,6 +64,7 @@
   body.oscuro .lienzo { background: #2b2f38; }
   .lienzo img { display: block; width: 100%; height: auto; }
   .lienzo .capa { position: absolute; inset: 0; }
+  .lienzo canvas.capa { display: block; width: 100%; height: 100%; }
   .hueco { display: grid; place-items: center; aspect-ratio: 1; white-space: pre-line; border: 3px dashed var(--raya); color: #6b6f78; text-align: center; padding: 1rem; }
   .gris { filter: grayscale(1) brightness(1.05) contrast(0.9); }
   /* La ola de color: debajo, la imagen en gris; encima, la misma a color, que se destapa en círculo desde la puerta. */
@@ -62,9 +72,8 @@
   .ola.suelta .color { transition: clip-path 0.9s ease-in-out; clip-path: circle(105% at var(--px, 65%) var(--py, 75%)); }
   .fundido .color { opacity: 0; }
   .fundido.suelta .color { transition: opacity 0.9s linear; opacity: 1; }
-  .toldo { filter: hue-rotate(var(--giro)); }
-  .ola:not(.suelta) .toldo, .fundido:not(.suelta) .toldo { visibility: hidden; }
-  .suelta .toldo { transition: visibility 0s 0.9s; }
+  /* El toldo teñido es una capa más de la imagen a color (lleva también la clase «color»): la ola y el fundido
+     la destapan a la vez que el resto. En gris se esconde: un lugar dormido enseña el toldo como llega. */
   .superpuesta { opacity: 0.5; }
   .frase { margin: 0.3rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--acento); background: var(--papel); }
   .aviso { margin: 0.3rem 0 0; padding: 0.3rem 0.5rem; border: 2px dashed var(--tinta); font-size: 0.9rem; }
@@ -76,7 +85,7 @@
            background: #fff; border: 3px solid var(--tinta); border-radius: 18px; }
   #medida { font-weight: 700; }
   /* Modo para los alumnos: una comparación por pantalla, con sus imágenes en una fila que cabe entera a lo alto. */
-  body.alumno header, body.alumno label.giro, body.alumno #medida { display: none; }
+  body.alumno header, body.alumno label.mando, body.alumno #medida { display: none; }
   body.alumno h2 { scroll-margin-top: 4.5rem; }
   body.alumno section { min-height: calc(100vh - 4rem); }
   body.alumno .fila { flex-direction: row; justify-content: center; }
@@ -91,7 +100,7 @@
   <button id="b-gris" aria-pressed="false">Ver en gris</button>
   <button id="b-ola">Ola de color</button>
   <button id="b-fundido">Fundido simple</button>
-  <label class="giro">Color del toldo <input id="giro" type="range" min="0" max="330" step="30" value="0"></label>
+  <label class="mando">Color del toldo <select id="toldo-color"></select></label>
   <button id="b-oscuro" aria-pressed="false">Fondo oscuro</button>
   </div>
   <div id="medida"></div>
@@ -99,10 +108,363 @@
 <header>
   <h1 id="titulo">Revisión de arte</h1>
   <p id="resumen"></p>
+  <p id="toldos-medida"></p>
   <div id="pendiente"></div>
 </header>
 <main id="contenido"></main>
 <script type="module">
+// ===== TEÑIDO DE TOLDOS: principio del bloque (se puede copiar al juego tal cual) =====================
+// Qué hace: encuentra el toldo de un edificio (llega siempre de color amarillo albero) y lo pinta del
+// color que se le pida, conservando sus sombras, sus caras y el grano del papel. No toca nada más.
+//
+// Cómo se usa (tres funciones; no dependen de nada de fuera de este bloque):
+//   const toldo = medirToldo(imagen);                 // una vez por imagen: busca el toldo (lo lento)
+//   const capa  = capaDeToldo(toldo, '#2F4B8F');      // un <canvas> del tamaño de la imagen, transparente,
+//                                                     // con SOLO el toldo ya teñido: se pone encima del <img>
+//   capaDeToldo(toldo, '#D05F45', capa);              // cambiar de color: repinta el mismo <canvas> (rápido)
+//   const entera = tenirToldo(imagen, '#2F4B8F');     // o todo de una vez: un <canvas> con el edificio
+//                                                     // entero y el toldo teñido
+// «imagen» es un <img> ya cargado (await imagen.decode()), un <canvas> o un ImageBitmap.
+//
+// Condiciones:
+//   - La imagen tiene que venir del mismo sitio que la página y por http(s). Abierta con file://, o desde
+//     otro servidor sin permiso (CORS), el navegador no deja leer sus píxeles: medirToldo devuelve null.
+//   - Firefox con «resistFingerprinting» activado devuelve píxeles falseados: tampoco sirve ahí.
+//
+// Cómo encuentra el toldo:
+//   1. Marca los píxeles de color amarillo albero (por tono, saturación y claridad).
+//   2. Los junta en manchas de píxeles que se tocan. El color solo no basta: los alféizares y la repisa
+//      del escaparate son del mismo amarillo. Lo que los separa del toldo es que no lo tocan.
+//   3. Sin más datos, el toldo es la mancha grande que queda más arriba (va siempre sobre el escaparate).
+//      Si se le da una zona (opciones.zonas: polígonos en tantos por ciento de la imagen, como el campo
+//      «toldos» del catálogo; basta un recuadro holgado), el toldo es la mancha mayor de cada zona.
+//   4. Añade un borde de dos píxeles con peso parcial, para que no quede un filo amarillo en el contorno.
+//   Si dentro de una zona casi nada es amarillo albero (un toldo dibujado de otro color), se tiñe todo lo
+//   que cae dentro del polígono: entonces el polígono tiene que ser el contorno exacto.
+//
+// Cómo tiñe: cada píxel del toldo se pinta con el color pedido multiplicado por lo claro que era ese
+// píxel respecto de la claridad normal del toldo (la mediana). La cara más grande sale del color exacto
+// y las caras en sombra y los pliegues, más oscuros en la misma proporción.
+
+const TOLDO_AJUSTES = Object.freeze({
+  tono: [30, 50],          // grados de tono que cuentan como amarillo albero (el del toldo ronda los 38)
+  saturacion: 0.55,        // saturación mínima (de 0 a 1): deja fuera la pared, que es del mismo tono
+  valor: 0.55,             // claridad mínima (de 0 a 1): deja fuera la madera oscura
+  alfa: 32,                // opacidad mínima (de 0 a 255) para mirar un píxel
+  borde: 2,                // píxeles de borde suavizado alrededor de la mancha
+  bordeTono: [27, 105],    // en el borde entran también las mezclas con sombra (más rojizas) y con verde
+  grande: 0.25,            // una mancha es «grande» si mide al menos esta parte de la mayor
+  minimo: 0.001,           // y un toldo ocupa al menos esta parte de la imagen
+  porContorno: 0.30,       // si en una zona hay menos amarillo que esta parte, se tiñe la zona entera
+});
+
+/** '#RRGGBB' o [r, g, b]  →  [r, g, b] */
+function colorDeToldo(color) {
+  if (Array.isArray(color)) return color.slice(0, 3).map(Number);
+  const n = parseInt(String(color).replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** ¿Está el punto dentro del polígono? (polígono en píxeles: [[x, y], ...]) */
+function dentroDePoligono(x, y, poligono) {
+  let dentro = false;
+  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i, i += 1) {
+    const [xi, yi] = poligono[i];
+    const [xj, yj] = poligono[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+
+/**
+ * Busca el toldo en los píxeles de una imagen. No necesita navegador: sirve también en pruebas con Node.
+ * @param {Uint8ClampedArray} px  píxeles RGBA, fila a fila (como ImageData.data)
+ * @param {number} ancho
+ * @param {number} alto
+ * @param {{zonas?: number[][][], ajustes?: object}} [opciones]
+ * @returns {null | {ancho, alto, caja: number[], base: Uint8ClampedArray, pesos: Uint8Array, claridad: number,
+ *                   medio: number[], pixeles: number, manchas: number, porContorno: boolean}}
+ *   caja = [x, y, ancho, alto] del toldo con su borde; base = los píxeles originales de la caja;
+ *   pesos = por cada píxel de la caja, 0 si no es toldo, 255 si lo es y de 1 a 254 si es del borde;
+ *   claridad = la claridad normal del toldo (de 0 a 255) y medio = su color a esa claridad.
+ */
+function medirToldoEnPixeles(px, ancho, alto, opciones = {}) {
+  const a = { ...TOLDO_AJUSTES, ...(opciones.ajustes ?? {}) };
+  const total = ancho * alto;
+  // Tono, saturación y valor de un píxel amarillento (rojo ≥ verde > azul); cualquier otro no es albero.
+  const esAlbero = (i) => {
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    if (px[i + 3] < a.alfa || r < g || g <= b) return false;
+    const tono = (60 * (g - b)) / (r - b);
+    return tono >= a.tono[0] && tono <= a.tono[1] && (r - b) / r >= a.saturacion && r / 255 >= a.valor;
+  };
+  const zonas = (opciones.zonas ?? []).map((z) => z.map(([x, y]) => [(x / 100) * ancho, (y / 100) * alto]));
+  const elegido = new Uint8Array(total);   // 1 = es toldo (la mancha elegida, o la zona entera)
+  let porContorno = false;
+  let manchas = 0;
+
+  // Las manchas de una región: marca[] vale 1 en los píxeles albero sin visitar y 2 en los visitados.
+  const marca = new Uint8Array(total);
+  const pila = new Int32Array(total);
+  const recorrer = (semilla, alElegir) => {   // rellena una mancha desde un píxel; devuelve su tamaño y su altura media
+    let n = 0, sumaY = 0, tope = 0;
+    pila[tope++] = semilla;
+    marca[semilla] = alElegir ? 3 : 2;
+    while (tope) {
+      const p = pila[--tope];
+      const x = p % ancho, y = (p - x) / ancho;
+      n += 1; sumaY += y;
+      if (alElegir) elegido[p] = 1;
+      const desde = alElegir ? 2 : 1, a2 = alElegir ? 3 : 2;
+      if (x > 0 && marca[p - 1] === desde) { marca[p - 1] = a2; pila[tope++] = p - 1; }
+      if (x < ancho - 1 && marca[p + 1] === desde) { marca[p + 1] = a2; pila[tope++] = p + 1; }
+      if (y > 0 && marca[p - ancho] === desde) { marca[p - ancho] = a2; pila[tope++] = p - ancho; }
+      if (y < alto - 1 && marca[p + ancho] === desde) { marca[p + ancho] = a2; pila[tope++] = p + ancho; }
+    }
+    return { semilla, n, y: sumaY / n };
+  };
+  const manchasDe = (x0, y0, x1, y1, vale) => {   // todas las manchas albero de un recuadro
+    const lista = [];
+    for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) {
+      const p = y * ancho + x;
+      if (marca[p] === 0 && esAlbero(p * 4) && (!vale || vale(x, y))) marca[p] = 1;
+    }
+    for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) {
+      const p = y * ancho + x;
+      if (marca[p] === 1) lista.push(recorrer(p, false));
+    }
+    return lista;
+  };
+
+  if (!zonas.length) {
+    // Sin zona: de las manchas grandes, la que queda más arriba.
+    const lista = manchasDe(0, 0, ancho, alto, null);
+    const mayor = Math.max(0, ...lista.map((m) => m.n));
+    const grandes = lista.filter((m) => m.n >= a.grande * mayor && m.n >= a.minimo * total);
+    if (!grandes.length) return null;
+    grandes.sort((m1, m2) => m1.y - m2.y);
+    recorrer(grandes[0].semilla, true);
+    manchas = 1;
+  } else {
+    for (const zona of zonas) {
+      const xs = zona.map((p) => p[0]), ys = zona.map((p) => p[1]);
+      const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(ancho, Math.ceil(Math.max(...xs)) + 1);
+      const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(alto, Math.ceil(Math.max(...ys)) + 1);
+      const enZona = (x, y) => dentroDePoligono(x + 0.5, y + 0.5, zona);
+      const lista = manchasDe(x0, y0, x1, y1, enZona);
+      let dentro = 0, albero = 0;
+      for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) {
+        if (px[(y * ancho + x) * 4 + 3] >= a.alfa && enZona(x, y)) dentro += 1;
+      }
+      lista.forEach((m) => { albero += m.n; });
+      if (!dentro) continue;
+      if (albero < a.porContorno * dentro) {
+        // Un toldo que no es amarillo albero: vale todo lo que cae dentro del contorno.
+        porContorno = true;
+        for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) {
+          const p = y * ancho + x;
+          if (px[p * 4 + 3] > 0 && enZona(x, y)) elegido[p] = 1;
+        }
+      } else {
+        lista.sort((m1, m2) => m2.n - m1.n);
+        recorrer(lista[0].semilla, true);
+      }
+      manchas += 1;
+    }
+    if (!manchas) return null;
+  }
+
+  // La caja del toldo, con sitio para el borde.
+  let cx0 = ancho, cy0 = alto, cx1 = -1, cy1 = -1, cuantos = 0;
+  for (let p = 0; p < total; p += 1) {
+    if (!elegido[p]) continue;
+    const x = p % ancho, y = (p - x) / ancho;
+    if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y;
+    cuantos += 1;
+  }
+  if (!cuantos) return null;
+  const margen = a.borde + 2;   // el borde y, por fuera, dos píxeles más para medir el color de lo de al lado
+  cx0 = Math.max(0, cx0 - margen); cy0 = Math.max(0, cy0 - margen);
+  cx1 = Math.min(ancho - 1, cx1 + margen); cy1 = Math.min(alto - 1, cy1 + margen);
+  const cw = cx1 - cx0 + 1, ch = cy1 - cy0 + 1;
+  const base = new Uint8ClampedArray(cw * ch * 4);   // los píxeles originales de la caja
+  const pesos = new Uint8Array(cw * ch);             // 255 = toldo; de 1 a 254 = borde (parte de toldo que lleva)
+  const cuenta = new Uint32Array(256);
+  const luzDe = (i) => (77 * px[i] + 150 * px[i + 1] + 29 * px[i + 2]) >> 8;
+  for (let y = 0; y < ch; y += 1) {
+    const desde = ((y + cy0) * ancho + cx0) * 4;
+    base.set(px.subarray(desde, desde + cw * 4), y * cw * 4);
+    for (let x = 0; x < cw; x += 1) {
+      const p = (y + cy0) * ancho + x + cx0;
+      if (elegido[p]) { pesos[y * cw + x] = 255; cuenta[luzDe(p * 4)] += 1; }
+    }
+  }
+  // La claridad normal del toldo (la mediana de sus píxeles) y el color que tiene a esa claridad.
+  let claridad = 0;
+  for (let l = 0, suma = 0; l < 256; l += 1) { suma += cuenta[l]; if (suma * 2 >= cuantos) { claridad = l; break; } }
+  const medio = [0, 0, 0];
+  let deMedio = 0;
+  for (let q = 0; q < cw * ch; q += 1) {
+    if (pesos[q] !== 255) continue;
+    const l = (77 * base[q * 4] + 150 * base[q * 4 + 1] + 29 * base[q * 4 + 2]) >> 8;
+    if (Math.abs(l - claridad) > 4) continue;
+    medio[0] += base[q * 4]; medio[1] += base[q * 4 + 1]; medio[2] += base[q * 4 + 2]; deMedio += 1;
+  }
+  for (let k = 0; k < 3; k += 1) medio[k] = Math.round(medio[k] / Math.max(1, deMedio));
+
+  if (!porContorno) {
+    const vecinos = (x, y, vale) => {   // cuántos de los ocho píxeles de alrededor cumplen
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+        const xx = x + dx, yy = y + dy;
+        if ((dx || dy) && xx >= 0 && yy >= 0 && xx < cw && yy < ch && vale(yy * cw + xx)) n += 1;
+      }
+      return n;
+    };
+    const libre = (x, y) => {   // un píxel de la caja que no es toldo ni de otra mancha amarilla, y se ve
+      const p = (y + cy0) * ancho + x + cx0;
+      return !pesos[y * cw + x] && !marca[p] && px[p * 4 + 3] > 0;
+    };
+    // Los pliegues: rayas finas de sombra dentro del toldo, demasiado oscuras o rojizas para haber entrado
+    // por su color. Un píxel rodeado de toldo por casi todos lados es toldo.
+    for (let vuelta = 0; vuelta < 2; vuelta += 1) {
+      const nuevos = [];
+      for (let y = 0; y < ch; y += 1) for (let x = 0; x < cw; x += 1) {
+        if (libre(x, y) && vecinos(x, y, (q) => pesos[q] === 255) >= 5) nuevos.push(y * cw + x);
+      }
+      nuevos.forEach((q) => { pesos[q] = 255; });
+    }
+    // El borde: los píxeles pegados al toldo son mezcla de toldo y de lo de al lado (pared, sombra, marco).
+    // Primero se anota a qué distancia del toldo queda cada uno (1, 2…), sin mirar su color.
+    const lejos = new Uint8Array(cw * ch);
+    for (let d = 1; d <= margen; d += 1) {
+      const nuevos = [];
+      for (let y = 0; y < ch; y += 1) for (let x = 0; x < cw; x += 1) {
+        const q = y * cw + x;
+        if (!pesos[q] && !lejos[q] && vecinos(x, y, (v) => pesos[v] === 255 || (lejos[v] && lejos[v] < d))) nuevos.push(q);
+      }
+      nuevos.forEach((q) => { lejos[q] = d; });
+    }
+    // La viveza de color (el canal mayor menos el menor) de lo que rodea al toldo, medida justo por fuera
+    // del borde: casi todo es pared, que es del tono del albero pero mucho más pálida. Se toma un valor bajo
+    // (el del primer cuarto), para que los marcos y las sombras no cuenten.
+    const vivezaDe = (i) => Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]);
+    const fuera = [];
+    for (let y = 0; y < ch; y += 1) for (let x = 0; x < cw; x += 1) {
+      if (lejos[y * cw + x] > a.borde && libre(x, y)) fuera.push(vivezaDe(((y + cy0) * ancho + x + cx0) * 4));
+    }
+    fuera.sort((v1, v2) => v1 - v2);
+    const pared = (fuera.length ? fuera[fuera.length >> 2] : 0) + 6;
+    const toldoVivo = Math.max(pared + 1, Math.max(...medio) - Math.min(...medio));
+    // De cada píxel del borde, la parte que lleva de toldo: la viveza que le sobra respecto de la pared.
+    for (let y = 0; y < ch; y += 1) for (let x = 0; x < cw; x += 1) {
+      const q = y * cw + x;
+      if (!lejos[q] || lejos[q] > a.borde || !libre(x, y)) continue;
+      const i = ((y + cy0) * ancho + x + cx0) * 4;
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      if (b > r || b > g || (r === b && g === b)) continue;          // ni azulado ni gris
+      const tono = r >= g ? (60 * (g - b)) / (r - b) : 120 - (60 * (r - b)) / (g - b);
+      if (tono < a.bordeTono[0] || tono > a.bordeTono[1]) continue;  // ni rojo ni verde puro
+      const parte = (vivezaDe(i) - pared) / (toldoVivo - pared);
+      if (parte > 0) pesos[q] = Math.max(1, Math.min(254, Math.round(parte * 254)));
+    }
+  }
+  return { ancho, alto, caja: [cx0, cy0, cw, ch], base, pesos, claridad, medio, pixeles: cuantos, manchas, porContorno };
+}
+
+/**
+ * Pinta el toldo de un color sobre un trozo de píxeles RGBA del tamaño de su caja (transparente fuera
+ * del toldo). No necesita navegador.
+ * @param {object} toldo  lo que devuelve medirToldo
+ * @param {string|number[]} color  '#RRGGBB' o [r, g, b]
+ * @param {Uint8ClampedArray} [salida]  donde escribir (ancho × alto de la caja × 4)
+ */
+function pixelesDeToldo(toldo, color, salida) {
+  const [, , cw, ch] = toldo.caja;
+  const { base, pesos, medio } = toldo;
+  const out = salida ?? new Uint8ClampedArray(cw * ch * 4);
+  const [r, g, b] = colorDeToldo(color);
+  // Una tabla por canal: el color pedido, multiplicado por la claridad relativa de cada nivel de gris.
+  const tr = new Uint8ClampedArray(256), tg = new Uint8ClampedArray(256), tb = new Uint8ClampedArray(256);
+  for (let l = 0; l < 256; l += 1) {
+    const k = l / Math.max(1, toldo.claridad);
+    tr[l] = r * k; tg[l] = g * k; tb[l] = b * k;
+  }
+  // En el borde, a cada píxel se le cambia solo su parte de toldo: se le suma esa parte de la diferencia
+  // entre el color pedido y el color que tenía el toldo. Lo que lleva de pared o de sombra se queda igual.
+  const dr = (r - medio[0]) / 254, dg = (g - medio[1]) / 254, db = (b - medio[2]) / 254;
+  for (let q = 0, i = 0; q < cw * ch; q += 1, i += 4) {
+    const peso = pesos[q];
+    if (!peso) { out[i + 3] = 0; continue; }
+    if (peso === 255) {
+      const l = (77 * base[i] + 150 * base[i + 1] + 29 * base[i + 2]) >> 8;
+      out[i] = tr[l]; out[i + 1] = tg[l]; out[i + 2] = tb[l];
+    } else {
+      out[i] = base[i] + peso * dr; out[i + 1] = base[i + 1] + peso * dg; out[i + 2] = base[i + 2] + peso * db;
+    }
+    out[i + 3] = base[i + 3];
+  }
+  return out;
+}
+
+/**
+ * Busca el toldo de una imagen. Es lo lento (decenas de milisegundos): se hace una vez por imagen.
+ * @param {HTMLImageElement|HTMLCanvasElement|ImageBitmap} imagen  ya cargada
+ * @param {{zonas?: number[][][], ajustes?: object}} [opciones]
+ * @returns {object|null}  null si no hay toldo o si el navegador no deja leer la imagen
+ */
+function medirToldo(imagen, opciones = {}) {
+  const ancho = imagen.naturalWidth || imagen.width;
+  const alto = imagen.naturalHeight || imagen.height;
+  if (!ancho || !alto) return null;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho; lienzo.height = alto;
+  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(imagen, 0, 0, ancho, alto);
+  let datos;
+  try { datos = ctx.getImageData(0, 0, ancho, alto); } catch { return null; }   // file:// u otro origen
+  return medirToldoEnPixeles(datos.data, ancho, alto, opciones);
+}
+
+/**
+ * La capa del toldo: un <canvas> del tamaño de la imagen, transparente, con solo el toldo teñido.
+ * Se pone encima del <img> del edificio, con su misma caja. Con color vacío queda transparente entera.
+ * @param {object} toldo  lo que devuelve medirToldo
+ * @param {string|number[]|null} color
+ * @param {HTMLCanvasElement} [lienzo]  para repintar uno que ya existe
+ */
+function capaDeToldo(toldo, color, lienzo) {
+  const capa = lienzo ?? document.createElement('canvas');
+  if (capa.width !== toldo.ancho || capa.height !== toldo.alto) { capa.width = toldo.ancho; capa.height = toldo.alto; }
+  const ctx = capa.getContext('2d');
+  ctx.clearRect(0, 0, capa.width, capa.height);
+  if (!color) return capa;
+  const [x, y, cw, ch] = toldo.caja;
+  const trozo = ctx.createImageData(cw, ch);
+  pixelesDeToldo(toldo, color, trozo.data);
+  ctx.putImageData(trozo, x, y);
+  return capa;
+}
+
+/**
+ * Todo de una vez: devuelve un <canvas> con el edificio entero y solo el toldo teñido.
+ * @param {HTMLImageElement|HTMLCanvasElement|ImageBitmap} imagen  ya cargada
+ * @param {string|number[]} color  '#RRGGBB' o [r, g, b]
+ * @param {{zonas?: number[][][], ajustes?: object, toldo?: object}} [opciones]  «toldo»: uno ya medido
+ * @returns {HTMLCanvasElement|null}  null si no se ha encontrado toldo
+ */
+function tenirToldo(imagen, color, opciones = {}) {
+  const toldo = opciones.toldo ?? medirToldo(imagen, opciones);
+  if (!toldo) return null;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = toldo.ancho; lienzo.height = toldo.alto;
+  const ctx = lienzo.getContext('2d');
+  ctx.drawImage(imagen, 0, 0, toldo.ancho, toldo.alto);
+  ctx.drawImage(capaDeToldo(toldo, color), 0, 0);
+  return lienzo;
+}
+// ===== TEÑIDO DE TOLDOS: fin del bloque ================================================================
+
 const parametros = new URLSearchParams(location.search);
 const lote = parametros.get('lote') ?? '0';
 // Modo para los alumnos (?alumno=1&orden=231): ver el comentario de arriba.
@@ -135,8 +497,69 @@ ids.forEach((id) => { cuenta[arte[id].estado] = (cuenta[arte[id].estado] ?? 0) +
 document.getElementById('resumen').textContent =
   `${ids.length} imágenes. ` + Object.entries(cuenta).map(([e, n]) => `${n} «${e}»`).join(', ') + `. Estado del lote: ${datos.estado}.`;
 
+// --- Los toldos ---
+// Los seis colores de toldo. Cinco salen de la paleta del catálogo (se leen de ahí, por su nombre); el morado
+// no está en la paleta y se toma el del prototipo (prototipo/medida/textos.js). SUPUESTO: la lista de colores
+// de toldo no está cerrada en ningún documento (arte/lote-0/REVISION.md habla de seis; diseno/08-tecnica.md
+// supone ocho).
+const dePaleta = (nombre, porDefecto) => arte._paleta?.find((c) => c.nombre === nombre)?.hex ?? porDefecto;
+const COLORES_DE_TOLDO = [
+  { id: 'rojo', nombre: 'Rojo teja', hex: dePaleta('rojo teja', '#D05F45') },
+  { id: 'naranja', nombre: 'Naranja', hex: dePaleta('naranja', '#F08A24') },
+  { id: 'amarillo', nombre: 'Amarillo albero', hex: dePaleta('amarillo albero', '#E3A93C') },
+  { id: 'verde', nombre: 'Verde hoja', hex: dePaleta('verde hoja de naranjo', '#356B3B') },
+  { id: 'azul', nombre: 'Azul añil', hex: dePaleta('azul añil', '#2F4B8F') },
+  { id: 'morado', nombre: 'Morado', hex: '#6A3FA0' },
+];
+// El color con el que sale el toldo de cada tienda mientras no se elija otro. SUPUESTO: en el juego lo elige
+// el niño y ningún documento da un color de partida. La Panadería sale de rojo teja porque así era su toldo
+// aprobado en el lote 0; la Papelería y la Frutería, del color de sus puertas y zócalos.
+const TOLDO_DE_TIENDA = { panaderia: 'rojo', papeleria: 'azul', fruteria: 'verde' };
+const tiendaDe = (id) => Object.keys(TOLDO_DE_TIENDA).find((t) => id.includes(t));
+// ¿Lleva un toldo que se tiñe? Sí, si el catálogo trae su contorno medido (campo «toldos») o si su descripción
+// pide el toldo de color amarillo albero. A los alumnos se les enseña cada dibujo como llegó, sin teñir.
+const conToldo = (id) => !alumno && arte[id].tipo === 'edificio'
+  && (arte[id].toldos?.length > 0 || /\btoldo\b[^.;]*amarillo albero/i.test(arte[id].descripcion ?? ''));
+const selector = document.getElementById('toldo-color');
+[['tienda', 'El de cada tienda'], ...COLORES_DE_TOLDO.map((c) => [c.id, c.nombre]), ['', 'Como llega (sin teñir)']]
+  .forEach(([valor, texto]) => { const o = crea('option', '', texto); o.value = valor; selector.append(o); });
+const colorDe = (id) => COLORES_DE_TOLDO.find((c) => c.id === (selector.value === 'tienda' ? TOLDO_DE_TIENDA[tiendaDe(id)] : selector.value));
+// Cada toldo se busca una sola vez por imagen (es lo lento) y se guarda; cambiar de color solo repinta.
+const toldosMedidos = new Map();   // id → promesa de lo que devuelve medirToldo (o null)
+const tiempos = { buscar: {}, pintar: {} };
+function toldoDe(id, imagen) {
+  if (!toldosMedidos.has(id)) {
+    toldosMedidos.set(id, imagen.decode().then(() => {
+      const antes = performance.now();
+      const toldo = medirToldo(imagen, { zonas: arte[id].toldos });
+      tiempos.buscar[id] = performance.now() - antes;
+      return toldo;
+    }).catch(() => null));
+  }
+  return toldosMedidos.get(id);
+}
+function pintarToldos() {
+  document.querySelectorAll('canvas.toldo').forEach((capa) => {
+    if (!capa.toldo) return;
+    const id = capa.dataset.toldo;
+    const color = colorDe(id);
+    const antes = performance.now();
+    capaDeToldo(capa.toldo, color?.hex ?? null, capa);
+    tiempos.pintar[id] = performance.now() - antes;
+    capa.dataset.color = color?.id ?? '';
+  });
+  document.querySelectorAll('.nota-toldo').forEach((nota) => {
+    const color = colorDe(nota.dataset.toldo);
+    nota.textContent = color ? 'Toldo teñido por programa: ' : 'Toldo como llega, sin teñir.';
+    if (!color) return;
+    const muestra = crea('span', 'muestra');
+    muestra.style.background = color.hex;
+    nota.append(muestra, ` ${color.nombre} (${color.hex})`);
+  });
+}
+
 // El dibujo de una imagen. Los edificios llevan dos capas (gris debajo y color encima) para la ola,
-// y una capa más por cada toldo medido (polígonos en tantos por ciento, campo «toldos» del catálogo).
+// y, si tienen toldo, una capa más encima con solo el toldo teñido (un <canvas> del tamaño de la imagen).
 function lienzo(id, opciones = {}) {
   const e = arte[id];
   const caja = crea('div', 'lienzo');
@@ -151,11 +574,13 @@ function lienzo(id, opciones = {}) {
     caja.append(img('gris'));
     const color = img('capa color');
     caja.append(color);
-    (e.toldos ?? []).forEach((poligono) => {
-      const t = img('capa toldo');
-      t.style.clipPath = `polygon(${poligono.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
-      caja.append(t);
-    });
+    if (conToldo(id)) {
+      const capa = crea('canvas', 'capa color toldo');
+      capa.width = 1; capa.height = 1;
+      capa.dataset.toldo = id;
+      caja.append(capa);
+      toldoDe(id, color).then((toldo) => { capa.toldo = toldo; capa.dataset.medido = toldo ? '1' : '0'; });
+    }
   } else {
     caja.append(img('pieza'));
   }
@@ -183,6 +608,7 @@ function ficha(id, etiqueta, conFrases) {
   f.append(pie);
   if (conFrases) [e.frase, ...(e.frases ?? [])].filter(Boolean).forEach((t) => f.append(crea('p', 'frase', `«${t}»`)));
   if (!etiqueta && e.prueba) f.append(crea('p', '', e.prueba));
+  if (conToldo(id) && hay[id]) { const nota = crea('p', 'nota-toldo'); nota.dataset.toldo = id; f.append(nota); }
   (e.avisos ?? []).forEach((a) => f.append(crea('p', 'aviso', 'Aviso del programa: ' + a)));
   if (e.medida?.notas_del_ilustrador) f.append(crea('p', 'aviso', 'Nota de quien dibuja: ' + e.medida.notas_del_ilustrador));
   if (e.nota_revision) f.append(crea('p', 'aviso', 'Corrección pedida: ' + e.nota_revision));
@@ -193,10 +619,8 @@ function ficha(id, etiqueta, conFrases) {
 // nadie mueva un mando, no vea nada y piense que falla el dibujo.
 const pendiente = document.getElementById('pendiente');
 const edificiosVistos = ids.filter((id) => arte[id].tipo === 'edificio' && hay[id]);
-if (edificiosVistos.length && !edificiosVistos.some((id) => arte[id].toldos?.length)) {
-  document.getElementById('giro').disabled = true;
-  pendiente.append(crea('p', 'aviso', 'Toldos sin medir: el mando «Color del toldo» no cambia nada hasta que Claude apunte en el catálogo el contorno de cada toldo.'));
-}
+const conToldoVistos = edificiosVistos.filter(conToldo);
+if (!conToldoVistos.length) selector.disabled = true;   // en este lote no hay ningún toldo que teñir
 const sinPuerta = edificiosVistos.filter((id) => !arte[id].puerta);
 if (sinPuerta.length) {
   pendiente.append(crea('p', 'aviso', `Puerta sin medir en ${sinPuerta.length} de ${edificiosVistos.length} edificios: en esos, la ola sale de un punto fijo y no de la puerta.`));
@@ -306,8 +730,25 @@ pulsa('b-gris', () => conmuta('b-gris', 'gris', (si) => {
   document.querySelectorAll('.lienzo .toldo').forEach((i) => { i.style.visibility = si ? 'hidden' : ''; });
 }));
 pulsa('b-oscuro', () => conmuta('b-oscuro', 'oscuro', (si) => document.body.classList.toggle('oscuro', si)));
-document.getElementById('giro').addEventListener('input', (ev) => {
-  document.documentElement.style.setProperty('--giro', ev.target.value + 'deg');
+selector.addEventListener('change', pintarToldos);
+// Cuando todos los toldos están buscados se pintan, y se dice arriba cuánto ha tardado y dónde no se ha podido.
+Promise.all(conToldoVistos.map((id) => (toldosMedidos.get(id) ?? Promise.resolve(null)).then((toldo) => [id, toldo]))).then((lista) => {
+  pintarToldos();
+  const mayor = (tabla) => Math.max(0, ...Object.values(tabla));
+  const fallidos = lista.filter(([, toldo]) => !toldo).map(([id]) => id);
+  const sinZona = lista.filter(([id, toldo]) => toldo && !arte[id].toldos?.length).map(([id]) => id);
+  const porContorno = lista.filter(([, toldo]) => toldo?.porContorno).map(([id]) => id);
+  if (lista.length && !alumno) {
+    document.getElementById('toldos-medida').textContent =
+      `Toldos teñidos por programa en ${lista.length - fallidos.length} de ${lista.length} edificios. Buscar el toldo (una vez por imagen): `
+      + `${mayor(tiempos.buscar).toFixed(0)} ms el más lento. Pintarlo de un color: ${mayor(tiempos.pintar).toFixed(1)} ms el más lento.`
+      + (sinZona.length ? ` Buscados solo por su color, sin contorno en el catálogo: ${sinZona.join(', ')}.` : '')
+      + (porContorno.length ? ` Teñidos por su contorno entero, porque no son de color amarillo albero: ${porContorno.join(', ')}.` : '');
+  }
+  if (fallidos.length) {
+    pendiente.append(crea('p', 'aviso', `No se ha podido teñir el toldo de ${fallidos.join(', ')}: o no se ha encontrado, o el navegador no deja leer la imagen (pasa al abrir la página con file://, sin servidor).`));
+  }
+  document.body.dataset.toldos = JSON.stringify({ edificios: lista.length, fallidos, buscar: tiempos.buscar, pintar: tiempos.pintar });
 });
 
 // La ola y el fundido se reproducen en todos los edificios a la vez, y se cuentan las imágenes por
