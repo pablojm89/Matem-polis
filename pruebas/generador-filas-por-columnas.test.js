@@ -24,7 +24,8 @@ const TANDA = semillasDeLaTanda(SEMILLAS);
 const PALABRAS = {
   panaderia: { grupos: 'filas', grupo: 'fila', cosas: 'molletes', llena: 'Llena', pregunta: '¿Cuántos molletes hay?' },
   huerto: { grupos: 'filas', grupo: 'fila', cosas: 'lechugas', llena: 'Planta', pregunta: '¿Cuántas lechugas hay?' },
-  mapa: { grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', llena: 'Planta', pregunta: '¿Cuántas lechugas pides?' },
+  // «Lo calculo yo» es un pedido (ronda 4): «Vas a plantar…» y, con bancales tapados, «Cada bancal lleva…».
+  mapa: { grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', llena: 'Vas a plantar', pregunta: '¿Cuántas lechugas pides?' },
 };
 
 // Los números de la ficha 3.12: filas y cosas por fila de cada escalón, y cuántos dibujos salen.
@@ -49,6 +50,7 @@ function leerEnunciado(cuenta) {
   const formas = [
     { como: 'llenar', patron: new RegExp(`^${p.llena} (\\d+) ${p.grupos} de (\\d+) ${p.cosas}\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[1]), porFila: Number(m[2]) }) },
     { como: 'tapadas', patron: new RegExp(`^Se ve ${un} de (\\d+) ${p.cosas}; ${demas}\\. Hay (\\d+) ${p.grupos} iguales\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[2]), porFila: Number(m[1]) }) },
+    { como: 'tapadas', patron: new RegExp(`^Cada ${p.grupo} lleva (\\d+) ${p.cosas}\\. Hay (\\d+) ${p.grupos} iguales\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[2]), porFila: Number(m[1]) }) },
     { como: 'llenas', patron: new RegExp(`^(\\d+) ${p.grupos} con (\\d+) ${p.cosas} ${cadaUno}\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[1]), porFila: Number(m[2]) }) },
     { como: 'al-reves', patron: new RegExp(`^(\\d+) ${p.cosas} en ${p.grupos} de (\\d+)\\. ¿${cuantos} ${p.grupos} hay\\?$`), saca: (m) => ({ total: Number(m[1]), porFila: Number(m[2]) }) },
   ];
@@ -176,8 +178,8 @@ function exigirCuenta(cuenta, pedido) {
       assert.equal(segundo.respuesta.filas, filas + 1);
     }
     assert.equal(primero.pista, `No son ${filas} ${p.cosas} y ${porFila} más. Son ${filas} ${p.grupos}, y en cada ${p.grupo === 'fila' ? 'una' : 'uno'} hay ${porFila}.`);
-    // El cartel solo se nombra cuando lo hay.
-    assert.equal(/cartel/.test(segundo.pista), prepararBandejas(cuenta.dibujo).tapadas, `${etiqueta}: la pista habla del cartel y no lo hay, o al revés`);
+    // La pista del error no nombra el cartel: cuando se lee, el dibujo ya está destapado y no lo hay.
+    assert.doesNotMatch(segundo.pista, /cartel/, `${etiqueta}: la pista habla de un cartel que ya no se ve`);
   }
   // «Una fila de más o de menos» se reconoce con los dos números; y la casilla que no delata no estorba.
   const buena = cuenta.solucion[laQueDelata];
@@ -193,12 +195,25 @@ function exigirCuenta(cuenta, pedido) {
   }
 
   // El problema más pequeño, por el segundo camino: lo que hay en dos filas (en tres, al revés).
-  const filasDelPequeno = leido.como === 'al-reves' ? 3 : 2;
-  assert.deepEqual(cuenta.masPequeno.solucion, { hay: contarDeUnaEnUna(filasDelPequeno, porFila) }, `${etiqueta}: el problema más pequeño no da lo que dice`);
+  // Con una cuenta de dos filas, «lo que hay en dos» sería la misma cuenta: se mira una sola.
+  // Al revés, con tres filas no se pregunta por tres (sería el total, que está en el enunciado):
+  // se ponen dos y se dice lo que se lleva; con dos, se pone una y se dice lo que falta.
+  const filasDelPequeno = leido.como === 'al-reves' ? (filas <= 3 ? filas - 1 : 3) : filas === 2 ? 1 : 2;
+  const esperado = leido.como === 'al-reves' && filas === 3 ? { llevas: contarDeUnaEnUna(2, porFila) }
+    : leido.como === 'al-reves' && filas <= 2 ? { faltan: total - contarDeUnaEnUna(1, porFila) }
+      : { hay: contarDeUnaEnUna(filasDelPequeno, porFila) };
+  assert.deepEqual(cuenta.masPequeno.solucion, esperado, `${etiqueta}: el problema más pequeño no da lo que dice`);
+  if (leido.como === 'al-reves') assert.ok(!Object.values(cuenta.masPequeno.solucion).includes(total), `${etiqueta}: el problema más pequeño pide el total, que está escrito en el enunciado`);
   assert.equal(cuenta.masPequeno.unidad, p.cosas);
-  assert.ok(numerosDe(cuenta.masPequeno.texto).includes(porFila), `${etiqueta}: el problema más pequeño no usa los datos de la cuenta`);
+  if (filasDelPequeno === 1) assert.match(cuenta.masPequeno.texto, /^Mira una? \p{L}+ sol[oa]\. ¿Cuánt[oa]s \p{L}+ hay en (ella|él)\?$/u, etiqueta);
+  else assert.ok(numerosDe(cuenta.masPequeno.texto).includes(porFila), `${etiqueta}: el problema más pequeño no usa los datos de la cuenta`);
   assert.ok(filasDelPequeno <= filas, `${etiqueta}: el problema más pequeño es mayor que el entero`);
-  if (leido.como === 'al-reves') assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [porFila, contarDeUnaEnUna(2, porFila)]);
+  // Nunca es la misma cuenta con otras palabras: su respuesta no es la de la cuenta.
+  if (leido.como !== 'al-reves') assert.notEqual(cuenta.masPequeno.solucion.hay, total, `${etiqueta}: el problema más pequeño pregunta lo mismo que la cuenta`);
+  // Cuando se pregunta el total, dice cómo se pinta el dibujo mientras se responde: así «Ayuda»,
+  // pedida sin haber llenado nada, no enseña una bandeja vacía.
+  if (leido.como !== 'al-reves') assert.deepEqual(cuenta.masPequeno.dibujo, { llenas: filasDelPequeno }, `${etiqueta}: el problema pequeño no dice cuántas filas se enseñan llenas`);
+  if (leido.como === 'al-reves') assert.deepEqual(numerosDe(cuenta.masPequeno.texto), filas <= 3 ? [porFila] : [porFila, contarDeUnaEnUna(2, porFila)]);
 
   // La comprobación escrita es la suma repetida de esta cuenta.
   assert.ok(cuenta.comprobacion.startsWith(`${Array(filas).fill(porFila).join(' + ')} = ${total}`), `${etiqueta}: la comprobación no es la suma de sus filas`);
@@ -369,10 +384,18 @@ describe('Filas por columnas: los errores típicos', () => {
           assert.deepEqual(leida, error.respuesta);
           assert.equal(g.reconocerError(cuenta, leida).codigo, error.codigo);
         }
-        // Llenar una fila de más y teclear el total bueno no es un error típico, pero tampoco está bien.
-        const deMas = { filas: cuenta.solucion.filas + 1, total: cuenta.solucion.total };
-        assert.equal(marcar.corregir(cuenta, deMas).bien, false);
-        assert.equal(g.reconocerError(cuenta, deMas), null);
+        // Llenar filas de más (una o dos) o de menos, se teclee el total que se teclee (también
+        // el bien contado de lo que se ha llenado), se reconoce como «filas de más o de menos», y
+        // la pista dice cuántas son y qué hacer con las que sobran o faltan.
+        const f = cuenta.solucion.filas;
+        const c = cuenta.datos.porFila;
+        for (const [llenadas, total] of [[f + 1, cuenta.solucion.total], [f + 2, (f + 2) * c], [f - 1, (f - 1) * c]]) {
+          const dicha = { filas: llenadas, total };
+          assert.equal(marcar.corregir(cuenta, dicha).bien, false);
+          const reconocido = g.reconocerError(cuenta, dicha);
+          assert.equal(reconocido.codigo, 'una-fila-de-mas-o-de-menos', `${cuenta.id}: ${llenadas} filas y ${total}`);
+          assert.match(reconocido.pista, new RegExp(`^Son ${f} \\p{L}+, no ${llenadas}\\. ${llenadas > f ? 'Vacía l[ao]s que sobran' : 'Llena l[ao]s que faltan'}\\.$`, 'u'), `${cuenta.id}: «${reconocido.pista}»`);
+        }
       }
     }
   });
@@ -383,7 +406,7 @@ describe('Filas por columnas: los errores típicos', () => {
     assert.deepEqual(tapada.solucion, { total: 63 });
     assert.equal(tapada.pista, 'Cuenta de 9 en 9, una fila cada vez.');
     assert.equal(tapada.masPequeno.texto, 'Una fila tiene 9. ¿Cuántos hay en dos filas?');
-    assert.equal(tapada.errores[1].pista, 'Cuenta las filas señalándolas: una, dos… El cartel cuenta también la que se ve.');
+    assert.equal(tapada.errores[1].pista, 'Cuenta las filas señalándolas: una, dos…');
 
     const reves = g.generar({ semilla: 10, escalon: 3, variante: 'al-reves', lugar: 'mapa' });
     assert.equal(enunciadoDe(reves), '45 lechugas en bancales de 5. ¿Cuántos bancales hay?');

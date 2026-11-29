@@ -1,11 +1,14 @@
 // Matemópolis · prototipo de cajas · las pantallas enteras («láminas»): la inauguración, el
 // timbre corto, el salto a la parte B, la entrada al rato final, el timbre con su resumen,
-// las tres puertas, los enunciados y el final (maquetas 07 y 08).
+// la vuelta tras un corte y el final (maquetas 07 y 08).
+// Las tres puertas, el cajón de monedas y los tres enunciados NO están aquí: son las piezas
+// de medida, páginas aparte (puertas.html, monedas.html, enunciados.html) a las que lleva el
+// arranque del juego cuando toca.
 //
 // Cada una tiene un solo botón principal, con su tecla. Ninguna decide nada: enseñan lo que
 // el hilo de la jornada ya ha decidido y le pasan el clic.
 
-import { crear, con, boton, bocadillo, chip, hueco, partirTecla, moverConFlecha } from './piezas.js';
+import { crear, con, boton, bocadillo, chip, hueco, partirTecla } from './piezas.js';
 
 // El timbre puede llegar justo después de confirmar una cuenta con Intro: su botón tarda
 // tres segundos en hacer caso (sección 07, apartado 5.3, regla 4).
@@ -22,6 +25,9 @@ function rotuloDe(ctx, id) {
   return ctx.cajaDe(id)?.rotulo ?? id;
 }
 
+// Una tienda tiene persiana; la cancela, el albero o la fuente, no.
+const esLugar = (ctx, id) => ctx.prototipo.mapa.cajas.some((c) => c.id === id && c.clase === 'lugar');
+
 // ---------------------------------------------------------------------------------------------
 // La inauguración: la cinta se corta con la barra espaciadora
 // ---------------------------------------------------------------------------------------------
@@ -34,19 +40,24 @@ function inauguracion(raiz, ctx) {
   const rotulo = partirTecla(ctx.texto(guiada ? v.paso.instruccion : 'c1.comun.rotulo.cinta')).texto;
   const cortar = () => ctx.hacer({ tipo: 'inaugurar', obra: id });
   const corta = boton({ texto: rotulo, tecla: 'Espacio', clase: 'principal', id: 'cortar', alPulsar: cortar });
-  const dichos = ctx.ui.dichos.slice(-1).map((d) => bocadillo(d.quien, d.texto));
+  // La cinta de la fachada también se corta con un clic sobre ella (es lo que un niño prueba primero).
+  const cinta = crear('div', 'cinta', ctx.texto('ui.cinta.cinta'));
+  cinta.addEventListener('click', cortar);
   lamina(raiz, 'inauguracion',
-    [crear('h1', 'grande', ctx.texto('ui.cinta.titulo')), ...dichos,
+    [crear('h1', 'grande', ctx.texto('ui.cinta.titulo')),
       bocadillo(ctx.nombreDelTendero('conserjeria'), ctx.texto('ui.cinta.lista', { lugar: ctx.mayuscula(ctx.conArticulo(id)) })),
       bocadillo(ctx.quienDice('c1.comun.dire.abrimos'), ctx.texto('c1.comun.dire.abrimos'))],
-    [con(crear('div', 'fachada solar dormido', crear('span', 'nombre', rotuloDe(ctx, id)), hueco('persiana bajada, en gris'), chip(estados['por-inaugurar'], 'acento'),
-      crear('div', 'cinta', ctx.texto('ui.cinta.cinta'))), { 'data-caja': id, 'data-estado': 'por-inaugurar' }),
+    [con(crear('div', 'fachada solar dormido', crear('span', 'nombre', rotuloDe(ctx, id)), hueco(ctx.texto(esLugar(ctx, id) ? 'ui.cinta.hueco_tienda' : 'ui.cinta.hueco_arreglo')), chip(estados['por-inaugurar'], 'acento'),
+      cinta), { 'data-caja': id, 'data-estado': 'por-inaugurar' }),
     corta]);
   return {
-    foco: () => corta.focus(),
+    // La cinta se corta con la barra espaciadora o con un clic, y el botón NO se queda con el
+    // foco: un Intro de más (el de confirmar la última cuenta, que es con lo que acaban las
+    // obras) no la corta sin que el niño la haya visto. Es el premio del juego.
+    foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     tecla(ev) {
       if (ev.key === ' ' || ev.key === 'Spacebar') { cortar(); return true; }
-      return false;
+      return ev.key === 'Enter'; // Intro aquí no hace nada (y no llega a ningún otro sitio)
     },
   };
 }
@@ -56,7 +67,7 @@ function inaugurada(raiz, ctx) {
   const estados = ctx.prototipo.mapa.estados;
   const nombres = ctx.textos.listas?.nombres_de_colegio ?? [];
   const valores = { cole: ctx.vista.colegio !== null && nombres[ctx.vista.colegio] ? nombres[ctx.vista.colegio] : 'El cole', n: 0 };
-  const claves = textos.length > 0 ? textos : ['ui.calle.abierto'];
+  const claves = textos.length > 0 ? textos : [esLugar(ctx, id) ? 'ui.calle.abierto' : 'ui.calle.hecho'];
   const dichos = claves.map((clave) => {
     const quien = ctx.quienDice(clave, id);
     const dicho = ctx.texto(clave, { ...valores, lugar: ctx.mayuscula(ctx.conArticulo(id)) });
@@ -66,7 +77,7 @@ function inaugurada(raiz, ctx) {
   const sigue = boton({ texto: ctx.texto('ui.cinta.seguir'), clase: 'principal', id: 'seguir', alPulsar: seguir });
   lamina(raiz, 'inauguracion',
     [crear('h1', 'grande', ctx.texto('ui.cinta.titulo')), ...dichos],
-    [con(crear('div', 'fachada solar abierto', crear('span', 'nombre', rotuloDe(ctx, id)), hueco('persiana arriba'), chip(estados.abierto, 'lleno'),
+    [con(crear('div', 'fachada solar abierto', crear('span', 'nombre', rotuloDe(ctx, id)), hueco(ctx.texto(esLugar(ctx, id) ? 'ui.cinta.hueco_tienda_abierta' : 'ui.cinta.hueco_arreglo_hecho')), chip(estados.abierto, 'lleno'),
       crear('p', 'texto', ctx.texto('ui.cinta.cortada'))), { 'data-caja': id, 'data-estado': 'abierto' }),
     sigue]);
   return {
@@ -143,7 +154,7 @@ function timbreConResumen(fases, loQueViene, alSeguir) {
         con(crear('div', 'caja blanca resumen pila',
           crear('p', 'enunciado', lineaDeCuentas(ctx, n)),
           crear('p', 'enunciado', lineaDeLoAbierto),
-          crear('p', 'enunciado', ctx.texto(loQueViene))), { 'data-resumen': `${n}/${abiertas.length}` })],
+          crear('p', 'enunciado', ctx.texto(typeof loQueViene === 'function' ? loQueViene(ctx) : loQueViene))), { 'data-resumen': `${n}/${abiertas.length}` })],
       [hueco('el barrio, quieto'), espera.nota, espera.b]);
     return {
       actualizar: espera.repasar,
@@ -181,7 +192,12 @@ function entrada(marca, tituloPorDefecto) {
     lamina(raiz, 'entrada-de-fase', izquierda, [zonaCaja, zonaBoton]);
     let pintado = null;
 
-    const seguir = () => ctx.recordar((ui) => { ui.visto[marca] = true; });
+    // «Seguir» arranca el reloj de la fase: lo que se ha tardado en leer esta lámina no cuenta
+    // ni para la campana ni para las obras (lo lleva el hilo: acción «empezar-fase»).
+    const seguir = () => {
+      ctx.ui.visto[marca] = true;
+      ctx.hacer({ tipo: 'empezar-fase' });
+    };
     const recoger = () => {
       const tenia = ctx.vista.barra.ladrillos;
       ctx.recordar((ui) => { if (ui.entrada) ui.entrada.tenia = tenia; });
@@ -213,6 +229,9 @@ function entrada(marca, tituloPorDefecto) {
         ? boton({ texto: t('ui.noche.recoger'), clase: 'principal', id: 'recoger', alPulsar: recoger })
         : boton({ texto: t('ui.cinta.seguir'), clase: 'principal', id: 'seguir', alPulsar: seguir });
       zonaBoton.replaceChildren(b);
+      // El botón nuevo aparece en el sitio del anterior: el segundo clic de un doble clic (o un
+      // Intro de inercia) no lo pulsa.
+      ctx.cambio();
       b.focus();
     }
 
@@ -228,101 +247,37 @@ function entrada(marca, tituloPorDefecto) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Las tres puertas (apartado 6.1 del plan). El orden lo da el hilo, distinto según el puesto.
-// Lo de dentro de cada puerta es de la tarea 16: aquí hay lo justo para entrar, salir y medir.
+// La vuelta tras un corte, y el final
 // ---------------------------------------------------------------------------------------------
 
-function puertas(raiz, ctx) {
-  const t = ctx.texto;
-  const zona = crear('section', 'lamina puertas-hoja');
-  raiz.append(zona);
-  let pintada;
-
-  const lista = ctx.prototipo.puertas.lista;
-  const entrar = (id, sitio) => {
-    if (!ctx.apuntar('puerta', { puerta: id, momento: 'entra', sitio })) return;
-    ctx.recordar((ui) => { ui.puerta = { id, sitio }; });
-  };
-  const salir = () => {
-    const abierta = ctx.ui.puerta;
-    if (!abierta) return;
-    ctx.apuntar('puerta', { puerta: abierta.id, momento: 'sale' });
-    ctx.recordar((ui) => { ui.puerta = null; });
-  };
-
-  function dentroDelAlbum() {
-    const obras = ctx.resumen().obras.filter((o) => o.inaugurada_en);
-    if (obras.length === 0) return [crear('p', 'texto', t('ui.puertas.album_vacio'))];
-    const filas = crear('ul', 'lista-album');
-    for (const o of obras.slice(-8)) {
-      filas.append(crear('li', 'texto', t('ui.puertas.album_linea', { lugar: ctx.mayuscula(ctx.conArticulo(o.id)), n: Math.max(1, Math.ceil(o.min_inauguracion ?? o.min_terminada ?? 1)) })));
-    }
-    return [filas];
-  }
-
-  function actualizar(v) {
-    if (!v.puertas) return;
-    const abierta = ctx.ui.puerta;
-    const firma = abierta ? abierta.id : `fuera:${v.puertas.orden.join(',')}`;
-    if (firma === pintada) return;
-    pintada = firma;
-    if (!abierta) {
-      const fila = crear('div', 'tres-puertas');
-      v.puertas.orden.forEach((id, i) => {
-        const puerta = lista.find((p) => p.id === id);
-        const b = boton({ texto: t(puerta.rotulo), tecla: String(i + 1), clase: 'puerta', id: `puerta-${id}`, datos: { puerta: id, sitio: i + 1 }, alPulsar: () => entrar(id, i + 1) });
-        fila.append(b);
-      });
-      zona.replaceChildren(crear('h1', 'grande centrado', t(v.puertas.frase)), fila);
-      fila.querySelector('button')?.focus();
-      return;
-    }
-    const puerta = lista.find((p) => p.id === abierta.id);
-    const cambiar = boton({ texto: t('ui.puertas.cambiar'), tecla: 'Esc', clase: 'principal', id: 'cambiar-de-puerta', alPulsar: salir });
-    zona.replaceChildren(
-      crear('div', 'fila entre', crear('h1', 'grande', t(puerta.rotulo)), cambiar),
-      con(crear('div', 'caja blanca pila dentro-de-puerta', abierta.id === 'album' ? dentroDelAlbum() : [crear('p', 'texto', t('ui.puertas.pendiente'))]), { 'data-dentro': abierta.id }));
-    cambiar.focus();
-  }
-
+// Hay una partida de hoy a medias en este ordenador (se cerró el navegador o se reinició). Antes
+// de seguir se dice de qué puesto es: quien se sienta sabe si es la suya. Aquí NO hay puerta a
+// la pantalla del maestro (ni botón ni tecla): si no es su puesto, el niño avisa, y el maestro
+// entra con «#datos» al final de la dirección, donde puede descargarla, apartarla o borrarla.
+function retomar(raiz, ctx) {
+  const guardada = ctx.porRetomar;
+  const puesto = guardada.sesion.puesto;
+  const seguir = () => ctx.seguirLaCortada();
+  // «Seguir» va con la tecla S y no con Intro: un Intro de quien acaba de sentarse no se cuela
+  // en la partida de otro.
+  const sigue = boton({ texto: ctx.texto('ui.retomar.seguir'), tecla: 'S', clase: 'principal', id: 'seguir', alPulsar: seguir });
+  lamina(raiz, 'retomar',
+    [crear('h1', 'grande', ctx.texto('ui.entrada.puesto', { n: puesto })), bocadillo(ctx.quienDice('ui.retomar.seguimos'), ctx.texto('ui.retomar.seguimos'))],
+    [sigue, crear('p', 'titulo centrado', ctx.texto('ui.retomar.maestro'))]);
   return {
-    actualizar,
-    foco: () => zona.querySelector('button')?.focus(),
+    // Sin foco en ningún botón, por lo mismo.
+    foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     tecla(ev) {
-      const v = ctx.vista;
-      if (!v.puertas) return false;
-      if (ctx.ui.puerta) {
-        if (ev.key === 'Escape') { salir(); return true; }
-        return false;
-      }
-      if (/^[1-3]$/.test(ev.key)) { const id = v.puertas.orden[Number(ev.key) - 1]; if (id) entrar(id, Number(ev.key)); return true; }
-      return moverConFlecha(zona, 'button', ev.key);
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------------------------
-// Los enunciados (su contenido es de la tarea 16) y el final
-// ---------------------------------------------------------------------------------------------
-
-function enunciados(raiz, ctx) {
-  const seguir = () => ctx.hacer({ tipo: 'pasar-de-fase' });
-  const sigue = boton({ texto: ctx.texto('ui.cinta.seguir'), clase: 'principal', id: 'seguir', alPulsar: seguir });
-  lamina(raiz, 'enunciados', [crear('h1', 'grande', ctx.texto('ui.enunciados.pendiente'))], [hueco('tres enunciados'), sigue]);
-  return {
-    foco: () => sigue.focus(),
-    tecla(ev) {
-      if (ev.key === 'Enter') { seguir(); return true; }
+      if (ev.key === 's' || ev.key === 'S') { seguir(); return true; }
       return false;
     },
   };
 }
 
 function terminar(raiz, ctx) {
-  const acabar = () => {
-    ctx.descargar();
-    ctx.recordar((ui) => { ui.terminado = true; });
-  };
+  // «Terminar» guarda y descarga el archivo del puesto, salvo en los ordenadores donde el
+  // maestro ha dicho que no se descarga (pantalla de datos): ahí solo guarda.
+  const acabar = () => ctx.terminarLaSesion();
   const b = boton({ texto: ctx.texto('ui.fin.terminar'), clase: 'principal', id: 'terminar', alPulsar: acabar });
   lamina(raiz, 'terminar',
     [crear('h1', 'grande', ctx.texto('ui.fin.titulo')), bocadillo(ctx.quienDice('ui.fin.gracias'), ctx.texto('ui.fin.gracias'))],
@@ -336,15 +291,37 @@ function terminar(raiz, ctx) {
   };
 }
 
+// Después de «Terminar»: lo que ve el niño es solo esto, sin ningún botón ni ninguna tecla. Los
+// niños acaban con minutos de diferencia y esperan delante de esta pantalla: la del maestro
+// (con sus números, la descarga y el borrado) no puede estar a una tecla. El maestro llega a
+// ella escribiendo «#datos» al final de la dirección.
+function terminado(raiz, ctx) {
+  const descargado = ctx.ui.descargado !== false;
+  lamina(raiz, 'terminado',
+    [crear('h1', 'grande', ctx.texto('ui.fin.hecho_titulo')), con(crear('p', 'titulo', ctx.texto(ctx.guardadoBien ? 'ui.fin.hecho' : 'ui.fin.sin_guardar')), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no', 'data-descargado': descargado ? 'si' : 'no' })],
+    [hueco(ctx.texto('ui.fin.barrio')), descargado ? null : crear('p', 'texto suave centrado', ctx.texto('ui.fin.maestro_sin_descarga'))]);
+  return {
+    foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
+    tecla: () => false,
+  };
+}
+
 export const LAMINAS = {
   inauguracion,
   inaugurada,
   'timbre-corto': timbreCorto,
   'entrada-b': entrada('entrada-b', 'p0.b.rotulo.salto'),
   'entrada-final': entrada('entrada-final', 'ui.final.titulo'),
-  'timbre-b': timbreConResumen(['parte-a', 'parte-b'], 'ui.resumen.puertas', (ctx) => ctx.recordar((ui) => { ui.visto['timbre-b'] = true; })),
-  'timbre-final': timbreConResumen(['rato-final'], 'ui.resumen.final', (ctx) => ctx.hacer({ tipo: 'pasar-de-fase' })),
-  puertas,
-  enunciados,
+  // Su «Seguir» arranca los cinco minutos de las puertas (acción «empezar-fase»): el rato que
+  // se pasa leyendo el resumen no se le descuenta a nadie.
+  'timbre-b': timbreConResumen(['parte-a', 'parte-b'], 'ui.resumen.puertas', (ctx) => { ctx.ui.visto['timbre-b'] = true; ctx.hacer({ tipo: 'empezar-fase' }); }),
+  // Tras el timbre del rato final se va a la página de los tres enunciados, que es quien pasa
+  // de fase (y quien manda antes al cajón de monedas en los ordenadores que haya dicho el maestro).
+  // Su resumen es el de TODO el día, como dice su «Hoy»: si contara solo el rato final, el niño
+  // leería que ha bajado de 118 cuentas a 39.
+  // Lo que viene depende del ordenador: en los que hacen el cajón de monedas, va antes de las preguntas.
+  'timbre-final': timbreConResumen(['parte-a', 'parte-b', 'rato-final'], (ctx) => (ctx.marcas.monedas ? 'ui.resumen.final_monedas' : 'ui.resumen.final'), (ctx) => ctx.irA('enunciados.html')),
+  retomar,
   terminar,
+  terminado,
 };

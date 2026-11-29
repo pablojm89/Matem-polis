@@ -246,6 +246,8 @@ const ESTILOS = `
 .resp-lado .resp-teclas{flex-direction:column;flex:none;width:18.75rem}
 .resp-debajo .resp-teclas{flex-direction:row;justify-content:space-between;align-items:flex-start}
 .resp-oculta{visibility:hidden}
+.resp-en-calma .resp-principal{background:var(--gris-2,#e3e3e3);border-color:var(--gris-4,#8a8a8a);border-style:dashed;color:var(--gris-5,#555);cursor:default}
+.resp kbd[hidden]{display:none}
 `;
 
 /** Pone en la página, una sola vez, los estilos de las formas de responder. */
@@ -340,6 +342,17 @@ export function crearCasillas(doc, casillas, alGesto, { conRotulo = casillas.len
   return { zona, pintar, enfocar };
 }
 
+/**
+ * Una respuesta en palabras, con lo que es cada número: «4 filas y 20 molletes». Con una sola
+ * casilla sin unidad, el número a secas («16»).
+ */
+export function textoDeRespuesta(casillas, respuesta) {
+  if (!respuesta) return '';
+  const partes = casillas.map((c) => ({ c, v: respuesta[c.id] })).filter(({ v }) => v !== null && v !== undefined && v !== '');
+  const conUnidad = partes.length > 1;
+  return partes.map(({ c, v }) => (conUnidad && c.unidad && !c.unidades ? `${v} ${c.unidad}` : String(v))).join(' y ');
+}
+
 /** «Antes has puesto 16»: la respuesta anterior, a un lado y en gris. Sin rojo y sin la palabra «mal». */
 export function crearAntes(doc) {
   const zona = crear(doc, 'div', 'resp-fila resp-antes');
@@ -388,6 +401,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   ponerEstilos(doc);
   let estado = opciones.estado ?? nueva(cuenta);
   let bloqueada = false;
+  let enCalma = false; // tras «Léelo con calma»: se puede escribir, pero «Comprobar» no confirma todavía
 
   const raiz = crear(doc, 'div', 'resp resp-teclear');
   raiz.setAttribute('role', 'group');
@@ -395,7 +409,10 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   const pila = crear(doc, 'div', 'resp-pila');
   const antes = crearAntes(doc);
   const casillas = crearCasillas(doc, estado.casillas, (gesto) => hacer(gesto));
-  const nota = crear(doc, 'p', 'resp-nota', 'Escribe el número y pulsa Intro');
+  const NOTA = 'Escribe el número y pulsa Intro';
+  const NOTA_FALTA_OTRA = 'Ahora, la otra casilla. Después, Intro.';
+  const NOTA_CALMA = 'Léelo con calma. Después, escribe y comprueba.';
+  const nota = crear(doc, 'p', 'resp-nota', NOTA);
   const comprobar = crearBoton(doc, 'Comprobar', 'Intro', 'resp-principal');
   const teclado = crearTeclado(doc, (gesto) => hacer(gesto));
   const voz = crear(doc, 'p', 'resp-voz');
@@ -408,6 +425,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     casillas.pintar(estado);
     voz.textContent = decir(estado);
     raiz.classList.toggle('resp-bloqueada', bloqueada);
+    raiz.classList.toggle('resp-en-calma', enCalma);
   }
 
   function hacer(gesto) {
@@ -416,7 +434,10 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     const despues = aplicar(estado, gesto);
     if (despues === estado) return;
     estado = despues;
-    nota.classList.remove('resp-falta');
+    if (!enCalma) {
+      nota.classList.remove('resp-falta');
+      if (lista(estado)) nota.textContent = NOTA;
+    }
     pintar();
     avisos.alCambiar?.(estado, gesto);
   }
@@ -424,8 +445,22 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   function confirmar() {
     if (bloqueada) return;
     avisos.alTocar?.({ tipo: 'confirmar' });
+    // Tras «Léelo con calma» se puede escribir, pero todavía no se confirma: lo dice la nota,
+    // junto a la casilla, y el botón está en gris.
+    if (enCalma) return;
     if (!lista(estado)) {
       // Una respuesta vacía o a medias no se confirma, y por eso nunca cuenta como fallo.
+      // Con varias casillas, Intro en una ya escrita pasa a la primera que falta: el niño que
+      // escribe el primer número y pulsa Intro no se queda sin saber qué hacer.
+      const falta = estado.casillas.find((c) => estado.valores[c.id] === '');
+      if (falta && estado.casillas.length > 1 && estado.valores[estado.activa] !== '') {
+        estado = aplicar(estado, { tipo: 'casilla', id: falta.id });
+        nota.textContent = NOTA_FALTA_OTRA;
+        nota.classList.add('resp-falta');
+        pintar();
+        casillas.enfocar(estado.activa);
+        return;
+      }
       nota.classList.add('resp-falta');
       return;
     }
@@ -473,11 +508,13 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
      * Con null se quita la respuesta de antes y se empieza de cero.
      */
     ensenar(respuesta) {
-      const textos = respuesta === null ? null : estado.casillas.map((c) => respuesta[c.id]).filter((v) => v !== null && v !== undefined).join(' y ');
+      const textos = respuesta === null ? null : textoDeRespuesta(estado.casillas, respuesta);
       antes.poner(textos === '' ? null : textos);
       estado = nueva(cuenta);
       bloqueada = false;
+      enCalma = false;
       nota.classList.remove('resp-falta');
+      nota.textContent = NOTA;
       pintar();
       // El foco vuelve a la primera casilla, que es donde está otra vez el recuadro azul.
       if (raiz.contains(doc.activeElement)) casillas.enfocar(estado.activa);
@@ -485,6 +522,26 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     /** Deja la forma quieta (true) o la suelta (false): mientras está quieta no hace caso a nada. */
     bloquear(siONo = true) {
       bloqueada = Boolean(siONo);
+      pintar();
+    },
+    /**
+     * «Léelo con calma» (una respuesta precipitada, que no cuenta). Con true: la casilla se
+     * vacía EN EL ACTO (la cifra precipitada no se queda a la vista ni se pega a la siguiente),
+     * la forma se suelta y la nota lo dice junto a la casilla; lo que se teclee desde entonces
+     * se queda escrito, pero «Comprobar» (en gris) no confirma. Con false: ya se puede confirmar.
+     * El rato lo lleva quien llama (aquí no hay reloj).
+     */
+    calma(siONo = true) {
+      if (siONo) {
+        estado = nueva(cuenta);
+        bloqueada = false;
+        nota.textContent = NOTA_CALMA;
+        nota.classList.add('resp-falta');
+      } else {
+        nota.textContent = NOTA;
+        nota.classList.remove('resp-falta');
+      }
+      enCalma = Boolean(siONo);
       pintar();
     },
     /** La respuesta tal como está ahora (para guardarla y retomarla). */

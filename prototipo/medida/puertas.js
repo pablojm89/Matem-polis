@@ -64,7 +64,8 @@ function montar(m) {
     hoja.replaceChildren(crear('h1', 'grande centrado', t(v.puertas.frase)), fila);
     raiz.setAttribute('data-pantalla', 'puertas');
     m.pantalla('puertas');
-    fila.querySelector('button').focus();
+    // Ninguna puerta empieza con el foco: el recuadro del foco haría distinta a la primera.
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     dentro = {
       tecla(ev) {
         if (/^[1-3]$/.test(ev.key)) { entrar(v.puertas.orden[Number(ev.key) - 1], Number(ev.key)); return true; }
@@ -184,9 +185,11 @@ function montar(m) {
     function pintarBarrio() {
       barrio.setAttribute('data-lado', lado);
       barrio.replaceChildren(...cajas.map((c) => {
-        // Antes: el barrio dormido, con luz solo en la Conserjería. Después: como está ahora.
-        const estado = lado === 'antes' ? (c.clase === 'conserjeria' ? 'abierto' : 'dormido') : (c.estado === 'abierto' ? 'abierto' : 'dormido');
-        return con(crear('div', `solar caja-de-decorar ${estado}`, crear('span', 'nombre', c.rotulo), chip(estados[estado], estado === 'abierto' ? 'lleno' : 'raya')), { 'data-caja': c.id, 'data-estado': estado });
+        // Antes: el barrio dormido, con luz solo en la Conserjería. Después: como está ahora,
+        // con su estado de verdad (un Huerto en obras dice EN OBRAS, no DORMIDO).
+        const estado = lado === 'antes' ? (c.clase === 'conserjeria' ? 'abierto' : 'dormido') : (estados[c.estado] ? c.estado : 'dormido');
+        const pinta = estado === 'abierto' ? 'abierto' : 'dormido';
+        return con(crear('div', `solar caja-de-decorar ${pinta}`, crear('span', 'nombre', c.rotulo), chip(estados[estado], estado === 'abierto' ? 'lleno' : estado === 'dormido' ? 'raya' : 'acento')), { 'data-caja': c.id, 'data-estado': estado });
       }));
       mando.replaceChildren(
         boton({ texto: t('med.album.antes'), tecla: 'A', clase: lado === 'antes' ? 'elegida' : '', id: 'album-antes', alPulsar: () => poner('antes') }),
@@ -281,8 +284,21 @@ function montar(m) {
   }
 
   m.teclas((ev) => (dentro ? dentro.tecla(ev) : false));
+  // Los cinco minutos arrancan con el «Seguir» del resumen del timbre. Si alguien llega aquí
+  // sin haberlo pulsado (abriendo esta página a mano), arrancan ahora: nunca se quedan parados.
+  if (m.vista().puede.empezar_fase) m.hacer({ tipo: 'empezar-fase' });
   // El hilo abre el rato final cuando se acaban los cinco minutos: entonces se vuelve al juego.
-  m.cadaSegundo(() => { if (m.sesion.fase !== 'puertas') m.volverAlJuego(); });
+  // Diez segundos antes se avisa: las puertas no se cierran de golpe, con algo a medio hacer.
+  const AVISO_DEL_FINAL_SEG = 10;
+  let avisoDelFinal = null;
+  m.cadaSegundo(() => {
+    if (m.sesion.fase !== 'puertas') { m.volverAlJuego(); return; }
+    const quedan = m.vista().puertas?.quedan_seg ?? Infinity;
+    if (quedan <= AVISO_DEL_FINAL_SEG && !avisoDelFinal) {
+      avisoDelFinal = con(crear('p', 'aviso-del-rato', t('med.puertas.se_acaba')), { role: 'status', 'data-aviso': 'se-acaba' });
+      raiz.append(avisoDelFinal);
+    }
+  });
   pintar();
 }
 

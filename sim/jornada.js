@@ -31,11 +31,15 @@
 //   recoger-caja              la caja de la noche
 //   recoger-caja-de-tienda { lugar }   solo en la variante sin cuentas
 //   usar-farol { obra }
-//   empezar-tarea { clase: 'turno' | 'ronda' | 'gestion', lugar, obra, llego_por }
+//   empezar-tarea { clase: 'turno' | 'ronda' | 'gestion', lugar, obra, llego_por, con }
+//                             «con» es 'teclado' o 'raton': con qué se ha pulsado (solo para medir)
+//   empezar-fase              el «Seguir» de la lámina con la que se entra en la parte B, en las
+//                             puertas y en el rato final: hasta entonces su reloj no corre
 //   gesto                     el primer toque de una respuesta (para medir)
 //   responder { respuesta }   la respuesta confirmada, con la forma de la solución
 //   ayuda / ensename          los dos botones de la pantalla de la tarea
-//   tocar-timbre              el botón «Tocar el timbre ya»
+//   tocar-timbre              el botón «Tocar el timbre ya»: solo cuando «puede.timbre» (fuera de la
+//                             parte A y con el aviso del timbre ya dado: los dos últimos minutos)
 //   pasar-de-fase             de las puertas en adelante: a la fase siguiente
 //   pestana { oculta }        la pestaña se oculta o vuelve: el hueco no cuenta
 //   apuntar { suceso, campos }  lo que solo sabe la pantalla (puerta, enunciado, monedas, quieto…)
@@ -48,8 +52,10 @@
 //   obra-empezada { id, minutos, precio, podia_tambien }, obra-terminada { id }, inauguracion { id }
 //   tarea-empieza, cuenta { etapa, numero, id }, cliente { resultado, chispas, numero }, tarea-acaba
 //   error { respuesta, casillas, codigo, pista, dibujo }, ayuda, ejemplo, apoyo { solucion, comprobacion }
-//   lee-con-calma                         respuesta errónea en menos de segundo y medio: no cuenta
+//   lee-con-calma { espera_ms }           respuesta errónea en menos de segundo y medio: no cuenta.
+//                                         Es un solo aviso por cuenta: la siguiente errónea ya es un fallo
 //   revancha { bien, chispas, solucion }, mision-cobrada { ladrillos }
+//   (el aviso «apoyo» trae también «de»: la cuenta que se enseña resuelta, para escribirla entera)
 //   franja { id, de_seg, a_seg }          el salto de la franja al confirmar una respuesta
 //   escalon { destreza, cambio, escalon } la regla ha subido o bajado una destreza
 //   aviso-timbre, timbre { fase, por }, puertas { frase, orden }, caja-de-tienda { lugar, ladrillos }
@@ -93,7 +99,14 @@ const FASES_OPTATIVAS = Object.freeze(['monedas']);
 
 // Lo que solo sabe la pantalla y se apunta tal cual en el registro.
 const SUCESOS_DE_LA_PANTALLA = Object.freeze(['pantalla', 'puerta', 'enunciado', 'monedas', 'quieto', 'fallo']);
-const VIAS = Object.freeze(['bocadillo', 'lo-siguiente', 'panel']);
+// Por dónde llega el niño a una tarea. «tecla» es el número del lugar (1, 2, 3) o de la ronda
+// (4), que está pintado en su bocadillo y en su línea de «Lo siguiente»: no se puede saber dónde
+// lo leyó, así que va aparte. «lo-siguiente» es pulsar la propia línea de la lista.
+const VIAS = Object.freeze(['bocadillo', 'lo-siguiente', 'panel', 'tecla']);
+const CON_QUE_SE_PULSA = Object.freeze(['teclado', 'raton']);
+// Lo que no se puede hacer mientras se lee la lámina de entrada de una fase (solo recoger la
+// caja de la noche y «Seguir»): lo que se admite es lo que se ofrece.
+const QUIETAS_EN_LA_LAMINA = Object.freeze(['abrir-panel', 'comprar', 'inaugurar', 'recoger-caja-de-tienda', 'usar-farol', 'empezar-tarea', 'tocar-timbre']);
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 const decima = (x) => Math.round(x * 10) / 10;
@@ -149,6 +162,13 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   for (const b of P.destrezas.gestion.botones) for (const id of b.en) botonDeGestion[id] = b;
   const semanaDe = { 'parte-a': P.parte_a.semana, 'parte-b': P.parte_b.semana, 'rato-final': P.rato_final.semana };
   const pasoDeSeguir = guion.findIndex((p) => p.espera.accion === 'pulsar' && p.espera.boton === 'seguir');
+  // Los ajustes del piloto (datos/prototipo.json, «destrezas.ajustes_del_piloto»): lo que el hilo
+  // le pide a un generador en un escalón, además de la semilla, el escalón y el lugar. Mañana lo
+  // pedirá el motor de dominio («sinContar» desde la plata); hoy lo dicen los datos del prototipo.
+  const ajustes = P.destrezas.ajustes_del_piloto?.lista ?? [];
+  const ajustesDe = (destreza, escalon, lugar) => Object.assign({}, ...ajustes
+    .filter((a) => a.destreza === destreza && a.escalon === escalon && (!a.lugares || a.lugares.includes(lugar)))
+    .map((a) => a.opciones));
 
   // -------------------------------------------------------------------------------------------
   // Piezas pequeñas
@@ -225,6 +245,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   function ponerEnHora(s, ahoraMs, avisos) {
     if (s.oculta) return; // con la pestaña oculta no pasa el tiempo
+    if (s.espera_lamina) return; // ni mientras se lee la lámina de entrada de la fase: su reloj arranca con «Seguir»
     if (enJuego(s) && jornadaAbierta(s)) {
       const antes = fotoDeObras(s);
       const r = eco.ponerAlDia(s.partida, datos, ahoraMs);
@@ -250,12 +271,21 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   function ritmoSinCuentas(s, ahoraMs, avisos) {
     const S = P.rato_final.sin_cuentas;
     const seg = s.partida.jornada.segundos;
-    for (const lugar of lugaresDeTurno) {
-      if (!tiendaAbierta(s, lugar)) continue; // la que se inaugure a mitad del rato empieza a contar entonces
-      const caja = s.sin.cajas[lugar] ?? (s.sin.cajas[lugar] = { desde_seg: seg, lista: false });
-      if (!caja.lista && seg - caja.desde_seg >= S.caja_cada_seg) {
-        caja.lista = true;
+    // Las cajas llegan de una en una, cada «caja_cada_seg» segundos, de la tienda a la que le
+    // toca en la rueda (la que se inaugure a mitad del rato entra en la rueda entonces). Una
+    // tienda con su caja sin recoger no deja otra encima: la rueda pasa a la siguiente.
+    const abiertas = lugaresDeTurno.filter((l) => tiendaAbierta(s, l));
+    s.sin.rueda ??= 0;
+    s.sin.caja_desde_seg ??= 0;
+    while (seg - s.sin.caja_desde_seg >= S.caja_cada_seg) {
+      s.sin.caja_desde_seg += S.caja_cada_seg;
+      for (let k = 0; k < abiertas.length; k += 1) {
+        const lugar = abiertas[(s.sin.rueda + k) % abiertas.length];
+        if (s.sin.cajas[lugar]?.lista) continue;
+        s.sin.cajas[lugar] = { lista: true };
+        s.sin.rueda = (s.sin.rueda + k + 1) % abiertas.length;
         avisos.push({ tipo: 'caja-de-tienda', lugar, ladrillos: eco.cajaDelTurno(s.partida, datos, { lugar, resultados: S.turno_medio }).ladrillos });
+        break;
       }
     }
     while (seg - s.sin.luz_desde_seg >= S.luz_del_farol_cada_seg) {
@@ -278,7 +308,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
    *   puesto, semilla (un entero: de ella salen todas las cuentas), fecha 'AAAA-MM-DD', ahoraMs
    *   ventana { ancho, alto } y navegador { familia, version }, si se saben
    */
-  function nueva({ puesto, semilla, fecha, ahoraMs, ventana, navegador }) {
+  function nueva({ puesto, semilla, fecha, ahoraMs, ventana, navegador, sesion_id = null }) {
     const { desde, hasta } = P.sesion.puestos;
     if (!Number.isInteger(puesto) || puesto < desde || puesto > hasta) throw new Error(`El puesto es un número del ${desde} al ${hasta} y ha llegado «${puesto}»`);
     if (!Number.isInteger(semilla)) throw new Error(`La sesión pide una semilla entera y ha llegado «${semilla}»`);
@@ -289,6 +319,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     };
     if (ventana) cabecera.ventana = ventana;
     if (navegador) cabecera.navegador = navegador;
+    // Seis letras o cifras al azar, que pone la pantalla: separan dos sesiones del mismo puesto.
+    // No dicen nada de nadie, y las cuentas siguen saliendo de la semilla.
+    if (sesion_id) cabecera.sesion = sesion_id;
     return {
       hilo: VERSION_DEL_HILO,
       puesto,
@@ -317,7 +350,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       oculta: false,
       oculta_ms: null,
       reloj_fase: { ms: null, seg: 0 },
-      sin: { cajas: {}, luz_desde_seg: 0 },
+      sin: { cajas: {}, rueda: 0, caja_desde_seg: 0, luz_desde_seg: 0 },
+      espera_lamina: null, // la fase cuya lámina de entrada se está leyendo: su reloj aún no corre
     };
   }
 
@@ -361,11 +395,13 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     entrarEnFase(s, 'parte-b', ahoraMs, avisos);
     avisos.push({ tipo: 'entrada', fase: 'parte-b', textos: [...B.entrada.orden] });
     abrirJornada(s, 'parte-b', ahoraMs, avisos);
+    s.espera_lamina = 'parte-b'; // la campana arranca con el «Seguir» de «Tres semanas después»
   }
 
   function abrirLasPuertas(s, ahoraMs, avisos) {
     entrarEnFase(s, 'puertas', ahoraMs, avisos);
     s.reloj_fase = { ms: ahoraMs, seg: 0 };
+    s.espera_lamina = 'puertas'; // los cinco minutos arrancan con el «Seguir» del resumen del timbre
     avisos.push({ tipo: 'puertas', frase: P.puertas.frase, orden: ordenDeLasPuertas(s) });
   }
 
@@ -374,12 +410,25 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const F = P.rato_final;
     s.variante = F.variante_por_puesto[s.puesto % 2 === 0 ? 'par' : 'impar'];
     s.registro = reg.ponerVariante(s.registro, s.variante);
-    s.sin = { cajas: {}, luz_desde_seg: 0 };
+    // La primera caja llega antes que las demás («primera_caja_seg»): quien entra sin ladrillos no
+    // se pasa medio rato sin nada que hacer.
+    const S = F.sin_cuentas;
+    s.sin = { cajas: {}, rueda: 0, caja_desde_seg: (S.primera_caja_seg ?? S.caja_cada_seg) - S.caja_cada_seg, luz_desde_seg: 0 };
     entrarEnFase(s, 'rato-final', ahoraMs, avisos);
     avisos.push({ tipo: 'entrada', fase: 'rato-final', variante: s.variante, textos: [...F.entrada[s.variante]] });
     abrirJornada(s, 'rato-final', ahoraMs, avisos);
-    // Sin cuentas, las tiendas que ya están abiertas empiezan a despachar con la campana.
-    if (s.variante === 'sin-cuentas') for (const lugar of lugaresDeTurno) if (tiendaAbierta(s, lugar)) s.sin.cajas[lugar] = { desde_seg: 0, lista: false };
+    s.espera_lamina = 'rato-final'; // la campana arranca con el «Seguir» de la lámina de entrada
+  }
+
+  // El «Seguir» de la lámina de entrada: desde aquí corre el reloj de la fase. El rato que se
+  // ha pasado leyendo no cuenta ni para la campana, ni para las obras, ni para las puertas.
+  function empezarLaFase(s, ahoraMs) {
+    if (!s.espera_lamina) return no('no-toca');
+    s.espera_lamina = null;
+    if (enJuego(s) && s.partida.jornada) s.partida = eco.ponerAlDia(eco.pararElReloj(s.partida), datos, ahoraMs).partida;
+    s.reloj_fase.ms = ahoraMs;
+    s.registro = reg.cambiarDeFase(s.registro, s.fase, ahoraMs, { arranca: true });
+    return SI;
   }
 
   const ordenDeLasPuertas = (s) => P.puertas.ordenes[(s.puesto - 1) % P.puertas.ordenes.length];
@@ -466,7 +515,20 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   // Fabricar cuentas
   // -------------------------------------------------------------------------------------------
 
-  const claveDe = (cuenta) => `${(cuenta.texto.situacion ?? []).join(' ')}|${cuenta.texto.pregunta}`;
+  // La clave de una cuenta, para no repetir un HECHO en una tarea: la destreza y sus números
+  // («3 cajas de 6 lápices» y «3 estantes con 6 cuadernos» son el mismo hecho con otro dueño).
+  // No entran ni la escena ni el sentido de la pregunta. Una cuenta sin números propios (las
+  // fijas del guion) se reconoce por su texto.
+  const FUERA_DE_LA_CLAVE = ['escena', 'sentido'];
+  const claveDe = (cuenta) => {
+    const numeros = Object.entries(cuenta.datos ?? {})
+      .filter(([nombre, valor]) => !FUERA_DE_LA_CLAVE.includes(nombre) && (typeof valor === 'number' || typeof valor === 'string'))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    if (cuenta.destreza && numeros.length > 0) return `${cuenta.destreza}|${numeros.map(([nombre, valor]) => `${nombre}=${valor}`).join('|')}`;
+    return `${(cuenta.texto.situacion ?? []).join(' ')}|${cuenta.texto.pregunta}`;
+  };
+
+  const esPorCeroOPorUno = (clave) => /\|numero=[01](\||$)/.test(clave);
 
   function generadorDe(destreza) {
     const g = generadores[destreza];
@@ -480,18 +542,37 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     let cuenta = null;
     for (let intento = 0; intento < 12; intento += 1) {
       s.n_cuentas += 1;
-      cuenta = g.generar({ semilla: semillaDe(s.semilla, 'cuenta', s.n_cuentas), escalon, lugar });
-      if (!evitar.includes(claveDe(cuenta))) break;
+      cuenta = g.generar({ semilla: semillaDe(s.semilla, 'cuenta', s.n_cuentas), escalon, lugar, ...ajustesDe(destreza, escalon, lugar) });
+      const clave = claveDe(cuenta);
+      // Por 0 y por 1 (en la ronda: lo pide la ficha), una como mucho por tarea: dos en una ronda
+      // de cinco eran dos chispas regaladas.
+      if (!evitar.includes(clave) && !(esPorCeroOPorUno(clave) && evitar.some(esPorCeroOPorUno))) break;
     }
     return cuenta;
   }
 
-  function gemelaDe(s, cuenta) {
+  // La gemela de una cuenta: mismos pasos, otros números. Nunca es la misma cuenta que se acaba
+  // de corregir ni una de las ya vistas en la tarea («evitar»): se vuelve a sortear hasta que cambie.
+  function gemelaDe(s, cuenta, evitar = []) {
     const g = cuenta.fija ? null : generadores[cuenta.destreza];
     if (!g || typeof g.gemela !== 'function') return null;
-    s.n_cuentas += 1;
-    return g.gemela(cuenta, semillaDe(s.semilla, 'gemela', s.n_cuentas));
+    const vistas = [claveDe(cuenta), ...evitar];
+    let otra = null;
+    for (let intento = 0; intento < 12; intento += 1) {
+      s.n_cuentas += 1;
+      otra = g.gemela(cuenta, semillaDe(s.semilla, 'gemela', s.n_cuentas));
+      if (!vistas.includes(claveDe(otra))) return otra;
+    }
+    // Hay destrezas con muy pocas gemelas (en «filas por columnas», escalón 1, a veces una sola):
+    // si todas han salido ya en la tarea, vale una cuenta nueva de la misma destreza, el mismo
+    // escalón y el mismo lugar que no se haya visto. Antes eso que repetir una cuenta resuelta.
+    if (lugarDeLaCuenta(cuenta)) {
+      const nueva = fabricar(s, { destreza: cuenta.destreza, escalon: cuenta.escalon, lugar: lugarDeLaCuenta(cuenta) }, vistas);
+      if (nueva && !vistas.includes(claveDe(nueva))) return nueva;
+    }
+    return otra;
   }
+  const lugarDeLaCuenta = (cuenta) => (typeof cuenta.lugar === 'string' ? cuenta.lugar : null);
 
   // Una cuenta fija del guion: su texto y su respuesta están escritos en los datos.
   function cuentaFija({ id, pregunta, respuesta, destreza, forma, lugar, quien }) {
@@ -511,7 +592,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   function tareaNueva(s, campos, ahoraMs, avisos) {
     s.tarea = {
-      id: null, clase: 'turno', lugar: null, donde: null, llego_por: 'bocadillo',
+      id: null, clase: 'turno', lugar: null, donde: null, llego_por: 'bocadillo', con: null,
       tamano: null, chispas_como: null, cobra: null, mueve: true, hasta_el_primer_acierto: null,
       plan: [], i: 0, vistas: [], resultados: [], cuentas: 0, aciertos: 0, chispas: 0,
       revancha_de: null, revancha: null, primer_acierto_dicho: false,
@@ -519,7 +600,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       ...campos,
     };
     s.panel = null;
-    apuntar(s, 'tarea', { momento: 'empieza', clase: s.tarea.clase, lugar: s.tarea.donde, llego_por: s.tarea.llego_por }, ahoraMs);
+    const alEmpezar = { momento: 'empieza', clase: s.tarea.clase, lugar: s.tarea.donde, llego_por: s.tarea.llego_por };
+    if (s.tarea.con) alEmpezar.con = s.tarea.con; // con qué se pulsó, si la pantalla lo dice
+    apuntar(s, 'tarea', alEmpezar, ahoraMs);
     avisos.push({ tipo: 'tarea-empieza', clase: s.tarea.clase, lugar: s.tarea.lugar, id: s.tarea.id, cuentas: s.tarea.hasta_el_primer_acierto ? null : s.tarea.plan.length });
     ponerCliente(s, ahoraMs, avisos);
   }
@@ -537,7 +620,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const franja = eco.obraDeLaFranja(s.partida);
     t.cliente = {
       base, delante: base, etapa, t0_ms: ahoraMs, etapa_ms: ahoraMs, gesto_ms: null, confirmar_ms: null,
-      fallos: 0, ayuda: false, error: null, pista: null, anterior: null, apoyo: null, sin_corregir: false,
+      fallos: 0, ayuda: false, error: null, pista: null, anterior: null, apoyo: null, sin_corregir: false, calma_dada: false, calma_ms: null,
       franja: franja ? { id: franja, restante_seg: s.partida.obras.find((o) => o.id === franja).restante_seg } : null,
     };
     avisos.push({ tipo: 'cuenta', etapa, numero: t.i + 1, id: base.id });
@@ -548,6 +631,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     cl.etapa = etapa;
     cl.delante = delante;
     cl.etapa_ms = ahoraMs;
+    // Cada pregunta nueva tiene su «Léelo con calma»: el problema pequeño acaba de aparecer, y
+    // una errónea en menos de segundo y medio tampoco cuenta ahí (apartado 4.3 del plan).
+    cl.calma_dada = false;
+    cl.calma_ms = null;
     avisos.push({ tipo: 'cuenta', etapa, numero: s.tarea.i + 1, id: delante.id });
   }
 
@@ -570,9 +657,22 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   }
 
   // El primer fallo (o el botón «Ayuda»): la cuenta se convierte en su problema más pequeño.
-  function alProblemaPequeno(s, ahoraMs, avisos) {
+  // «respuesta» es lo que puso el niño (null si pidió ayuda sin poner nada). Si el generador
+  // sabe escribir el problema pequeño según esa respuesta («masPequenoSegun»), se usa ese: así
+  // el texto habla de lo que el niño ha hecho de verdad y de lo que se ve en el dibujo.
+  // «muestra» es cómo hay que pintar el dibujo mientras se responde ({ llenas }).
+  function alProblemaPequeno(s, ahoraMs, avisos, respuesta = null) {
     const cl = s.tarea.cliente;
-    const pequena = teclearNumero.cuentaDelProblemaPequeno(cl.base);
+    const g = cl.base.fija ? null : generadores[cl.base.destreza];
+    const propio = g && typeof g.masPequenoSegun === 'function' ? g.masPequenoSegun(cl.base, respuesta) : null;
+    const origen = propio ?? cl.base.masPequeno ?? null;
+    const pequena = teclearNumero.cuentaDelProblemaPequeno(propio ? { ...cl.base, masPequeno: propio } : cl.base);
+    // El dibujo del problema pequeño: o es el de la cuenta, pintado de otra manera («muestra»:
+    // tantas llenas), o es uno propio y entero (las tablas, cuando le dan la vuelta a la cuenta).
+    if (pequena && origen && origen.dibujo) {
+      if (origen.dibujo.tipo) pequena.dibujo = { ...origen.dibujo };
+      else pequena.muestra = { ...origen.dibujo };
+    }
     if (pequena && formas[pequena.responder.forma]) cambiarDeEtapa(s, 'pequeno', pequena, ahoraMs, avisos);
     else cambiarDeEtapa(s, 'otra-vez', cl.base, ahoraMs, avisos);
   }
@@ -583,14 +683,16 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const t = s.tarea;
     const cl = t.cliente;
     cl.fallos += 1;
-    cl.apoyo = { solucion: cl.base.solucion, comprobacion: cl.base.comprobacion ?? null };
+    // «de» es la cuenta que se enseña resuelta: la pantalla la escribe entera («50 − 10 = 40»).
+    cl.apoyo = { solucion: cl.base.solucion, comprobacion: cl.base.comprobacion ?? null, de: { situacion: [...(cl.base.texto.situacion ?? [])], pregunta: cl.base.texto.pregunta } };
     avisos.push({ tipo: 'apoyo', ...cl.apoyo });
-    const gemela = gemelaDe(s, cl.base);
+    const gemela = gemelaDe(s, cl.base, t.vistas);
     if (t.clase === 'ronda' || !gemela) {
       cl.sin_corregir = true;
       if (t.clase === 'ronda' && gemela) s.gemela_de_ronda = gemela;
       cerrarCliente(s, 'corregido', ahoraMs, avisos);
     } else {
+      t.vistas.push(claveDe(gemela)); // el cliente gemelo también es una cuenta ya vista: la revancha no la repite
       cambiarDeEtapa(s, 'gemelo', gemela, ahoraMs, avisos);
     }
   }
@@ -647,7 +749,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     }
     if (t.i < t.plan.length) return ponerCliente(s, ahoraMs, avisos);
     if (t.revancha_de) {
-      const gemela = gemelaDe(s, t.revancha_de);
+      const gemela = gemelaDe(s, t.revancha_de, t.vistas);
       if (gemela) return ponerCliente(s, ahoraMs, avisos, 'revancha', gemela);
     }
     return acabarTarea(s, ahoraMs, avisos);
@@ -693,10 +795,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     : s.partida.obras.filter((o) => botonDeGestion[o.id] && !s.gestion[o.id]).map((o) => o.id));
 
   // Las tres tareas guiadas del primer día (datos/prototipo.json, «parte_a.tareas»).
-  function empezarTareaGuiada(s, id, ahoraMs, avisos) {
+  function empezarTareaGuiada(s, id, ahoraMs, avisos, con = null) {
     const def = P.parte_a.tareas[id];
     const tienda = s.primera_tienda;
-    const comun = { id, clase: def.clase, llego_por: 'guiado', chispas_como: def.chispas_como, cobra: def.cobra, mueve: def.mueve_los_escalones !== false, al_primer_acierto: def.al_primer_acierto ?? null };
+    const comun = { id, clase: def.clase, llego_por: 'guiado', con, chispas_como: def.chispas_como, cobra: def.cobra, mueve: def.mueve_los_escalones !== false, al_primer_acierto: def.al_primer_acierto ?? null };
     if (def.fija && def.fija.lista) {
       // La primera ronda de obra: cinco cuentas escritas, que tienen que salir bien.
       const lista = textos[def.fija.lista];
@@ -721,9 +823,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   function empezarTarea(s, accion, ahoraMs, avisos) {
     if (s.tarea) return no('hay-una-tarea');
-    if (!enJuego(s) || !jornadaAbierta(s)) return no('no-es-momento');
+    if (!enJuego(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     const p = pasoActual(s);
-    if (p && p.espera.accion === 'tarea') { empezarTareaGuiada(s, p.espera.tarea, ahoraMs, avisos); return SI; }
+    const con = CON_QUE_SE_PULSA.includes(accion.con) ? accion.con : null;
+    if (p && p.espera.accion === 'tarea') { empezarTareaGuiada(s, p.espera.tarea, ahoraMs, avisos, con); return SI; }
     if (p && !elGuionDeja(s, 'tarea-libre')) return no('no-toca');
     if (sinCuentas(s)) return no('sin-cuentas');
     const llegoPor = VIAS.includes(accion.llego_por) ? accion.llego_por : null;
@@ -733,7 +836,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       if (!turnosPosibles(s).includes(lugar)) return no('lugar-sin-llave');
       const clientes = clientesDelTurno(s);
       const plan = regla.componer(s.escalones, { destrezas: P.destrezas.turnos[lugar], cuantas: clientes, empieza_por: s.hechos.turnos[lugar] ?? 0 });
-      tareaNueva(s, { clase: 'turno', lugar, donde: lugar, llego_por: llegoPor ?? 'bocadillo', tamano: clientes, chispas_como: 'turno', cobra: 'turno', plan }, ahoraMs, avisos);
+      tareaNueva(s, { clase: 'turno', lugar, donde: lugar, llego_por: llegoPor ?? 'bocadillo', con, tamano: clientes, chispas_como: 'turno', cobra: 'turno', plan }, ahoraMs, avisos);
       return SI;
     }
     if (accion.clase === 'ronda') {
@@ -742,7 +845,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       const plan = regla.componer(s.escalones, { destrezas: R.destrezas, cuantas: datos.ronda_de_obra.cuentas, empieza_por: s.hechos.rondas });
       // La gemela que quedó guardada de un segundo fallo abre esta ronda.
       if (s.gemela_de_ronda) { plan[0] = { cuenta: s.gemela_de_ronda }; s.gemela_de_ronda = null; }
-      tareaNueva(s, { clase: 'ronda', lugar: R.lugar, donde: R.lugar, llego_por: llegoPor ?? 'bocadillo', chispas_como: 'ronda', plan }, ahoraMs, avisos);
+      tareaNueva(s, { clase: 'ronda', lugar: R.lugar, donde: R.lugar, llego_por: llegoPor ?? 'bocadillo', con, chispas_como: 'ronda', plan }, ahoraMs, avisos);
       return SI;
     }
     if (accion.clase === 'gestion') {
@@ -751,7 +854,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       const boton = botonDeGestion[obra];
       s.partida = eco.elegirObra(s.partida, obra); // las chispas de esta cuenta son para la obra recién comprada
       const plan = [{ destreza: boton.destreza, escalon: regla.escalonDe(s.escalones, boton.destreza) }];
-      tareaNueva(s, { clase: 'gestion', lugar: P.destrezas.gestion.lugar, donde: obra, llego_por: 'panel', chispas_como: 'gestion', plan }, ahoraMs, avisos);
+      tareaNueva(s, { clase: 'gestion', lugar: P.destrezas.gestion.lugar, donde: obra, llego_por: 'panel', con, chispas_como: 'gestion', plan }, ahoraMs, avisos);
       return SI;
     }
     return no('clase-desconocida');
@@ -770,8 +873,17 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       return no('respuesta-a-medias'); // vacía o a medias: no se puede confirmar y nunca cuenta como fallo
     }
     const base = cl.base;
-    // Una respuesta errónea dada en menos de segundo y medio no cuenta ni paga.
-    if (!veredicto.bien && msEntre(cl.etapa_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
+    // Una respuesta errónea dada en menos de segundo y medio no cuenta ni paga. El segundo y
+    // medio se cuenta una sola vez, desde que aparece la pregunta, y solo hay un aviso por
+    // pregunta (la cuenta, su problema pequeño, la vuelta a la cuenta, el gemelo): la siguiente
+    // errónea ya es un fallo como cualquier otro. Así no se puede tantear deprisa.
+    // Tras «Léelo con calma», otro segundo y medio en el que una errónea tampoco cuenta: lo hace
+    // cumplir el hilo, no solo la pantalla (que deja «Comprobar» en gris como señal). No se
+    // apunta nada: la pregunta sigue delante, como si no se hubiera respondido.
+    if (!veredicto.bien && cl.calma_ms !== null && cl.calma_ms !== undefined && msEntre(cl.calma_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
+      return no('lee-con-calma');
+    }
+    if (!veredicto.bien && !cl.calma_dada && msEntre(cl.etapa_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
       if (cl.etapa === 'cuenta' || cl.etapa === 'revancha') {
         const campos = {
           destreza: base.destreza, escalon: base.escalon, variante: base.variante ?? null, semilla: base.semilla ?? null, forma: base.responder.forma,
@@ -783,8 +895,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
         apuntar(s, 'cuenta', campos, ahoraMs);
         if (t.mueve && !base.fija) s.escalones = regla.apuntar(s.escalones, base.destreza, 'no-cuenta', { escalon: base.escalon }).estado;
       }
-      cl.etapa_ms = ahoraMs;
-      avisos.push({ tipo: 'lee-con-calma' });
+      cl.calma_dada = true;
+      cl.calma_ms = ahoraMs;
+      avisos.push({ tipo: 'lee-con-calma', espera_ms: P.medida.respuesta_precipitada_ms });
       return SI;
     }
     if (cl.confirmar_ms === null) cl.confirmar_ms = ahoraMs;
@@ -809,7 +922,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       return SI;
     }
     if (cl.etapa === 'gemelo') {
-      if (!veredicto.bien) { cl.sin_corregir = true; avisos.push({ tipo: 'apoyo', solucion: cuenta.solucion, comprobacion: cuenta.comprobacion ?? null }); }
+      if (!veredicto.bien) { cl.sin_corregir = true; avisos.push({ tipo: 'apoyo', solucion: cuenta.solucion, comprobacion: cuenta.comprobacion ?? null, de: { situacion: [...(cuenta.texto.situacion ?? [])], pregunta: cuenta.texto.pregunta } }); }
       cerrarCliente(s, 'corregido', ahoraMs, avisos);
       return SI;
     }
@@ -826,7 +939,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       cl.error = error ? error.codigo : null;
       cl.pista = (error && error.pista) || base.pista || null;
       avisos.push({ tipo: 'error', respuesta: accion.respuesta, motivo: veredicto.motivo, casillas: veredicto.casillas, codigo: cl.error, pista: cl.pista, dibujo: base.dibujo ?? null });
-      alProblemaPequeno(s, ahoraMs, avisos);
+      alProblemaPequeno(s, ahoraMs, avisos, accion.respuesta);
       return SI;
     }
     if (cl.fallos === 0) cl.anterior = accion.respuesta;
@@ -851,13 +964,14 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       cl.ayuda = true;
       cl.pista = cl.base.pista ?? null;
       avisos.push({ tipo: 'ayuda', pista: cl.pista, dibujo: cl.base.dibujo ?? null });
-      alProblemaPequeno(s, ahoraMs, avisos);
+      alProblemaPequeno(s, ahoraMs, avisos, null);
       return SI;
     }
     const g = generadores[cl.base.destreza];
     if (!g || typeof g.ejemplo !== 'function') return no('sin-ejemplo');
     cl.ayuda = true;
-    avisos.push({ tipo: 'ejemplo', ejemplo: g.ejemplo(cl.base.escalon) });
+    // El ejemplo es de OTRA cuenta: el generador recibe la de delante para no enseñarla resuelta.
+    avisos.push({ tipo: 'ejemplo', ejemplo: g.ejemplo(cl.base.escalon, cl.base) });
     return SI;
   }
 
@@ -869,7 +983,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   function comprar(s, accion, ahoraMs, avisos) {
     if (s.tarea) return no('hay-una-tarea');
-    if (!enJuego(s) || !jornadaAbierta(s)) return no('no-es-momento');
+    if (!enJuego(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     const id = accion.obra;
     if (!eco.catalogo(datos).porId[id]) return no('no-existe');
     if (!elGuionDeja(s, 'comprar', { obra: id })) return no('no-toca');
@@ -911,7 +1025,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   function recogerCaja(s, ahoraMs, avisos) {
     if (s.tarea) return no('hay-una-tarea');
-    if (!enJuego(s) || !s.partida.jornada || s.partida.jornada.caja_de_la_noche <= 0) return no('sin-caja');
+    // Solo cuando se ofrece: con la jornada abierta y sin un timbre pendiente de una cinta.
+    if (!enJuego(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
+    if (s.partida.jornada.caja_de_la_noche <= 0) return no('sin-caja');
     const r = eco.recogerCajaDeLaNoche(s.partida, datos);
     const ladrillos = r.eventos.find((e) => e.tipo === 'caja-recogida').ladrillos;
     conLaEconomia(s, r, 'chispas', ahoraMs, avisos);
@@ -920,20 +1036,21 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   }
 
   function recogerCajaDeTienda(s, accion, ahoraMs, avisos) {
-    if (!sinCuentas(s) || !jornadaAbierta(s)) return no('no-es-momento');
+    // Con el timbre ya sonado y una cinta pendiente no se ofrece («puede»): tampoco se admite.
+    if (!sinCuentas(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     const caja = s.sin.cajas[accion.lugar];
     if (!caja || !caja.lista) return no('sin-caja');
     // La caja de un turno medio, cobrada con la regla de siempre (y con su tope de paga).
     const r = eco.cobrarTurno(s.partida, datos, { lugar: accion.lugar, resultados: P.rato_final.sin_cuentas.turno_medio });
     conLaEconomia(s, r, 'chispas', ahoraMs, avisos);
-    s.sin.cajas[accion.lugar] = { desde_seg: s.partida.jornada.segundos, lista: false };
+    s.sin.cajas[accion.lugar] = { lista: false };
     apuntar(s, 'recoge', { que: 'caja-de-tienda', lugar: accion.lugar, ladrillos: r.ladrillos }, ahoraMs);
     return SI;
   }
 
   function usarFarol(s, accion, ahoraMs, avisos) {
     if (s.tarea) return no('hay-una-tarea');
-    if (!enJuego(s) || !jornadaAbierta(s)) return no('no-es-momento');
+    if (!enJuego(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     if (!enObras(s, accion.obra)) return no('no-esta-en-obras');
     if (s.partida.chispas_farol <= 0) return no('farol-vacio');
     const r = eco.usarFarol(s.partida, datos, accion.obra);
@@ -949,8 +1066,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     s.panel = null;
     if (!eco.catalogo(datos).porId[id] || !enJuego(s)) return;
     // Abrió el panel y lo cerró sin comprar: si era cosa de ladrillos, cuántos le faltaban.
-    const permiso = eco.puedeComprar(s.partida, datos, id, s.semana);
-    apuntar(s, 'panel', { id, faltaban: permiso.motivo === 'faltan-ladrillos' ? permiso.faltan : null }, ahoraMs);
+    // Los ladrillos que faltaban se apuntan siempre que faltaran, también si además la cuadrilla
+    // estaba ocupada (el panel decía «Te faltan 10 ladrillos» y el suceso traía null).
+    const caja = estadoDeCaja(s, id);
+    apuntar(s, 'panel', { id, faltaban: caja.estado === 'con-llave' && caja.faltan > 0 ? caja.faltan : null }, ahoraMs);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -958,9 +1077,12 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   // -------------------------------------------------------------------------------------------
 
   function ejecutar(s, accion, ahoraMs, avisos) {
+    if (s.espera_lamina && QUIETAS_EN_LA_LAMINA.includes(accion.tipo)) return no('no-es-momento');
     switch (accion.tipo) {
       case 'tic':
         return SI;
+      case 'empezar-fase':
+        return empezarLaFase(s, ahoraMs);
       case 'pulsar': {
         const p = pasoActual(s);
         if (!p || p.espera.accion !== 'pulsar' || p.espera.boton !== accion.boton) return no('no-toca');
@@ -1010,15 +1132,24 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       case 'ensename':
         return pedirAyuda(s, accion, ahoraMs, avisos);
       case 'tocar-timbre':
-        if (!enJuego(s) || !jornadaAbierta(s)) return no('no-es-momento');
+        if (!puedeTocarElTimbre(s)) return no('no-es-momento');
         s.timbre_pendiente = 'boton'; // si hay una tarea abierta, se termina y se paga antes
         return SI;
       case 'pasar-de-fase': {
-        if (s.fase === 'puertas') { abrirElRatoFinal(s, ahoraMs, avisos); return SI; }
+        if (s.fase === 'puertas') {
+          // De las puertas solo se sale al rato final, y nunca con la lámina del timbre delante
+          // (antes de su «Seguir» las puertas no han empezado: saltárselas no se ofrece).
+          if (s.espera_lamina) return no('no-toca');
+          if (accion.a !== undefined && accion.a !== null && accion.a !== 'rato-final') return no('no-toca');
+          abrirElRatoFinal(s, ahoraMs, avisos);
+          return SI;
+        }
         if (!puedePasarDeFase(s)) return no('no-toca');
         const i = DESPUES_DEL_JUEGO.indexOf(s.fase);
         const destino = accion.a ?? DESPUES_DEL_JUEGO.find((f, n) => n > i && !FASES_OPTATIVAS.includes(f));
         if (DESPUES_DEL_JUEGO.indexOf(destino) <= i) return no('no-toca');
+        // Los tres enunciados del final son para todos: a «terminar» solo se llega desde ellos.
+        if (destino === 'terminar' && s.fase !== 'enunciados') return no('no-toca');
         entrarEnFase(s, destino, ahoraMs, avisos);
         return SI;
       }
@@ -1051,9 +1182,14 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     }
   }
 
+  // «Tocar el timbre ya» solo se ofrece (y solo se admite) fuera de la parte A y cuando ya ha
+  // salido el aviso del timbre, en los últimos minutos: un timbre pedido en el minuto 1 dejaría
+  // a ese puesto sin el rato que el piloto quiere medir.
+  const puedeTocarElTimbre = (s) => enJuego(s) && jornadaAbierta(s) && s.fase !== 'parte-a' && s.aviso_timbre_dado && !s.timbre_pendiente;
+
   // De las puertas se pasa siempre; del rato final, cuando ha sonado su timbre; de «terminar», nunca.
   function puedePasarDeFase(s) {
-    if (s.fase === 'puertas') return true;
+    if (s.fase === 'puertas') return !s.espera_lamina;
     const i = DESPUES_DEL_JUEGO.indexOf(s.fase);
     if (i < 0 || i === DESPUES_DEL_JUEGO.length - 1) return false;
     return s.fase !== 'rato-final' || !jornadaAbierta(s);
@@ -1064,8 +1200,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     if (enJuego(s) && jornadaAbierta(s)) {
       if (s.partida.jornada.timbre && !s.timbre_pendiente) s.timbre_pendiente = 'campana';
       if (s.guion) repasarElGuion(s, ahoraMs, avisos);
-      // La cuenta o el turno abiertos al sonar el timbre se terminan y se pagan.
-      if (s.timbre_pendiente && !s.tarea && jornadaAbierta(s)) cerrarLaJornada(s, s.timbre_pendiente, ahoraMs, avisos);
+      // La cuenta o el turno abiertos al sonar el timbre se terminan y se pagan. Y lo que haya
+      // terminado mientras tanto se inaugura antes: la cinta va por delante del timbre.
+      if (s.timbre_pendiente && !s.tarea && jornadaAbierta(s) && cintasPendientes(s).length === 0) cerrarLaJornada(s, s.timbre_pendiente, ahoraMs, avisos);
     } else if (s.fase === 'puertas' && s.reloj_fase.seg >= faseDe.puertas.minutos * 60) {
       abrirElRatoFinal(s, ahoraMs, avisos);
     }
@@ -1107,14 +1244,20 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   /**
    * Retoma una sesión guardada después de un corte (el navegador se cerró, el ordenador se
-   * reinició). El hueco no cuenta ni para la campana ni para las obras. La tarea que pilló a
-   * medias se da por abandonada: lo ya ganado se queda y se puede empezar otra.
+   * reinició). El hueco no cuenta ni para la campana, ni para las obras, ni para los segundos
+   * de la cuenta abierta. La tarea que pilló a medias sigue donde estaba, con la misma cuenta
+   * delante y en su misma etapa: nada se pierde (concepto, apartado 7), y recargar la página no
+   * sirve ni para esquivar una cuenta ni para repetir una tarea que solo se hace una vez.
    */
   function retomar(sesion, ahoraMs) {
     const s = copiaDeTrabajo(sesion);
+    const hueco = Math.max(0, ahoraMs - s.registro.estado.ultimo_ms);
     s.partida = eco.ponerAlDia(eco.pararElReloj(s.partida), datos, ahoraMs).partida; // desde aquí vuelve a contar
     s.registro = reg.retomar(s.registro, ahoraMs);
-    s.tarea = null;
+    if (s.tarea) {
+      const cl = s.tarea.cliente;
+      for (const campo of ['t0_ms', 'etapa_ms', 'gesto_ms', 'confirmar_ms']) if (cl[campo] !== null) cl[campo] += hueco;
+    }
     s.panel = null;
     s.oculta = false;
     s.oculta_ms = null;
@@ -1144,16 +1287,25 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     };
   }
 
+  // Las cintas que se pueden cortar ahora (en la parte A, solo la que diga el guion).
+  const cintasPendientes = (s) => s.partida.por_inaugurar.filter((id) => !s.guion || elGuionDeja(s, 'inaugurar', { obra: id }));
+  // Ha sonado el timbre y solo falta cortar una cinta: no se puede hacer otra cosa.
+  const soloQuedaLaCinta = (s) => Boolean(s.timbre_pendiente) && !s.tarea;
+
   function puede(s) {
-    const nada = { pulsar: null, elegir: null, comprar: [], inaugurar: [], recoger_caja: 0, cajas_de_tienda: [], turnos: [], ronda: false, gestion: [], farol: [], tarea_guiada: null, timbre: false, responder: false, ayuda: false, ensename: false, pasar_de_fase: false };
+    const nada = { pulsar: null, elegir: null, comprar: [], inaugurar: [], recoger_caja: 0, cajas_de_tienda: [], turnos: [], ronda: false, gestion: [], farol: [], tarea_guiada: null, timbre: false, responder: false, ayuda: false, ensename: false, pasar_de_fase: false, empezar_fase: false };
     const p = pasoActual(s);
+    // Con la lámina de entrada de la fase delante: recoger la caja de la noche y «Seguir».
+    if (s.espera_lamina) return { ...nada, empezar_fase: true, recoger_caja: enJuego(s) && jornadaAbierta(s) ? s.partida.jornada.caja_de_la_noche : 0 };
     if (s.tarea) {
       const cl = s.tarea.cliente;
       const conBotones = cl.etapa === 'cuenta' && cl.fallos === 0 && !cl.base.fija;
-      return { ...nada, responder: true, ayuda: conBotones && !cl.ayuda, ensename: conBotones, timbre: enJuego(s) && jornadaAbierta(s) };
+      // «Ayuda» sigue ahí después de «Enséñame uno»: lo que se admite es lo que se ofrece.
+      return { ...nada, responder: true, ayuda: conBotones, ensename: conBotones, timbre: puedeTocarElTimbre(s) };
     }
     if (p && p.espera.accion === 'pulsar') return { ...nada, pulsar: p.espera.boton };
     if (!enJuego(s) || !jornadaAbierta(s)) return { ...nada, pasar_de_fase: puedePasarDeFase(s) };
+    if (soloQuedaLaCinta(s)) return { ...nada, inaugurar: cintasPendientes(s) };
     const libre = !p || p.espera.accion === 'obra-terminada';
     const cajas = [];
     if (sinCuentas(s)) {
@@ -1166,7 +1318,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       ...nada,
       elegir: p && p.espera.accion === 'elegir' ? p.espera.lista : null,
       comprar: asequibles(s).filter((o) => elGuionDeja(s, 'comprar', { obra: o.id })).map((o) => ({ id: o.id, tipo: o.tipo, precio: o.precio, minutos: eco.minutosDeObra(s.partida, datos, o.id) })),
-      inaugurar: s.partida.por_inaugurar.filter((id) => !p || elGuionDeja(s, 'inaugurar', { obra: id })),
+      inaugurar: cintasPendientes(s),
       recoger_caja: libre ? s.partida.jornada.caja_de_la_noche : 0,
       cajas_de_tienda: cajas,
       turnos: libre ? turnosPosibles(s).map((lugar) => ({ lugar, abierto: s.partida.hechas.includes(lugar), clientes })) : [],
@@ -1174,7 +1326,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       gestion: gestionPosible(s).map((obra) => ({ obra, destreza: botonDeGestion[obra].destreza, boton: botonDeGestion[obra].boton })),
       farol: libre && s.partida.chispas_farol > 0 ? s.partida.obras.map((o) => ({ obra: o.id, chispas: s.partida.chispas_farol })) : [],
       tarea_guiada: p && p.espera.accion === 'tarea' ? p.espera.tarea : null,
-      timbre: true,
+      timbre: puedeTocarElTimbre(s),
     };
   }
 
@@ -1220,6 +1372,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
         id: t.id, clase: t.clase, lugar: t.lugar, donde: t.donde, numero: t.i + 1, de: t.hasta_el_primer_acierto ? null : t.plan.length,
         resultados: [...t.resultados], etapa: t.cliente.etapa, cuenta: t.cliente.delante, base: t.cliente.base,
         anterior: t.cliente.anterior, pista: t.cliente.pista, apoyo: t.cliente.apoyo, franja: t.cliente.franja, chispas: t.chispas,
+        da_chispas: Boolean(t.chispas_como), fallos: t.cliente.fallos, pidio_ayuda: t.cliente.ayuda,
       } : null,
       puertas: s.fase === 'puertas' ? { frase: P.puertas.frase, orden: ordenDeLasPuertas(s), quedan_seg: Math.max(0, faseDe.puertas.minutos * 60 - s.reloj_fase.seg) } : null,
       escalones: Object.fromEntries(P.destrezas.lista.map((d) => [d, regla.escalonDe(s.escalones, d)])),

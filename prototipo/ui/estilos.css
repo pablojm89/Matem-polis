@@ -62,14 +62,21 @@ h2 { font-size: var(--t-titulo); }
 
 .pantalla {
   width: 85.4rem;
-  height: 48rem;
+  /* Toda la ventana de alto: en una pantalla más baja que 16:9 (1024 × 600) 48 rem son 575 px y
+     abajo quedaba una franja gris de 24 px sin usar (ronda 4). */
+  height: max(48rem, 100vh);
   margin: 0 auto;
   display: grid;
   overflow: hidden;
   position: relative;
   background: var(--gris-2);
   font-size: var(--t-min);
+  /* Un doble clic no deja marcada en azul la palabra que cae debajo en la pantalla siguiente. */
+  -webkit-user-select: none;
+  user-select: none;
 }
+/* En la pantalla de datos, que es del maestro, los números sí se pueden marcar y copiar. */
+.pantalla-datos { -webkit-user-select: text; user-select: text; }
 .cargando { place-self: center; font-size: var(--t-titulo); }
 
 /* ---------- Piezas comunes ---------- */
@@ -383,6 +390,11 @@ kbd {
 .siguiente .boton { padding: 0.3rem 0.6rem; }
 .panel { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; overflow: hidden; }
 .panel > * { flex: none; }
+/* La cabecera del panel: el título ocupa lo que quede (y parte en dos líneas si hace falta) y
+   «Cerrar» no encoge nunca, para que su tecla no pise la palabra. */
+.panel-cabecera { align-items: flex-start; }
+.panel-cabecera .titulo { flex: 1 1 0; min-width: 0; }
+.panel-cabecera .boton { flex: 0 0 auto; max-width: none; white-space: nowrap; }
 .panel.cerrado { background: transparent; border-style: dashed; }
 
 /* Elegir de una lista (la figurita, el nombre del cole) */
@@ -437,6 +449,9 @@ kbd {
 .cuenta-desnuda { font-size: calc(3rem * var(--letra)); font-weight: 700; margin: 0; line-height: 1.15; }
 .papel .cuenta-desnuda { text-align: center; }
 .t-bocadillo { min-height: 4.2rem; align-items: stretch; }
+/* La cuenta de antes, resuelta: a la izquierda, lejos de la casilla de la cuenta nueva. */
+.t-de-antes { padding: 0.6rem 0.8rem; display: flex; flex-direction: column; gap: 0.2rem; border-style: dashed; }
+.t-de-antes[hidden] { display: none; }
 
 .t-centro { position: relative; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
 .t-dibujo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.3rem; align-items: center; justify-content: center; overflow: hidden; }
@@ -479,6 +494,10 @@ kbd {
 .suma .numero { text-align: right; }
 .suma .total { border-top: 0.2rem solid var(--tinta); padding-top: 0.3rem; }
 
+/* La vuelta tras un corte, el final ya guardado y el aviso de la segunda pestaña */
+.aviso-de-pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; }
+.lamina.entrada .borrado { margin: 0; }
+
 /* La entrada: el número de puesto */
 .lamina.entrada { margin: 2rem auto; width: 60rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem 2rem; align-self: start; }
 .numeros-de-puesto { display: grid; grid-template-columns: repeat(5, 7rem); gap: 0.7rem; }
@@ -504,11 +523,20 @@ kbd {
 /* ---------- La pantalla de datos (para el maestro) ---------- */
 
 .pantalla-datos { background: var(--gris-1); }
-.datos-hoja { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.6rem; padding: 0.8rem 1rem; min-height: 0; }
+/* La hoja entera se desplaza en vertical si no cabe (con monedas hay más filas): con la altura
+   fija, las columnas que no cabían se iban por la derecha, fuera de la pantalla. */
+.datos-hoja { display: block; padding: 0.8rem 1rem; min-height: 0; max-height: max(48rem, 100vh); overflow-y: auto; }
 .datos-cabecera { align-items: flex-start; gap: 1rem; }
 .datos-botones { flex-wrap: wrap; justify-content: flex-end; }
-.datos-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-content: start; overflow-y: auto; min-height: 0; }
-.datos-bloque { padding: 0.5rem 0.7rem; display: grid; gap: 0.15rem; align-content: start; }
+/* Los bloques van en tres columnas que se reparten solas (unos son largos y otros cortos): así caben todos sin barra. */
+.datos-rejilla { columns: 3; column-gap: 0.6rem; margin-top: 0.6rem; }
+.datos-bloque { padding: 0.4rem 0.7rem; display: grid; gap: 0.1rem; align-content: start; break-inside: avoid; margin: 0 0 0.6rem; }
 .datos-fila { display: flex; justify-content: space-between; gap: 0.8rem; font-size: var(--t-min); border-bottom: 0.06rem solid var(--gris-3); }
 .datos-fila b { text-align: right; }
 .datos-fila span { flex: none; max-width: 72%; }
+.datos-cabecera > .pila { gap: 0.3rem; }
+.datos-marcas { gap: 0.6rem; flex-wrap: wrap; }
+.datos-marcas .boton { flex: 0 0 auto; justify-content: flex-start; text-align: left; padding: 0.3rem 0.8rem; }
+.datos-marcas .boton[data-puesta="si"] { border-width: 0.25rem; }
+.datos-pregunta { max-width: 44rem; }
+.datos-pregunta kbd { font-weight: 700; font-size: var(--t-titulo); padding: 0.1rem 0.6rem; }

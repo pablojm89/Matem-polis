@@ -9,7 +9,7 @@
 import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
 
 export const destreza = 'sumar-y-restar-de-cabeza-hasta-100'; // el mismo id que en datos/mapa-destrezas.json
-export const version = 1; // sube si cambian los números que salen de una misma semilla
+export const version = 2; // sube si cambian los números que salen de una misma semilla
 
 /** Los lugares donde sale. «obra» es la ronda de obra. El Aula, que el mapa también le da, no está en el prototipo. */
 export const lugares = Object.freeze(['obra']);
@@ -132,7 +132,19 @@ export function generar({ semilla, escalon, variante = null, lugar = 'obra', sin
   if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
   const esSuma = v.startsWith('suma');
   const pasando = v.endsWith('-pasando-de-decena');
-  const [a, b] = azar.elegir(cuentasPosibles(escalon, v));
+  const posibles = cuentasPosibles(escalon, v);
+  let a;
+  let b;
+  if (escalon === 1) {
+    // En el escalón 1 se sortea primero el número pequeño y después el grande. Sorteando entre
+    // todas las parejas, «sin pasar de decena» deja muchas más con un 1 (61 + 1, 75 − 1) que con
+    // un 8: casi una de cada cuatro cuentas era de sumar o quitar 1. Así cada número pequeño
+    // sale las mismas veces.
+    const pequeno = azar.elegir([...new Set(posibles.map(([, segundo]) => segundo))]);
+    [a, b] = azar.elegir(posibles.filter(([, segundo]) => segundo === pequeno));
+  } else {
+    [a, b] = azar.elegir(posibles);
+  }
 
   // La respuesta, por dos caminos que no comparten pasos, y la operación contraria.
   const resultado = esSuma ? a + b : a - b;
@@ -257,34 +269,72 @@ export function gemela(cuenta, semilla = cuenta.semilla) {
   throw new Error(`${destreza}: no sale una gemela de ${cuenta.id}`);
 }
 
-/** El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números del mapa. */
-export function ejemplo(escalon) {
-  if (escalon === 3) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '82 − 35' },
-      pasos: ['De 5 a 12 van 7, y me llevo una.', '3 y 1 son 4; de 4 a 8 van 4.', '82 − 35 = 47.'],
-      solucion: { resultado: 47 },
-      respuesta: '47',
-    };
-  }
-  if (escalon === 2) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '38 + 7' },
-      pasos: ['8 y 7 son 15: escribo el 5 y me llevo una.', '3 y 1 son 4.', '38 + 7 = 45.'],
-      solucion: { resultado: 45 },
-      respuesta: '45',
-    };
-  }
-  if (escalon === 1) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '56 + 3' },
-      pasos: ['6 y 3 son 9.', 'Las 5 decenas no cambian.', '56 + 3 = 59.'],
-      solucion: { resultado: 59 },
-      respuesta: '59',
-    };
-  }
-  throw new RangeError(`Escalón desconocido: ${escalon}`);
+// Dos ejemplos por escalón: el del mapa de destrezas y otro con otros números, para cuando la
+// cuenta de delante es justo la del primero. «numeros» son sus dos números.
+const EJEMPLOS = Object.freeze({
+  1: [
+    { numeros: [56, 3], pregunta: '56 + 3', pasos: ['6 y 3 son 9.', 'Las 5 decenas no cambian.', '56 + 3 = 59.'], resultado: 59 },
+    { numeros: [42, 5], pregunta: '42 + 5', pasos: ['2 y 5 son 7.', 'Las 4 decenas no cambian.', '42 + 5 = 47.'], resultado: 47 },
+  ],
+  2: [
+    { numeros: [38, 7], pregunta: '38 + 7', pasos: ['8 y 7 son 15: escribo el 5 y me llevo una.', '3 y 1 son 4.', '38 + 7 = 45.'], resultado: 45 },
+    { numeros: [56, 8], pregunta: '56 + 8', pasos: ['6 y 8 son 14: escribo el 4 y me llevo una.', '5 y 1 son 6.', '56 + 8 = 64.'], resultado: 64 },
+  ],
+  3: [
+    { numeros: [82, 35], pregunta: '82 − 35', pasos: ['De 5 a 12 van 7, y me llevo una.', '3 y 1 son 4; de 4 a 8 van 4.', '82 − 35 = 47.'], resultado: 47 },
+    { numeros: [73, 28], pregunta: '73 − 28', pasos: ['De 8 a 13 van 5, y me llevo una.', '2 y 1 son 3; de 3 a 7 van 4.', '73 − 28 = 45.'], resultado: 45 },
+  ],
+});
+
+// El mapa trae un ejemplo por escalón: una suma en el 1 y en el 2, y una resta en el 3. A una
+// resta no se le enseña una suma, ni al revés: aquí están los de la OTRA operación de cada
+// escalón (dos, por si el primero es la cuenta de delante). Sus pasos van con la misma
+// estrategia que las pistas del juego, que es de cabeza: solo sueltos, por paradas o por partes.
+const EJEMPLOS_DE_LA_OTRA = Object.freeze({
+  1: {
+    operacion: 'resta',
+    lista: [
+      { numeros: [57, 4], pregunta: '57 − 4', pasos: ['Quito solo sueltos: a 7 le quito 4 y quedan 3.', 'Las 5 tiras de diez no cambian.', '57 − 4 = 53.'], resultado: 53 },
+      { numeros: [68, 5], pregunta: '68 − 5', pasos: ['Quito solo sueltos: a 8 le quito 5 y quedan 3.', 'Las 6 tiras de diez no cambian.', '68 − 5 = 63.'], resultado: 63 },
+    ],
+  },
+  2: {
+    operacion: 'resta',
+    lista: [
+      { numeros: [43, 6], pregunta: '43 − 6', pasos: ['Voy por paradas: de 43 a 40 quito 3.', 'De los 6 quedan 3 por quitar: de 40 a 37.', '43 − 6 = 37.'], resultado: 37 },
+      { numeros: [72, 5], pregunta: '72 − 5', pasos: ['Voy por paradas: de 72 a 70 quito 2.', 'De los 5 quedan 3 por quitar: de 70 a 67.', '72 − 5 = 67.'], resultado: 67 },
+    ],
+  },
+  3: {
+    operacion: 'suma',
+    lista: [
+      { numeros: [47, 25], pregunta: '47 + 25', pasos: ['Primero las tiras de diez: 47 + 20 = 67.', 'Luego los sueltos: 67 + 5 = 72.', '47 + 25 = 72.'], resultado: 72 },
+      { numeros: [36, 48], pregunta: '36 + 48', pasos: ['Primero las tiras de diez: 36 + 40 = 76.', 'Luego los sueltos: 76 + 8 = 84.', '36 + 48 = 84.'], resultado: 84 },
+    ],
+  },
+});
+
+/**
+ * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
+ * del mapa. «cuenta» es la que el niño tiene delante: si es de la otra operación, sale un
+ * ejemplo de la suya; y si es la del ejemplo (los mismos dos números o el mismo resultado), sale
+ * el otro. El ejemplo es siempre de OTRA cuenta y de la MISMA operación.
+ */
+export function ejemplo(escalon, cuenta = null) {
+  const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const otra = EJEMPLOS_DE_LA_OTRA[escalon];
+  const lista = cuenta && cuenta.datos && cuenta.datos.operacion === otra.operacion ? otra.lista : delMapa;
+  const coincide = (ej) => Boolean(cuenta && cuenta.datos && cuenta.solucion)
+    && ((cuenta.datos.primero === ej.numeros[0] && cuenta.datos.segundo === ej.numeros[1]) || cuenta.solucion.resultado === ej.resultado);
+  const elegido = coincide(lista[0]) ? lista[1] : lista[0];
+  return {
+    // Los del mapa van en columna («me llevo una»): tradicional. Los de la otra operación van
+    // de cabeza (solo sueltos, por paradas, por partes), como las pistas: no se etiquetan igual.
+    estilo: lista === delMapa ? 'tradicional' : 'de-cabeza',
+    texto: { situacion: [], pregunta: elegido.pregunta },
+    pasos: [...elegido.pasos],
+    solucion: { resultado: elegido.resultado },
+    respuesta: String(elegido.resultado),
+  };
 }

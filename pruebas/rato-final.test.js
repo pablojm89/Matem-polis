@@ -9,6 +9,8 @@
 //      de lo que hace el robot medio con cuentas en esos mismos ocho minutos.
 //   3. Con esos dos ritmos, el robot sin cuentas termina con las mismas inauguraciones que el
 //      robot medio. Y la prueba se entera: con los dos ritmos de antes del ajuste, no pasa.
+//   4. Lo «quieto teniendo algo que hacer» (fila 6 del piloto) no sale mal por construcción: se
+//      juega el rato con el medidor de la pantalla (prototipo/ui/quieto.js) y un reloj de prueba.
 //
 // Cada partida se juega dos veces con la misma semilla, una en un puesto impar y otra en uno
 // par: hasta el rato final son la misma partida, así que la comparación es partida a partida.
@@ -17,6 +19,9 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { leerDatos, montarHilo, jugarSesion, ROBOTS_DEL_PROTOTIPO } from '../herramientas/robot-prototipo.js';
 import { semillaDe } from '../nucleo/azar.js';
+import { crearMedidorDeLoQuieto } from '../prototipo/ui/quieto.js';
+import { hayAlgoQueHacer } from '../prototipo/ui/que-hacer.js';
+import * as reg from '../nucleo/registro.js';
 
 const DATOS = leerDatos();
 const HILO = montarHilo(DATOS);
@@ -113,8 +118,9 @@ describe('2. Los dos ritmos salen del robot medio', () => {
 
   it('ya no son provisionales, y siguen dentro de lo que dice el plan', () => {
     assert.equal(RITMOS.provisional, false);
-    assert.ok(RITMOS.caja_cada_seg > 180 && RITMOS.caja_cada_seg < 240, '«cada tres minutos y pico»');
-    assert.ok(Number.isInteger(RITMOS.caja_cada_seg) && Number.isInteger(RITMOS.luz_del_farol_cada_seg));
+    assert.ok(RITMOS.caja_cada_seg >= 180 && RITMOS.caja_cada_seg < 240, '«cada tres minutos y pico»');
+    assert.ok(Number.isInteger(RITMOS.caja_cada_seg) && Number.isInteger(RITMOS.luz_del_farol_cada_seg) && Number.isInteger(RITMOS.primera_caja_seg));
+    assert.ok(RITMOS.primera_caja_seg < RITMOS.caja_cada_seg, 'la primera caja llega antes que las demás');
   });
 
   it('Reme enciende tantas luces como chispas gana el robot medio con cuentas, una arriba o una abajo', (t) => {
@@ -133,19 +139,37 @@ describe('2. Los dos ritmos salen del robot medio', () => {
     assert.ok(quedan <= 1, `le quedan ${r2(quedan)} luces de media: el robot no juega hasta el timbre`);
   });
 
-  it('cada tienda deja su caja una sola vez en el rato, como el turno que cobra el robot medio', (t) => {
+  it('las cajas llegan de una en una, cada una de una tienda distinta, y nunca hay cuatro minutos sin ninguna', (t) => {
     const cajasPorPartida = G.sin.map((x) => x.cajas.length);
     for (const x of G.sin) {
-      const porTienda = {};
-      for (const lugar of x.cajas) porTienda[lugar] = (porTienda[lugar] ?? 0) + 1;
-      assert.ok(Object.values(porTienda).every((n) => n === 1), `una tienda ha dejado dos cajas: ${JSON.stringify(porTienda)}`);
+      assert.equal(new Set(x.cajas).size, x.cajas.length, `una tienda ha dejado dos cajas en el rato: ${x.cajas.join(', ')}`);
     }
     const turnos = media(G.con.map((x) => x.tareas));
     t.diagnostic(`cajas recogidas sin cuentas: ${r2(media(cajasPorPartida))} de media por partida; tareas empezadas con cuentas: ${r2(turnos)}`);
     assert.ok(media(cajasPorPartida) >= 2, 'sin cuentas también hay cajas que recoger');
+    // Por el hilo, segundo a segundo: nunca hay dos cajas nuevas en el mismo segundo, y la primera
+    // llega antes de la mitad del rato.
+    let sesion = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto: 2, semilla: semillaDe(1, 'partida', 0), hasta: 'puertas' }).sesion;
+    let ms = sesion.registro.estado.ultimo_ms;
+    const hacer = (accion) => { const r = HILO.aplicar(sesion, accion, ms); sesion = r.sesion; return r; };
+    hacer({ tipo: 'empezar-fase' }); // el «Seguir» del timbre: las puertas empiezan, y ya se puede salir de ellas
+    hacer({ tipo: 'pasar-de-fase' });
+    assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true);
+    const llegadas = [];
+    for (let seg = 1; seg <= SEG_DEL_RATO && sesion.partida.jornada.abierta; seg += 1) {
+      ms += 1000;
+      const nuevas = hacer({ tipo: 'tic' }).avisos.filter((a) => a.tipo === 'caja-de-tienda');
+      assert.ok(nuevas.length <= 1, `en el segundo ${seg} llegan ${nuevas.length} cajas a la vez`);
+      if (nuevas.length) llegadas.push({ seg, lugar: nuevas[0].lugar });
+    }
+    t.diagnostic(`sin recoger ninguna, las cajas llegan en los segundos ${llegadas.map((c) => `${c.seg} (${c.lugar})`).join(', ')}`);
+    assert.equal(llegadas[0].seg, RITMOS.primera_caja_seg);
+    assert.ok(llegadas[0].seg < SEG_DEL_RATO / 2, 'la primera caja llega antes de la mitad del rato');
+    assert.equal(new Set(llegadas.map((c) => c.lugar)).size, llegadas.length, 'cada caja es de una tienda distinta');
+    for (let i = 1; i < llegadas.length; i += 1) assert.equal(llegadas[i].seg - llegadas[i - 1].seg, RITMOS.caja_cada_seg);
   });
 
-  it('los ladrillos de los dos grupos son los mismos', { todo: 'No se cumple, y con estos dos números no se puede: cada tienda abierta deja su caja a la vez (son tres con el Huerto), así que el grupo sin cuentas recoge tres cajas donde el robot medio cobra un turno. Lo más cerca que se llega es una caja por tienda. Para igualarlo habría que cambiar la regla en sim/jornada.js: una caja cada vez, de la tienda que toque.' }, (t) => {
+  it('los ladrillos de los dos grupos son los mismos, una caja arriba o abajo', (t) => {
     const con = media(G.con.map((x) => x.ladrillos_ganados));
     const sin = media(G.sin.map((x) => x.ladrillos_ganados));
     t.diagnostic(`ladrillos ganados en el rato final (con la caja de la noche): ${r2(con)} con cuentas y ${r2(sin)} sin cuentas`);
@@ -188,6 +212,113 @@ describe('3. El robot sin cuentas termina con las mismas inauguraciones que el r
     t.diagnostic(`con 200 y 22 segundos: ${r2(con)} con cuentas y ${r2(sin)} sin cuentas; ${deMas} partidas de 100 con más inauguraciones sin cuentas y ${deMenos} con menos`);
     assert.ok(sin - con > 0.2, 'con el doble de chispas, el grupo sin cuentas inaugura más');
     assert.ok(deMas - deMenos > 10, 'y la diferencia tira hacia un lado');
-    assert.ok(antes.sin.some((x) => new Set(x.cajas).size < x.cajas.length), 'con 200 segundos una tienda deja dos cajas');
+    assert.ok(media(antes.sin.map((x) => x.chispas)) > media(antes.con.map((x) => x.chispas)) * 1.5, 'con una luz cada 22 segundos, sin cuentas hay casi el doble de chispas');
+  });
+});
+
+// =============================================================================================
+describe('4. «Quieto teniendo algo que hacer» mide lo mismo en los dos grupos', () => {
+  const DESDE = DATOS.prototipo.medida.quieto_desde_seg;
+
+  /**
+   * Juega el rato final como lo juega la pantalla: un tic por segundo, el medidor de lo quieto
+   * mirando lo que el hilo ofrece, y un niño que hace cada cosa ofrecida «reaccion» segundos
+   * después de que salga (o nunca, con null). Devuelve el resumen del rato final del registro.
+   */
+  function jugarComoLaPantalla(puesto, reaccion, { pausaSeg = 0 } = {}) {
+    let { sesion: s } = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto, semilla: 5, hasta: 'puertas' });
+    let ms = s.registro.estado.ultimo_ms;
+    const medidor = crearMedidorDeLoQuieto({ desdeSeg: DESDE });
+    const hacer = (accion) => { const r = HILO.aplicar(s, accion, ms); s = r.sesion; return r; };
+    const pintar = () => medidor.poner(hayAlgoQueHacer(HILO.vista(s)), 'mapa', ms);
+    const apuntarLoQuieto = (alTocar) => {
+      for (const campos of medidor.mirar(ms, alTocar)) hacer({ tipo: 'apuntar', suceso: 'quieto', campos });
+    };
+    hacer({ tipo: 'empezar-fase' }); // el «Seguir» del timbre: las puertas empiezan, y ya se puede salir de ellas
+    hacer({ tipo: 'pasar-de-fase' });
+    if (HILO.vista(s).puede.recoger_caja > 0) hacer({ tipo: 'recoger-caja' });
+    hacer({ tipo: 'empezar-fase' });
+    medidor.empezar(ms);
+    pintar();
+    let ofrecidoDesde = null;
+    const finMs = ms + SEG_DEL_RATO * 1000;
+    // Hasta el timbre (con una cinta sin cortar la campana no se cierra sola: se para a los ocho minutos).
+    while (HILO.vista(s).barra.campana.abierta && ms < finMs) {
+      const p = HILO.vista(s).puede;
+      // Solo lo que se hace con un clic en el mapa (las cuentas no: eso es otra pantalla).
+      const cosa = p.inaugurar.length ? { tipo: 'inaugurar', obra: p.inaugurar[0] }
+        : p.cajas_de_tienda.length ? { tipo: 'recoger-caja-de-tienda', lugar: p.cajas_de_tienda[0].lugar }
+          : p.farol.length ? { tipo: 'usar-farol', obra: p.farol[0].obra }
+            : p.comprar.length ? { tipo: 'comprar', obra: p.comprar[0].id } : null;
+      if (!cosa) ofrecidoDesde = null;
+      else if (ofrecidoDesde === null) ofrecidoDesde = ms;
+      if (cosa && reaccion !== null && ms - ofrecidoDesde >= (reaccion + pausaSeg) * 1000) {
+        apuntarLoQuieto(true); // el clic del niño
+        assert.equal(hacer(cosa).ok, true);
+        ofrecidoDesde = null;
+        pintar();
+        continue;
+      }
+      ms += 1000;
+      apuntarLoQuieto(false);
+      hacer({ tipo: 'tic' });
+      pintar();
+    }
+    return reg.resumir(s.registro).rato_final;
+  }
+
+  it('sin cuentas, quien pulsa cada cosa a los 2 segundos de salir no pasa ni 30 s «quieto con algo que hacer»', () => {
+    const r = jugarComoLaPantalla(2, 2);
+    assert.equal(r.variante, 'sin-cuentas');
+    assert.ok(r.seg_quieto_con_algo_que_hacer < 30, `da ${r.seg_quieto_con_algo_que_hacer} s`);
+    assert.equal(r.seg_quieto_con_algo_que_hacer, 0, 'reaccionar en 2 segundos no es estar quieto teniendo algo que hacer');
+    // Lo que sí hace es esperar: casi todo el rato no hay nada que pulsar.
+    assert.ok(r.seg_quieto_sin_nada_que_hacer > 4 * 60, `esperando: ${r.seg_quieto_sin_nada_que_hacer} s`);
+    // Y los segundos de reaccionar quedan apuntados aparte, unos pocos por cosa.
+    assert.ok(r.seg_quieto_recien_ofrecido > 0 && r.seg_quieto_recien_ofrecido < 60, `reaccionando: ${r.seg_quieto_recien_ofrecido} s`);
+    // Los tres trozos suman lo quieto fuera de una tarea.
+    assert.ok(Math.abs(r.seg_quieto_con_algo_que_hacer + r.seg_quieto_sin_nada_que_hacer + r.seg_quieto_recien_ofrecido - r.seg_sin_tocar_fuera_de_tarea) < 0.01);
+  });
+
+  it('sin cuentas, quien deja cada cosa 30 segundos sin tocar sí sale «quieto con algo que hacer»', () => {
+    const r = jugarComoLaPantalla(2, 30);
+    assert.ok(r.seg_quieto_con_algo_que_hacer >= 60, `da ${r.seg_quieto_con_algo_que_hacer} s`);
+  });
+
+  it('con cuentas, quien no toca nada en todo el rato sale quieto con algo que hacer casi los ocho minutos', () => {
+    const r = jugarComoLaPantalla(1, null);
+    assert.equal(r.variante, 'con-cuentas');
+    assert.ok(r.seg_quieto_con_algo_que_hacer >= SEG_DEL_RATO - 2 * DESDE, `da ${r.seg_quieto_con_algo_que_hacer} s de ${SEG_DEL_RATO}`);
+    assert.equal(r.seg_quieto_sin_nada_que_hacer, 0);
+  });
+
+  it('el medidor, paso a paso: 43 s esperando y 2 s de reacción no dan ni un segundo «con algo»', () => {
+    const m = crearMedidorDeLoQuieto({ desdeSeg: 20 });
+    m.poner(false, 'mapa', 0);
+    const trozos = [];
+    for (let t = 1; t <= 43; t += 1) trozos.push(...m.mirar(t * 1000, false));
+    m.poner(true, 'mapa', 43_000); // sale la luz del farol
+    trozos.push(...m.mirar(44_000, false), ...m.mirar(45_000, true)); // la pulsa a los 2 s
+    assert.deepEqual(trozos, [
+      { seg: 20, pantalla: 'mapa', con_algo_que_hacer: false },
+      { seg: 20, pantalla: 'mapa', con_algo_que_hacer: false },
+      { seg: 3, pantalla: 'mapa', con_algo_que_hacer: false },
+      { seg: 2, pantalla: 'mapa', con_algo_que_hacer: false, recien_ofrecido: true },
+    ]);
+    // Si la deja 25 s sin tocar, esos 25 s sí son «con algo que hacer» (y se apuntan mientras dura).
+    m.poner(false, 'mapa', 45_000);
+    const otros = [];
+    for (let t = 46; t <= 60; t += 1) otros.push(...m.mirar(t * 1000, false));
+    m.poner(true, 'mapa', 60_000);
+    for (let t = 61; t <= 84; t += 1) otros.push(...m.mirar(t * 1000, false));
+    otros.push(...m.mirar(85_000, true));
+    assert.deepEqual(otros, [
+      { seg: 15, pantalla: 'mapa', con_algo_que_hacer: false },
+      { seg: 20, pantalla: 'mapa', con_algo_que_hacer: true },
+      { seg: 5, pantalla: 'mapa', con_algo_que_hacer: true },
+    ]);
+    // Menos de veinte segundos sin tocar no es «quieto»: no se apunta nada.
+    m.poner(true, 'mapa', 85_000);
+    assert.deepEqual(m.mirar(100_000, true), []);
   });
 });

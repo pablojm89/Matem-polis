@@ -229,7 +229,9 @@ function medir(d, t, anchoMax, opciones, destapado) {
   const hueco = Math.round(t * 0.16);
   const margen = Math.round(t * 0.3);
   const tapado = d.tapadas && !destapado;
-  const pulsables = opciones.pulsables === true && d.modo === 'llenar';
+  // «sitioDePulsables» guarda el mismo sitio que si se pudieran pulsar, aunque ahora no se pueda
+  // (la forma de responder está quieta): así el dibujo no encoge ni se mueve al bloquearla.
+  const pulsables = (opciones.pulsables === true || opciones.sitioDePulsables === true) && d.modo === 'llenar';
   const m = { t, hueco, margen, tapado };
   let anchoResto = anchoMax - 2 * BORDE;
 
@@ -343,6 +345,25 @@ function cartel(cx, cy, texto, tamano = 22) {
   ];
 }
 
+/**
+ * El cartel del paño: dice cuántos grupos hay EN TOTAL, contando el que se ve. Lo dice con esas
+ * palabras, porque un cartel puesto sobre lo tapado se lee como «los que hay debajo», y entonces
+ * sale uno de más. Con sitio va en dos renglones; en un paño bajo, en uno solo.
+ */
+function cartelDelTotal(cx, cy, texto, altoLibre) {
+  const EN_TOTAL = 'En total';
+  if (altoLibre < 76) return cartel(cx, cy, `${EN_TOTAL}: ${texto}`, 17);
+  const ancho = Math.max(96, String(texto).length * 22 * 0.6 + 24, EN_TOTAL.length * 17 * 0.6 + 24);
+  const alto = 17 + 22 + 26;
+  return [
+    '<g class="bj-cartel">',
+    `<rect x="${r1(cx - ancho / 2)}" y="${r1(cy - alto / 2)}" width="${r1(ancho)}" height="${r1(alto)}" rx="5" fill="${BLANCO}" stroke="${TINTA}" stroke-width="2.4"/>`,
+    letrero(cx, cy - 13, EN_TOTAL, 17),
+    letrero(cx, cy + 14, texto, 22),
+    '</g>',
+  ];
+}
+
 /** Un trapo que tapa: siempre con la misma forma, para que no diga nada de lo que hay debajo. */
 function pano(x, y, ancho, alto, texto) {
   const pliegues = [0.2, 0.5, 0.8].map((parte) => {
@@ -353,7 +374,7 @@ function pano(x, y, ancho, alto, texto) {
     '<g class="bj-pano">',
     `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(ancho)}" height="${r1(alto)}" rx="10" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="10 6"/>`,
     ...pliegues,
-    ...cartel(x + ancho / 2, y + alto / 2, texto),
+    ...cartelDelTotal(x + ancho / 2, y + alto / 2, texto, alto),
     '</g>',
   ];
 }
@@ -439,6 +460,7 @@ function dibujarFila(d, m, x, y, n, numero, extra, clase) {
  *   estado    qué ha llenado el niño y si el dibujo se enseña destapado
  *   opciones  anchoMax y altoMax: el sitio que hay, en unidades (16 por rem);
  *             pulsables: true para que cada recipiente sea un botón (lo usa «marcar-dibujo»)
+ *             sitioDePulsables: true para que ocupe lo mismo que con «pulsables», sin botones
  */
 export function dibujarBandejas(datos, estado = {}, opciones = {}) {
   const d = prepararBandejas(datos);
@@ -446,7 +468,7 @@ export function dibujarBandejas(datos, estado = {}, opciones = {}) {
   const m = elegirMedidas(d, opciones, destapado);
   const r = d.modo === 'llenar' ? repartir(d, estado) : null;
   const pulsables = opciones.pulsables === true && d.modo === 'llenar';
-  const numeradas = estado.numeradas === true || destapado || pulsables;
+  const numeradas = estado.numeradas === true || destapado || pulsables || (opciones.sitioDePulsables === true && d.modo === 'llenar');
   const lineas = [];
   if (m.monton) lineas.push(...dibujarMonton(d, m, r, m.monton.x, m.monton.y));
   if (m.saco) lineas.push(...dibujarSaco(d, m, m.saco.x, m.saco.y));

@@ -262,13 +262,17 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   teclear.ponerEstilos(doc);
   let estado = opciones.estado ?? nueva(cuenta);
   let bloqueada = false;
-  let mostrada = null; // la respuesta que se está enseñando en el dibujo, o null
+  let anterior = null; // la respuesta de antes, que «ensenar» ha dejado puesta: no se confirma tal cual
   let hayAntes = false; // si se ve «Antes has puesto…»
+  let enCalma = false; // tras «Léelo con calma»: se puede seguir, pero «Listo» no confirma todavía
   const { dibujo } = estado;
   const ultima = dibujo.masculino ? 'el último' : 'la última';
-  const otra = dibujo.masculino ? 'otro' : 'otra';
-  const NOTA_DIBUJO = `Con el teclado: Espacio llena ${otra} y Retroceso vacía ${ultima}.`;
+  // Una frase que sirve con el ratón y con el teclado. (Lo de vaciar lo dice su botón: «Vaciar
+  // la última · Retroceso».)
+  const NOTA_DIBUJO = `Pulsa ${dibujo.masculino ? 'los' : 'las'} ${dibujo.nombre} para ${dibujo.masculino ? 'llenarlos' : 'llenarlas'}. O pulsa Espacio.`;
   const NOTA_CASILLA = 'Escribe el número y pulsa Intro';
+  const NOTA_IGUAL = 'Es lo mismo de antes. Cambia algo y pulsa «Listo».';
+  const NOTA_CALMA = 'Léelo con calma. Después, pulsa «Listo».';
 
   const raiz = teclear.crear(doc, 'div', 'resp resp-marcar resp-pila');
   raiz.setAttribute('role', 'group');
@@ -297,12 +301,18 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   const lugar = colocar(dibujo, medirSitio(doc, raiz, sitio), Boolean(estado.teclas));
   const sitioDelDibujo = { anchoMax: opciones.anchoMax ?? lugar.anchoMax, altoMax: opciones.altoMax ?? lugar.altoMax };
   cuerpo.classList.add(lugar.alLado ? 'resp-lado' : 'resp-debajo');
+  let teclado = null;
   if (casillas) {
     const escrito = teclear.crear(doc, 'div', 'resp-pila');
     escrito.append(antes.zona, casillas.zona);
-    zonaTeclas.append(escrito, teclear.crearTeclado(doc, (gesto) => hacer(gesto), { ancho: !lugar.alLado }));
+    teclado = teclear.crearTeclado(doc, (gesto) => hacer(gesto), { ancho: !lugar.alLado });
+    zonaTeclas.append(escrito, teclado);
     cuerpo.append(zonaTeclas);
   }
+  // «Retroceso» se pinta solo en el botón que actúa en ese momento: «Vaciar la última» con el
+  // recuadro en el dibujo, «Borrar» con el recuadro en una casilla.
+  const teclaDeVaciar = botonVaciar.querySelector?.('kbd') ?? null;
+  const teclaDeBorrar = teclado ? (Array.from(teclado.querySelectorAll?.('button') ?? []).pop()?.querySelector?.('kbd') ?? null) : null;
 
   const enCasilla = () => estado.activa !== EN_EL_DIBUJO;
   const teclasALaVista = () => Boolean(estado.teclas) && (enCasilla() || !teclear.vacia(estado.teclas));
@@ -310,13 +320,23 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   function pintar() {
     // Si el foco estaba en un recipiente, se le devuelve después de repintar el dibujo.
     const conFoco = lienzo.contains(doc.activeElement) ? doc.activeElement.getAttribute?.('data-bandeja') : null;
-    lienzo.innerHTML = mostrada
-      ? dibujarBandejas(dibujo, { llenas: Math.min(mostrada.llenas, dibujo.ofrecidas), destapado: true }, sitioDelDibujo)
-      : dibujarBandejas(dibujo, { orden: estado.orden }, { ...sitioDelDibujo, pulsables: !bloqueada });
+    // Quieta o no, el dibujo ocupa lo mismo («sitioDePulsables»): al bloquear la forma (la
+    // pregunta del timbre, el ejemplo) las filas no encogen ni se mueve «Listo».
+    lienzo.innerHTML = dibujarBandejas(dibujo, { orden: estado.orden }, { ...sitioDelDibujo, pulsables: !bloqueada, sitioDePulsables: true });
     if (conFoco !== null && conFoco !== undefined) lienzo.querySelector?.(`[data-bandeja="${conFoco}"]`)?.focus?.();
+    // La casilla y el teclado de números no se ven hasta «Listo» (es cuando escriben). «Antes
+    // has puesto…» sí se ve desde el principio, sin ellos.
     zonaTeclas.classList.toggle('resp-oculta', !(teclasALaVista() || hayAntes));
-    if (casillas) casillas.pintar(estado.teclas, enCasilla() ? estado.activa : null);
-    nota.textContent = enCasilla() ? NOTA_CASILLA : NOTA_DIBUJO;
+    if (casillas) {
+      casillas.zona.classList.toggle('resp-oculta', !teclasALaVista());
+      teclado.classList.toggle('resp-oculta', !teclasALaVista());
+      casillas.pintar(estado.teclas, enCasilla() ? estado.activa : null);
+    }
+    if (teclaDeVaciar) teclaDeVaciar.hidden = enCasilla();
+    if (teclaDeBorrar) teclaDeBorrar.hidden = !enCasilla();
+    nota.textContent = enCalma ? NOTA_CALMA : enCasilla() ? NOTA_CASILLA : NOTA_DIBUJO;
+    nota.classList.toggle('resp-falta', enCalma);
+    raiz.classList.toggle('resp-en-calma', enCalma);
     botonListo.ponerTexto(estado.teclas && teclasALaVista() ? 'Comprobar' : 'Listo');
     voz.textContent = decir(estado);
     raiz.classList.toggle('resp-bloqueada', bloqueada);
@@ -325,11 +345,6 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   function hacer(gesto) {
     if (bloqueada) return;
     if (!gesto.porFoco) avisos.alTocar?.(gesto); // el foco que mueve la propia forma no es un toque del niño
-    if (mostrada) {
-      // El primer gesto después de enseñar una respuesta empieza un intento nuevo.
-      mostrada = null;
-      pintar();
-    }
     const despues = aplicar(estado, gesto);
     if (despues === estado) return;
     const estabaEnCasilla = enCasilla();
@@ -345,6 +360,16 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   /** «Listo» o Intro: del dibujo a la casilla que falta o, si ya está todo, confirmar. */
   function paso() {
     if (bloqueada) return;
+    // Tras «Léelo con calma» se puede seguir llenando y escribiendo, pero todavía no se confirma.
+    if (enCalma) { avisos.alTocar?.({ tipo: 'confirmar' }); return; }
+    // La respuesta de antes, que sigue puesta, no se confirma otra vez tal cual (un Intro de
+    // más no cuenta un segundo fallo): hay que cambiar algo.
+    if (lista(estado) && anterior && igualQue(leer(estado), anterior)) {
+      avisos.alTocar?.({ tipo: 'confirmar' });
+      nota.textContent = NOTA_IGUAL;
+      nota.classList.add('resp-falta');
+      return;
+    }
     if (lista(estado)) {
       avisos.alTocar?.({ tipo: 'confirmar' });
       bloqueada = true;
@@ -362,10 +387,12 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     nota.classList.add('resp-falta');
   }
 
+  const igualQue = (dicho, otra) => Object.keys(dicho).every((id) => id === 'unidades' || dicho[id] === otra[id]);
+
   /** Lleva el foco al primer recipiente vacío; si no se puede pulsar ninguno, al dibujo entero. */
   function enfocarDibujo() {
     const libre = Array.from({ length: dibujo.ofrecidas }, (_, i) => i).find((i) => !estado.orden.includes(i)) ?? 0;
-    const pieza = mostrada || bloqueada ? null : lienzo.querySelector?.(`[data-bandeja="${libre}"]`);
+    const pieza = bloqueada ? null : lienzo.querySelector?.(`[data-bandeja="${libre}"]`);
     (pieza ?? lienzo).focus?.();
   }
 
@@ -375,6 +402,11 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   };
 
   function alPulsar(ev) {
+    // El segundo clic de un doble clic («detail» 2 o más) no cuenta: si contara, el primero
+    // llenaría la bandeja y el segundo la vaciaría, y al niño le parecería que no funciona.
+    // Vaciar sigue siendo posible con un clic suelto o con «Vaciar la última». El Espacio
+    // llega con «detail» 0 y no cambia.
+    if ((ev.detail ?? 0) >= 2) return;
     const indice = bandejaDe(ev.target);
     if (indice !== null) hacer({ tipo: 'marcar', indice });
   }
@@ -412,8 +444,11 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   }
 
   lienzo.addEventListener('click', alPulsar);
-  botonVaciar.addEventListener('click', () => hacer({ tipo: 'vaciar' }));
-  botonListo.addEventListener('click', paso);
+  // Tras pulsar un botón con el ratón («detail» mayor que 0), el foco vuelve al dibujo: si se
+  // quedara en el botón, el Espacio siguiente lo pulsaría otra vez en lugar de llenar otra.
+  const alDibujoSiEsDelRaton = (ev) => { if (ev && ev.detail > 0 && !bloqueada && !enCasilla()) enfocarDibujo(); };
+  botonVaciar.addEventListener('click', (ev) => { hacer({ tipo: 'vaciar' }); alDibujoSiEsDelRaton(ev); });
+  botonListo.addEventListener('click', (ev) => { paso(); alDibujoSiEsDelRaton(ev); });
   doc.addEventListener('keydown', alTeclear);
   pintar();
 
@@ -429,23 +464,27 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
       else enfocarDibujo();
     },
     /**
-     * Enseña una respuesta en el dibujo, tal como quedaría de verdad: se abre el saco, y si el
-     * niño ha contado una bolsa de más, la última se ve a medio llenar y con el borde de rayas.
-     * Lo tecleado queda a un lado, en gris. El primer gesto que venga después empieza de cero.
-     * Con null se quita lo enseñado.
+     * Vuelve a la cuenta dejando PUESTO de verdad lo que el niño llenó antes: llenar otra o
+     * vaciar una parten de ahí (si se pintara sin estar puesto, quien sigue la pista y llena dos
+     * más se quedaría con dos). Lo tecleado queda a un lado, en gris, y la casilla y el teclado
+     * no se ven hasta «Listo». La misma respuesta de antes no se confirma tal cual.
+     * Con null se quita lo de antes y se empieza de cero.
      */
     ensenar(respuesta) {
       estado = nueva(cuenta);
       bloqueada = false;
+      enCalma = false;
       nota.classList.remove('resp-falta');
       if (respuesta === null) {
-        mostrada = null;
+        anterior = null;
         hayAntes = false;
         antes.poner(null);
       } else {
         const llenas = estado.marcada ? respuesta[estado.marcada.id] : 0;
-        mostrada = { llenas: Number.isInteger(llenas) && llenas > 0 ? llenas : 0 };
-        const tecleado = (estado.teclas?.casillas ?? []).map((c) => respuesta[c.id]).filter((v) => v !== null && v !== undefined).join(' y ');
+        const cuantas = Number.isInteger(llenas) && llenas > 0 ? Math.min(llenas, dibujo.ofrecidas) : 0;
+        for (let i = 0; i < cuantas; i += 1) estado = aplicar(estado, { tipo: 'llenar' });
+        anterior = respuesta;
+        const tecleado = teclear.textoDeRespuesta(estado.teclas?.casillas ?? [], respuesta);
         hayAntes = tecleado !== '';
         antes.poner(hayAntes ? tecleado : null);
       }
@@ -456,6 +495,21 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     /** Deja la forma quieta (true) o la suelta (false). */
     bloquear(siONo = true) {
       bloqueada = Boolean(siONo);
+      pintar();
+    },
+    /**
+     * «Léelo con calma» (una respuesta precipitada, que no cuenta). Con true: lo tecleado se
+     * vacía en el acto, la forma se suelta y se dice junto a los botones; se puede seguir
+     * llenando y escribiendo, pero «Listo» no confirma. Con false: ya se puede confirmar.
+     * El rato lo lleva quien llama (aquí no hay reloj).
+     */
+    calma(siONo = true) {
+      if (siONo && estado.teclas) {
+        const limpias = teclear.nueva({ responder: { casillas: estado.teclas.casillas } });
+        estado = { ...estado, teclas: limpias, activa: enCasilla() ? limpias.activa : EN_EL_DIBUJO };
+      }
+      if (siONo) bloqueada = false;
+      enCalma = Boolean(siONo);
       pintar();
     },
     /** La respuesta tal como está ahora (para guardarla y retomarla). */

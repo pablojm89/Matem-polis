@@ -10,9 +10,10 @@
 
 export const TEXTOS_DE_MEDIDA = Object.freeze([
   // Comunes a las tres páginas
-  { clave: 'med.cargando', quien: 'juego', tipo: 'rotulo', texto: 'Cargando…' },
   { clave: 'med.no_carga', quien: 'juego', tipo: 'rotulo', texto: 'No se ha podido cargar. Avisa a tu maestro.' },
   { clave: 'med.sin_partida', quien: 'juego', tipo: 'rotulo', texto: 'En este ordenador no hay ninguna partida de hoy.' },
+  { clave: 'med.otra_pestana', quien: 'juego', tipo: 'rotulo', texto: 'El juego ya está abierto en otra pestaña.' },
+  { clave: 'med.cierra_esta', quien: 'juego', tipo: 'rotulo', texto: 'Cierra esta pestaña y sigue en la otra.' },
   { clave: 'med.abre_el_juego', quien: 'juego', tipo: 'rotulo', texto: 'Abre primero el juego.' },
   { clave: 'med.volver', quien: 'juego', tipo: 'boton', texto: 'Volver al juego (Intro)' },
   { clave: 'med.seguir', quien: 'juego', tipo: 'boton', texto: 'Seguir (Intro)' },
@@ -23,6 +24,7 @@ export const TEXTOS_DE_MEDIDA = Object.freeze([
   { clave: 'med.puertas.antes', quien: 'juego', tipo: 'rotulo', texto: 'Las puertas se abren cuando suena el timbre.' },
   { clave: 'med.puertas.despues', quien: 'juego', tipo: 'rotulo', texto: 'El rato de las puertas ya ha pasado.' },
   { clave: 'med.puertas.cambiar', quien: 'juego', tipo: 'boton', texto: 'Cambiar de puerta' },
+  { clave: 'med.puertas.se_acaba', quien: 'juego', tipo: 'rotulo', texto: 'Se acaba el rato de las puertas.' },
 
   // Decorar
   { clave: 'med.decorar.elige', quien: 'juego', tipo: 'rotulo', texto: 'Pulsa una caja abierta y elige su color.' },
@@ -83,9 +85,11 @@ export const TEXTOS_DE_MEDIDA = Object.freeze([
   { clave: 'med.mon.cajon_arrastre', quien: 'juego', tipo: 'rotulo', texto: 'El cajón: arrastra las monedas con el ratón' },
   { clave: 'med.mon.quitar', quien: 'juego', tipo: 'boton', texto: 'Quitar la última' },
   { clave: 'med.mon.listo', quien: 'juego', tipo: 'boton', texto: 'Listo (Intro)' },
-  { clave: 'med.mon.aun_no', quien: 'reme', tipo: 'bocadillo', texto: 'Todavía no es {dinero}. Cuenta otra vez.' },
+  { clave: 'med.mon.aun_no', quien: 'reme', tipo: 'bocadillo', texto: 'No sale {dinero}. Cuenta otra vez.' },
+  { clave: 'med.mon.pon_monedas', quien: 'reme', tipo: 'bocadillo', texto: 'Pon monedas en el platillo.' },
   { clave: 'med.mon.bien', quien: 'reme', tipo: 'bocadillo', texto: 'Eso es: {dinero}.' },
-  { clave: 'med.mon.arrastrala', quien: 'reme', tipo: 'bocadillo', texto: 'Llévala hasta el platillo sin soltar el botón.' },
+  { clave: 'med.mon.arrastrala', quien: 'reme', tipo: 'bocadillo', texto: 'Aquí se arrastra: llévala al platillo sin soltar el botón.' },
+  { clave: 'med.mon.pulsala', quien: 'reme', tipo: 'bocadillo', texto: 'Aquí no se arrastra: pulsa la moneda.' },
   { clave: 'med.mon.quitar_arrastre', quien: 'juego', tipo: 'rotulo', texto: 'Para quitar una, arrástrala fuera del platillo.' },
   { clave: 'med.mon.quitar_clic', quien: 'juego', tipo: 'rotulo', texto: 'Para quitar una, púlsala en el platillo.' },
   { clave: 'med.mon.lleno', quien: 'reme', tipo: 'bocadillo', texto: 'No caben más monedas en el platillo.' },
