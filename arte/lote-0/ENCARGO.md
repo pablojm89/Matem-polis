@@ -37,7 +37,7 @@ Eres el ilustrador de **Matemópolis: el cole y su barrio**, un juego educativo 
 
 ## Imágenes de entrada
 
-Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que empiezan por `arte/referencias/` están en el repositorio (carpeta `apps/matemopolis/`); las demás son imágenes de este mismo lote, que se generan antes.
+Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que empiezan por `arte/referencias/` están en el repositorio (en su raíz); las demás son imágenes de este mismo lote, que se generan antes.
 
 - `arte/referencias/plantilla-base.png`
 - `l0-panaderia-n1.png`
@@ -403,7 +403,7 @@ NUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, p
 
 ## Entrega
 
-Los PNG van en `apps/matemopolis/arte/entrega/`, con su nombre exacto, en una rama tuya `gpt/matemopolis-lote-0` (nunca en `main` ni en la rama de Claude), junto a un `MANIFIESTO.json` con esta forma:
+Los PNG van en `arte/entrega/`, con su nombre exacto, en una rama tuya `gpt/matemopolis-lote-0` (nunca en `main` ni en la rama de Claude), junto a un `MANIFIESTO.json` con esta forma:
 
 ```json
 { "lote": 0, "archivos": [ { "nombre": "l0-panaderia-n1.png", "sha256": "…", "ancho": 1024, "alto": 1024, "notas": "" } ] }
