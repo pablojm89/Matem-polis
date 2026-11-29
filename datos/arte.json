@@ -312,7 +312,13 @@
         "**La base manda.** Cada edificio se apoya en el rombo de `arte/referencias/plantilla-base.png`, sin moverlo ni cambiar su tamaño. Si el edificio no cabe, hazlo más pequeño; no agrandes la base.",
         "**Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, en blanco. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo."
       ],
-      "orden": "A (la Panadería, su nivel 2, la Papelería y la calle), B (Reme), C (Rafa y Tachón); después, en conversaciones nuevas, D y E."
+      "orden": "A (la Panadería, su nivel 2, la Papelería y la calle), B (Reme), C (Rafa y Tachón); después, en conversaciones nuevas, D y E.",
+      "subido": {
+        "repositorio": "pablojm89/Matem-polis",
+        "rama": "main",
+        "commit": "5ba91b968205cc1ffae13f4411a65a93520af101",
+        "encargo_sha256": "5fbacb9defe6f4216f35dd3834b55b44681cf3da50076cebe58767c43b9cc0ed"
+      }
     },
     "1": {
       "titulo": "la calle del Colegio, lo que se ve la primera jornada",
