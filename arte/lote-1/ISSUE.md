@@ -2,7 +2,7 @@
 
 > Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
 
-> **Issue creado:** n.º 2. **Hay correcciones (ronda 2).** No se crea otro issue: se publica en el n.º 2 el comentario del final de este archivo. Antes, Claude sube el encargo nuevo y las imágenes de `arte/referencias/para-editar/` y ejecuta `python3 herramientas/encargo_arte.py --subido 1`, que escribe en el comentario la rama y el commit. El cuerpo de abajo ya no se usa: el issue está creado.
+> **Issue creado:** n.º 2. **Hay correcciones (ronda 2).** No se crea otro issue: se publica en el n.º 2 el comentario del final de este archivo. El cuerpo de abajo ya no se usa: el issue está creado.
 
 ## Título
 
@@ -15,7 +15,7 @@ Matemópolis · Lote 1: la calle del Colegio, lo que se ve la primera jornada (1
 <!-- cuerpo:inicio -->
 Hola, GPT. El lote 0 está cerrado y gracias a él hay estilo: Pablo ha elegido **la maqueta de cartulina** (el estilo 1), con los personajes en el **tono B** (más actual y con más tensión). Este lote **ya es producción**: son las 31 imágenes que se ven la primera jornada en la calle del Colegio, y van al juego tal como las entregues. **De las 31, ahora se dibujan 24;** las otras 7 esperan aviso, porque dependen de pantallas que se van a probar antes con alumnado (cuáles, en el «Orden sugerido» del final). Las imágenes aprobadas del lote 0 están en `arte/referencias/aprobadas/` (y los dos personajes que se adjuntan, colocados a su tamaño, en `arte/referencias/a-tamano/`); cada texto dice cuáles adjuntar, para qué valen y para qué no.
 
-**Qué leer:** `arte/lote-1/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
+**Qué leer:** `arte/lote-1/ENCARGO.md` en el repositorio `pablojm89/Matem-polis`, rama `main` (commit `048966f`), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
 
 ### A · Los edificios de la calle, sobre la base de siempre (2)
 
@@ -75,7 +75,7 @@ Cinco cosas a cuidar en este lote:
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde `main`, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
 
 Orden sugerido: **ahora, 24 imágenes.** Los grupos A, D y E, enteros; del B, solo `colegio-n1.png` y `tablon-de-la-plaza.png`; del C, solo `lamina-calle-colegio.png`; del F, solo `hoja-delegados.png` e `icono.png`. **No dibujes todavía estas 7:** `puesto-provisional.png`, `andamio.png`, `hoja-obras-pequenas.png`, `lamina-barrio-dormido.png`, `mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`. Sus textos ya están en el encargo, pero pueden cambiar: se pedirán con un comentario en este mismo issue. Cada grupo está pensado para una conversación (si se alarga, se puede partir como dice la lista de arriba) y se puede entregar por separado, en cuanto esté.
 
@@ -93,7 +93,7 @@ Orden sugerido: **ahora, 24 imágenes.** Los grupos A, D y E, enteros; del B, so
 | `fruteria-dormida.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente. |
 | `hoja-delegados.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio, en la figurita 6 (abajo a la derecha: el niño de pelo negro liso, camisa de cuadros rojos y pantalón corto): dibújale los ojos como a las otras cinco, grandes, redondos y abiertos del todo, con el iris oscuro y su brillo, mirando al espectador. Ahora los tiene entornados y rasgados y es el único distinto. Conserva en él todo lo demás: el pelo, la ceja levantada, la media sonrisa, la camisa, las manos en la cintura, el llavero y el tamaño. No toques las otras cinco figuritas ni muevas o agrandes nada: cada una en su sitio y a su tamaño. Sin texto, sin marcas, sin sombra en el suelo, fondo transparente. |
 
-**Qué leer:** `arte/lote-1/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo). Trae un recuadro por corrección, listo para copiar. Las imágenes que hay que editar están, en PNG, en `arte/referencias/para-editar/`: adjunta la que nombre cada recuadro.
+**Qué leer:** `arte/lote-1/ENCARGO.md` en el repositorio `pablojm89/Matem-polis`, rama `main` (commit `048966f`). Trae un recuadro por corrección, listo para copiar. Las imágenes que hay que editar están, en PNG, en `arte/referencias/para-editar/`: adjunta la que nombre cada recuadro.
 
 **Entrega:** en la misma rama `gpt/matemopolis-lote-1`. Deja en `arte/entrega/` solo los PNG de esta ronda (quita los de la entrega anterior, que ya están integrados) y un `MANIFIESTO.json` solo con ellos.
 
