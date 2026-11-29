@@ -2,7 +2,7 @@
 
 > Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
 
-> **Listo para crear.** Lleva ya el repositorio, la rama y el commit del encargo. El issue todavía no está creado: lo crea Claude, o Pablo copiando tal cual el título y el cuerpo.
+> **Issue creado:** n.º 1.
 
 ## Título
 
