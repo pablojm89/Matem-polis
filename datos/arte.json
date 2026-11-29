@@ -3670,7 +3670,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
-    "estado": "entregada",
+    "estado": "aprobada",
     "descripcion": "La dueña de la papelería del barrio: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color rojo teja, sudadera de color amarillo albero remangada, vaqueros y zapatillas; a la cintura, una riñonera de la que asoman rotuladores y un rollo de celo. Habla con las manos y lo tiene todo ordenado. Gesto: levanta entre dos dedos, a la altura del hombro, una etiqueta adhesiva pequeña, lisa y vacía, de color blanco cal, con cara de haber encontrado la solución: los ojos muy abiertos y la boca entreabierta. No lleva la caja: la otra mano, en la riñonera.",
     "referencias": [
       {
@@ -3736,7 +3736,8 @@
       "llegó un 12% más grande que su primer gesto (yoli-caja): el programa la ha igualado",
       "el manifiesto dice que fue una edición y el encargo pedía una generación nueva",
       "según el manifiesto, no entró como imagen adjunta: yoli-caja.png"
-    ]
+    ],
+    "nota_revision": "Ronda 3: la mano rehecha como un puño, como la de Reme con el lápiz. Aprobada por Pablo."
   },
   "yoli-satisfecha": {
     "lote": 1,
