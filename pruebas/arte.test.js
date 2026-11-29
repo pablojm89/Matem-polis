@@ -395,11 +395,15 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
     // entregada, esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube, se lanza y se integra).
     const ruta = path.join(dir, 'datos', 'arte.json');
     const arte = JSON.parse(readFileSync(ruta, 'utf8'));
-    delete arte._lotes['0'].subido;
-    arte._lotes['0'].estado = 'listo para lanzar';
-    arte._lotes['0'].issue = null;
+    // Lo mismo con los lotes de la calle: en la copia vuelven a estar sin subir, sin lanzar y sin nada entregado.
+    for (const lote of Object.values(arte._lotes)) {
+      delete lote.subido;
+      lote.estado = 'listo para lanzar';
+      lote.issue = null;
+    }
     for (const [id, e] of Object.entries(arte)) {
-      if (id.startsWith('_') || e.lote !== 0) continue;
+      if (id.startsWith('_')) continue;
+      if (e.lote !== 0 && e.estado === 'pendiente-del-estilo') continue;
       e.estado = 'lista-para-encargar';
       for (const campo of ['ronda', 'medida', 'avisos', 'nota_revision', 'firmas_integradas']) delete e[campo];
     }
@@ -412,6 +416,7 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
     };
     vaciar('entrega', (n) => n !== 'LEEME.md');
     vaciar('lote-0', (n) => n.endsWith('.webp'));
+    vaciar('.', (n) => n.endsWith('.webp'));
     vaciar('referencias', (n) => ['aprobadas', 'para-editar', 'rechazadas'].includes(n));
     // Al dejar de estar cerradas, las 16 muestras vuelven a montarse con las piezas de hoy.
     const r = spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, '--recomponer'], { encoding: 'utf8' });
