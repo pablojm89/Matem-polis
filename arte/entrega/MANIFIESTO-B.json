@@ -1,0 +1,29 @@
+{
+  "lote": 1,
+  "archivos": [
+    {
+      "nombre": "tablon-de-la-plaza.png",
+      "sha256": "336c70ae6281ad39ad59bfd33cae658c4b2f445b7da3bdabea763640d0dc46c2",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "nueva",
+      "adjuntas": [
+        "plantilla-base.png",
+        "l0-panaderia-n1.png"
+      ],
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado la punta delantera de la base cae en [0.499, 0.979] y debería caer en [0.5, 0.94] la silueta ocupa el 93.0% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados"
+    },
+    {
+      "nombre": "colegio-n1.png",
+      "sha256": "58ab8faffaa389d604883848e4af81e15fcbb0fcffd8481aa5e7a62edba2f7d7",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "plantilla-colegio.png",
+        "l0-panaderia-n1.png"
+      ],
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    }
+  ]
+}
