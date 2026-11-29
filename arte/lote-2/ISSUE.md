@@ -41,19 +41,20 @@ Matemópolis · Lote 2: la calle del Colegio, lo que llega después (17 imágene
 
 ### Reglas de siempre
 
-- **Sin texto, letras ni números dentro de la imagen.** Rótulos, papeles, etiquetas y relojes van en blanco: los textos los pone el juego.
-- **Una imagen por archivo** (salvo las hojas) y con su **nombre exacto**. El catálogo es la única lista válida.
+- **Sin texto, letras ni números dentro de la imagen.** Rótulos, papeles, etiquetas y relojes van lisos, de un solo color: los textos los pone el juego.
+- **Una imagen por archivo** y con su **nombre exacto**. El catálogo es la única lista válida.
 - **Transparentes de verdad:** fondo totalmente transparente, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Si no puedes dar transparencia real, entrega sobre fondo liso magenta (#FF00FF) y dilo en el manifiesto.
 - **El motivo, entero y con margen:** nada toca el borde de la imagen.
-- **Edificios sobre la base de la plantilla:** el mismo rombo, en el mismo sitio, sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos.
-- **El nivel 2 de un edificio se edita** a partir de la imagen de su nivel 1: cambia solo lo indicado y conserva la base, la cámara, la luz y los colores.
-- **Personajes:** el primer gesto sirve de referencia para los demás (misma cara, mismo pelo, misma ropa y mismos colores).
-- **Hojas:** los elementos bien separados, sin tocarse, todos a la misma escala y en el orden indicado.
+- **Las imágenes de entrada se adjuntan** cuando el texto las nombra, y cada una vale solo para lo que el texto dice: una plantilla, para la geometría; una imagen aprobada, para el estilo o para reconocer al personaje.
+- **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio, sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.
+- **El nivel 2 de un edificio se edita** a partir de la imagen de su nivel 1: cambia solo lo indicado y conserva la base, la cámara, la luz, los colores y la puerta en su sitio.
+- **Personajes:** el cuerpo ocupa unos tres cuartos del alto, con los pies siempre a la misma altura y margen por los cuatro lados. El primer gesto sirve de referencia para los demás (misma cara, mismo pelo, misma ropa, mismos colores y mismo tamaño).
+- **Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Las figuritas, todas a la misma escala.
 - **Nada de personas reales, marcas, logotipos, escudos, banderas ni símbolos religiosos;** nada de personajes de series, juegos o películas.
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
 
 Orden sugerido: (Se escribe al cerrar el lote 0.)
 

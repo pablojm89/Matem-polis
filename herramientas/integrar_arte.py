@@ -12,6 +12,8 @@ Uso (desde la raíz del repositorio; necesita Pillow):
       conservar) y la imagen vuelve a salir en el encargo del lote, con su propio texto listo para pegar; con
       «editar», la imagen entregada se deja en PNG en arte/referencias/para-editar/ para adjuntarla. Con --referencia, una imagen aprobada se
       copia en PNG a arte/referencias/aprobadas/ para adjuntarla en los encargos siguientes.
+      Cada veredicto «editar» o «repetir» sobre una entrega suma una ronda (dos correcciones como mucho). Repetirlo
+      sobre una imagen que sigue pendiente, para corregir la nota o cambiar de uno a otro, no suma ninguna.
 
 Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas).
 
@@ -19,10 +21,14 @@ Qué hace con cada imagen (igual que en La Lupa, con más comprobaciones antes d
 - El nombre tiene que ser <id>.png, con <id> en datos/arte.json. Lo que no encaja se deja sin tocar y se avisa.
 - Si hay arte/entrega/MANIFIESTO.json, la firma SHA-256 de cada archivo tiene que coincidir. Valen también varios
   manifiestos, uno por tanda (MANIFIESTO-D.json, MANIFIESTO-E.json…): se leen todos juntos.
+- El manifiesto puede decir de cada archivo si fue generación nueva o edición («modo») y qué imágenes de entrada
+  se adjuntaron de verdad («adjuntas»). Se lee si viene y se apunta junto a la imagen; si falta, no pasa nada.
 - Un PNG idéntico a uno que ya se integró (la rama de ChatGPT conserva los de la entrega anterior) no se vuelve a
   integrar: se salta y se dice. Así una entrega vieja no pasa por corrección ni borra la nota de Pablo.
 - Transparentes (edificios, personajes, hojas): canal alfa de verdad, esquinas transparentes, fondo suficiente,
   poco halo y margen libre. Si llegan sobre magenta liso (#FF00FF), se les quita el fondo y se avisa.
+- Personajes: se mide dónde pisan los pies y cuánto ocupa la figura, y se avisa si no deja el sitio que pide la
+  guía (el cuerpo, tres cuartos del alto; los pies, a una octava parte del borde de abajo).
 - Edificios: se mide dónde cae la punta delantera de la base, cuánto mide de ancho y qué proporción tiene el rombo,
   y se compara con la plantilla y con el edificio de «comparar_con» (el nivel 1 del mismo lugar, o el edificio de
   referencia). La comparación se hace dos veces: tal cual y después de alinear punta y ancho, para separar «está
@@ -50,6 +56,11 @@ MIN_MARGEN = 0.03                    # margen libre mínimo por cada lado
 ANCLA = (0.5, 0.94)                  # punta delantera de la base de un edificio (ver arte/GUIA-DE-ESTILO.md)
 ANCHO_BASE = 900 / 1024
 TOLERANCIA_ANCLA, TOLERANCIA_ANCHO = 0.02, 0.03
+# La punta se mide en la fila opaca más baja, y ahí cuenta el canto de la base, que queda por debajo del rombo de la
+# plantilla. En la primera entrega real (lote 0) los cinco edificios cayeron entre 0,936 y 0,960: el canto baja la
+# punta hasta dos puntos. Hacia abajo se admite un punto más que hacia arriba.
+TOLERANCIA_CANTO = 0.01
+PIES, CUERPO, TOLERANCIA_PIES = 0.875, 0.75, 0.04   # personajes: por defecto, lo que dice _personaje en el catálogo
 PROPORCION_BASE, TOLERANCIA_PROPORCION = 2.0, 0.10   # el rombo es el doble de ancho que de alto; otra cámara lo cambia
 MIN_PARECIDO = 0.9                   # coincidencia mínima entre las bases de dos edificios
 MAX_RONDAS = 3                       # la entrega y dos rondas de corrección
@@ -68,12 +79,13 @@ def manifiestos(entrega):
 
 
 def leer_manifiesto(entrega):
-    """Devuelve ({nombre: sha256}, {nombre: notas}, {nombre: [ancho, alto]}), o (None, {}, {}) si no hay manifiesto.
-    Si hay varios (uno por tanda), se leen todos juntos."""
+    """Devuelve ({nombre: sha256}, {nombre: notas}, {nombre: [ancho, alto]}, {nombre: lo declarado}), o
+    (None, {}, {}, {}) si no hay manifiesto. Si hay varios (uno por tanda), se leen todos juntos. «Lo declarado» son
+    los dos campos optativos: «modo» («nueva» o «edicion») y «adjuntas» (las imágenes de entrada que se adjuntaron)."""
     rutas = manifiestos(entrega)
     if not rutas:
-        return None, {}, {}
-    firmas, notas, tamanos = {}, {}, {}
+        return None, {}, {}, {}
+    firmas, notas, tamanos, declarado = {}, {}, {}, {}
     for ruta in rutas:
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         if isinstance(datos, dict) and isinstance(datos.get("archivos"), list):
@@ -83,9 +95,35 @@ def leer_manifiesto(entrega):
                     notas[a["nombre"]] = a["notas"]
                 if isinstance(a.get("ancho"), int) and isinstance(a.get("alto"), int):
                     tamanos[a["nombre"]] = [a["ancho"], a["alto"]]
+                dicho = {}
+                if a.get("modo") in ("nueva", "edicion"):
+                    dicho["modo"] = a["modo"]
+                if isinstance(a.get("adjuntas"), list):
+                    dicho["adjuntas"] = [str(x) for x in a["adjuntas"]]
+                if dicho:
+                    declarado[a["nombre"]] = dicho
         elif isinstance(datos, dict):
             firmas.update({k: str(v).lower() for k, v in datos.items() if isinstance(v, str)})
-    return firmas, notas, tamanos
+    return firmas, notas, tamanos, declarado
+
+
+def avisos_de_lo_declarado(e, dicho):
+    """Compara lo que el manifiesto declara de una imagen con lo que pedía el catálogo. Solo avisa de lo que el
+    manifiesto dice expresamente: si calla, no se le exige."""
+    avisos = []
+    pedido = "edicion" if e.get("modo") == "edicion" else "nueva"
+    if dicho.get("modo") and dicho["modo"] != pedido:
+        avisos.append(f"el manifiesto dice que fue una {'edición' if dicho['modo'] == 'edicion' else 'generación nueva'} y "
+                      f"el encargo pedía una {'edición' if pedido == 'edicion' else 'generación nueva'}")
+    if "adjuntas" in dicho:
+        llegaron = {Path(x).name for x in dicho["adjuntas"]}
+        pedidas = [r["archivo"] for r in e.get("referencias") or []]
+        if e.get("modo") == "edicion" and e.get("desde"):
+            pedidas.append(e["desde"] + ".png")
+        faltan = [a for a in pedidas if Path(a).name not in llegaron]
+        if faltan:
+            avisos.append("según el manifiesto, no entró como imagen adjunta: " + ", ".join(faltan))
+    return avisos
 
 
 def quitar_magenta(img):
@@ -312,10 +350,24 @@ def revisar(arte, id_, e, ruta, firmas, tamanos=None):
     if margen < MIN_MARGEN:
         avisos.append(f"el motivo queda a menos del {MIN_MARGEN:.0%} de un borde: puede estar cortado")
     medida.update(fondo=round(fondo, 3), halo=round(halo, 3), margen=round(margen, 3))
-    if e["tipo"] == "edificio" and pw == ph:
+    if e["tipo"] == "personaje":
+        # Solo se ve la silueta: los pies son la fila opaca más baja, y lo más alto puede ser la cabeza o un brazo.
+        guia = arte.get("_personaje") or {}
+        pies, cuerpo = guia.get("pies", PIES), guia.get("cuerpo", CUERPO)
+        abajo, alto_figura = round(caja[3] / h, 3), round((caja[3] - caja[1]) / h, 3)
+        medida.update(pies=abajo, alto_de_la_figura=alto_figura)
+        tope = 1 - 2 * MIN_MARGEN
+        if alto_figura > (cuerpo + tope) / 2 and caja[1] / h < 1 - pies - TOLERANCIA_PIES:
+            avisos.append(f"la figura ocupa el {alto_figura:.0%} del alto y el cuerpo debería ocupar el {cuerpo:.0%}: no deja "
+                          "sitio arriba. Si no está cortada, se puede encoger y recolocar por programa")
+        elif abs(abajo - pies) > TOLERANCIA_PIES:
+            avisos.append(f"los pies caen al {abajo:.0%} del alto y deberían caer al {pies:.1%}: se puede recolocar por "
+                          "programa, pero compara su tamaño con el de los otros gestos")
+    if e["tipo"] == "edificio" and pw == ph and not e.get("sin_base"):
         base = medir_base(rgba)
         medida.update(base)
-        if abs(base["ancla"][0] - ANCLA[0]) > TOLERANCIA_ANCLA or abs(base["ancla"][1] - ANCLA[1]) > TOLERANCIA_ANCLA:
+        baja = base["ancla"][1] - ANCLA[1]
+        if abs(base["ancla"][0] - ANCLA[0]) > TOLERANCIA_ANCLA or baja < -TOLERANCIA_ANCLA or baja > TOLERANCIA_ANCLA + TOLERANCIA_CANTO:
             avisos.append(f"la punta delantera de la base cae en {base['ancla']} y debería caer en {list(ANCLA)}")
         if abs(base["ancho"] - ANCHO_BASE) > TOLERANCIA_ANCHO:
             avisos.append(f"la silueta ocupa el {base['ancho']:.1%} del ancho y la base debería ocupar el {ANCHO_BASE:.1%}: "
@@ -330,7 +382,7 @@ def revisar(arte, id_, e, ruta, firmas, tamanos=None):
 def integrar(raiz, borrar=False):
     arte = ea.leer(raiz)
     entrega = raiz / "arte" / "entrega"
-    firmas, notas, tamanos = leer_manifiesto(entrega)
+    firmas, notas, tamanos, declarado = leer_manifiesto(entrega)
     hechas, rechazadas, raras, repetidas, lotes = [], [], [], [], set()
     preparadas = {}
     for f in sorted(entrega.iterdir()) if entrega.exists() else []:
@@ -369,6 +421,9 @@ def integrar(raiz, borrar=False):
                 avisos.append(f"en la hoja se distinguen {len(cajas)} elementos y el catálogo dice {len(e['celdas'])}: no se ha recortado")
         if notas.get(f.name):
             medida["notas_del_ilustrador"] = notas[f.name]
+        if declarado.get(f.name):
+            medida["declarado"] = declarado[f.name]
+            avisos += avisos_de_lo_declarado(e, declarado[f.name])
         medida["peso_kb"] = round(destino.stat().st_size / 1024)
         medida["sha256"] = sha
         e["firmas_integradas"] = e.get("firmas_integradas", []) + [sha]
@@ -386,7 +441,7 @@ def integrar(raiz, borrar=False):
     # Comparaciones entre edificios: el nivel 2 con su nivel 1, y el edificio generado aparte con el de referencia.
     for id_, e in ea.imagenes(arte):
         otro = e.get("comparar_con")
-        if id_ not in preparadas or not otro or e["tipo"] != "edificio":
+        if id_ not in preparadas or not otro or e["tipo"] != "edificio" or e.get("sin_base"):
             continue
         ruta_otro = destino_de(arte, raiz, otro, arte[otro])
         img_otro = preparadas.get(otro) or (Image.open(ruta_otro).convert("RGBA") if ruta_otro.exists() else None)
@@ -476,11 +531,21 @@ def veredicto(raiz, id_, estado, nota, referencia):
         if not nota:
             print("«editar» y «repetir» necesitan una nota: qué cambiar y qué conservar")
             return 1
-        ronda = e.get("ronda", 1) + 1
+        # Una ronda es una entrega que se devuelve. Si la imagen ya estaba en «editar» o «repetir», no ha llegado
+        # ninguna entrega desde el veredicto anterior: esto es Pablo (o Claude) corrigiendo la nota o cambiando de
+        # idea, así que se sustituyen el veredicto y la nota y la ronda se queda como estaba.
+        ya_pedida = e["estado"] in ("editar", "repetir")
+        ronda = e.get("ronda", 1) + (0 if ya_pedida else 1)
         if ronda > MAX_RONDAS:
             print(f"{id_} ya lleva dos rondas de corrección: a la tercera se cambia el texto del encargo o se simplifica la imagen")
             return 1
         webp = destino_de(arte, raiz, id_, e)
+        if ya_pedida and e["estado"] != estado:
+            # Cambia de «editar» a «repetir» o al revés: se retira lo que dejó preparado el veredicto anterior.
+            sobra = (raiz / ea.ruta_para_editar(id_) if estado == "repetir"
+                     else raiz / "arte" / "referencias" / "rechazadas" / f"{id_}-ronda-{ronda - 1}.png")
+            if sobra.exists():
+                sobra.unlink()
         if estado == "editar" and webp.exists():
             # La imagen que hay que editar se adjunta al encargo: en PNG y entera, porque ChatGPT no admite .webp.
             para_editar = raiz / ea.ruta_para_editar(id_)
@@ -494,6 +559,10 @@ def veredicto(raiz, id_, estado, nota, referencia):
             copia.thumbnail((768, 768), Image.LANCZOS)
             copia.save(carpeta / f"{id_}-ronda-{ronda - 1}.png", "PNG")
         e.update(estado=estado, ronda=ronda, nota_revision=nota)
+        if e.get("encargo") != ea.componer(arte, id_, e):
+            # Estaba aprobada o descartada y conservaba el texto con el que se dibujó: al pedirla otra vez, vuelve a
+            # montarse con las piezas de hoy.
+            e["encargo"] = ea.componer(arte, id_, e)
     else:
         e["estado"] = estado
         if nota:

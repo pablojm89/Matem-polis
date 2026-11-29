@@ -1,11 +1,19 @@
 # Matemópolis · Lote 0 · Hoja de revisión
 
-**Resumen.** Con esta hoja se decide, viendo 16 imágenes, lo que el concepto pide al lote de prueba: cuál de los tres estilos, cuál de los dos tonos, si la cámara y la base aguantan de un edificio a otro, si el gris, los toldos y la ola de color quedan bien, si un personaje se mantiene en tres gestos y si Tachón hace gracia. Pablo la rellena en unos veinte minutos; la parte de los alumnos (tres o cuatro, de uno en uno) lleva unos cinco minutos por alumno. Los criterios de aprobado están escritos **antes** de ver ninguna imagen, para no ajustarlos después a lo que salga. La hoja está vacía: el lote está lanzado (issue n.º 1) y ChatGPT ya ha entregado las 16 imágenes en su rama; falta integrarlas.
+> **Cómo se decidió (29-11-2026).**
+>
+> - **El estilo** lo eligió Pablo directamente, al ver las imágenes: el 1, la maqueta de cartulina.
+> - **El tono B** (más actual y con más tensión) lo fijó Claude, por delegación de Pablo.
+> - **No se enseñó a alumnos.** Las tablas de decisiones y de preguntas con alumnos de esta hoja (apartados 3, 4 y 6) se quedan sin rellenar: los criterios escritos de antemano no se aplicaron.
+> - **La calle** (`l0-calle`) se descartó: los solares salieron como paralelogramos alineados con la acera, no como el rombo de la base. Se rehace en el lote 1, con el texto corregido.
+> - **La pluma roja de Tachón** se acepta: es lo único con color que lleva, además de la piel.
+
+**Resumen.** Esta hoja se escribió para decidir, viendo 16 imágenes, lo que el concepto pide al lote de prueba: cuál de los tres estilos, cuál de los dos tonos, si la cámara y la base aguantan de un edificio a otro, si el gris, los toldos y la ola de color quedan bien, si un personaje se mantiene en tres gestos y si Tachón hace gracia. Los criterios de aprobado se escribieron **antes** de ver ninguna imagen. **El lote ya está cerrado:** las 16 imágenes se entregaron y se integraron (issue n.º 1), quedan 9 aprobadas y 7 descartadas (las seis de los estilos 2 y 3 y la lámina de la calle), y están fijados el estilo 1 y el tono B. La decisión no siguió el camino de esta hoja: lo cuenta el recuadro de arriba. De la hoja queda relleno el apartado 1, con lo que da el programa y con lo que Claude ha medido sobre los tres edificios aprobados; las tablas de los apartados 3, 4 y 6 siguen vacías y así se quedan.
 
 Qué hace falta:
 
 - Las 16 imágenes ya integradas y la página `arte/revision.html?lote=0` (o las capturas que prepare Claude).
-- **Antes de que Pablo empiece, Claude mide y apunta en el catálogo** la puerta y el toldo de los cinco edificios y los dos solares de `l0-calle` (`arte/README.md`, apartado 7), y copia los resultados del programa en el apartado 1. Sin esas medidas, el mando de los toldos no cambia nada, la ola no sale de la puerta y el montaje no coloca los edificios sobre los solares: la página lo avisa arriba («sin medir»), y las filas de las decisiones 3 y 4 que dependen de ello no se pueden rellenar todavía.
+- **Antes de que Pablo empiece, Claude mide y apunta en el catálogo** la puerta y el toldo de los cinco edificios y los dos solares de `l0-calle` (`arte/README.md`, apartado 7), y copia los resultados del programa en el apartado 1. Sin esas medidas, el mando de los toldos no cambia nada, la ola no sale de la puerta y el montaje no coloca los edificios sobre los solares: la página lo avisa arriba («sin medir»), y las filas de las decisiones 3 y 4 que dependen de ello no se pueden rellenar todavía. **Hecho el 29-11-2026 en los tres edificios aprobados** (las dos Panaderías y la Papelería del estilo 1). No se ha medido en los dos edificios de los estilos descartados ni en la calle, también descartada: la página ya no enseña ninguna imagen descartada, y por eso el aviso «Solares sin medir» sigue saliendo.
 - **Con qué se mira.** Pablo revisa imagen a imagen desde el móvil. La parte de los alumnos se hace en el ordenador del aula o en una tableta tumbada, con el modo para alumnos de la página (apartado 4): en un móvil los tres estilos no caben a la vez.
 - No se apunta ningún nombre: los alumnos son «alumno 1», «alumno 2», «alumno 3» y «alumno 4».
 
@@ -17,21 +25,41 @@ Al integrar la entrega, el programa mide cada imagen y deja sus avisos en la pá
 
 | Qué mide | Se pide | Resultado |
 |---|---|---|
-| Imágenes entregadas, de 16 | 16 | |
-| Rechazadas (sin fondo transparente, firma que no coincide…) | 0 | |
-| La punta delantera de la base de `l0-panaderia-n1` | En el centro del ancho y al 0,94 del alto, con un 2 % de margen | |
-| El ancho de su base | El 87,9 % del ancho de la imagen, con un 3 % de margen | |
-| La proporción del rombo de su base (ancho entre alto) | 2, con un 10 % de margen | |
-| La base de `l0-papeleria-n1` frente a la de la Panadería, alineadas (misma punta y mismo ancho): dice si la cámara es la misma | Coinciden al menos en un 90 % | |
-| La misma, tal como llegan: dice si además está en su sitio y a su tamaño | Coinciden al menos en un 90 %; si no, cuántos píxeles se ha movido y a qué escala | |
-| La base de `l0-panaderia-n2` frente a la de su nivel 1, tal como llegan | Coinciden al menos en un 90 % | |
-| Las bases de `l0e2-panaderia-n1` y `l0e3-panaderia-n1` | Mismas medidas que la primera | |
-| Medido a mano por Claude: el alto de la puerta de la Panadería y el de la Papelería | Se diferencian en un 15 % como mucho | |
-| Imágenes con halo, o con el motivo pegado al borde | Ninguna | |
-| Imágenes entregadas sobre magenta | Ninguna | |
+| Imágenes entregadas, de 16 | 16 | 16 |
+| Rechazadas (sin fondo transparente, firma que no coincide…) | 0 | 0 |
+| La punta delantera de la base de `l0-panaderia-n1` | En el centro del ancho y al 0,94 del alto, con un 2 % de margen | En 0,498 del ancho y 0,945 del alto: cumple |
+| El ancho de su base | El 87,9 % del ancho de la imagen, con un 3 % de margen | El 88,8 %: cumple |
+| La proporción del rombo de su base (ancho entre alto) | 2, con un 10 % de margen | 1,98: cumple |
+| La base de `l0-papeleria-n1` frente a la de la Panadería, alineadas (misma punta y mismo ancho): dice si la cámara es la misma | Coinciden al menos en un 90 % | El 92,7 %: cumple, la cámara es la misma |
+| La misma, tal como llegan: dice si además está en su sitio y a su tamaño | Coinciden al menos en un 90 %; si no, cuántos píxeles se ha movido y a qué escala | El 93,4 %: cumple. Llega unos 15 píxeles más baja (punta en 0,96 del alto: es el único aviso de base del lote) y un 1,4 % más grande (ancho, el 90 %); la proporción de su rombo es 1,87 |
+| La base de `l0-panaderia-n2` frente a la de su nivel 1, tal como llegan | Coinciden al menos en un 90 % | El 99,2 %: cumple |
+| Las bases de `l0e2-panaderia-n1` y `l0e3-panaderia-n1` | Mismas medidas que la primera | Cumplen, sin avisos. Estilo 2: punta en 0,499 y 0,936, ancho el 87,7 %, proporción 2,08. Estilo 3: punta en 0,495 y 0,951, ancho el 87,3 %, proporción 1,97 |
+| Medido a mano por Claude: el alto de la puerta de la Panadería y el de la Papelería | Se diferencian en un 15 % como mucho | Un 4 %: cumple. Panadería, 245 píxeles de 1024 (237 en la jamba izquierda y 254 en la derecha); Papelería, 256 (250 y 261). De ancho, 142 y 136 |
+| Imágenes con halo, o con el motivo pegado al borde | Ninguna | Con halo, ninguna (entre el 0,3 y el 0,7 % de píxeles a medio transparentar; el límite es el 5 %). Pegadas al borde, 10: **los diez personajes**, que ocupan del 98,2 al 99,7 % del alto de la imagen (márgenes de arriba y de abajo por debajo del 1 %, salvo uno del 1,7 %). No están cortados, pero no dejan sitio; los cinco edificios guardan del 4 al 6 % |
+| Imágenes entregadas sobre magenta | Ninguna | Ninguna: las 15 transparentes llegaron con transparencia de verdad |
 | Ola de color en el ordenador más flojo del centro (lo mide Pablo con el botón de la página) | 30 imágenes por segundo o más | |
 
 Para leer los avisos de la base: el programa mide la silueta entera. Si la base trae un canto fino por debajo, la punta delantera sale algo más baja (0,95 con 12 píxeles de canto) sin que el rombo se haya movido; y si algo sobresale de la base, el ancho sale mayor. Antes de dar una base por movida, Claude la mira superpuesta a la plantilla.
+
+La fila de la ola en el ordenador más flojo queda vacía: la mide Pablo en el centro. El navegador sin pantalla de Claude da 59 imágenes por segundo con diez edificios a la vez, y ese número no vale para decidirlo.
+
+### Lo que ha medido Claude sobre los tres edificios aprobados (29-11-2026)
+
+Medidas y pruebas hechas por programa (Python y Pillow, con las mismas fórmulas que los filtros del navegador) y mirando cada resultado; la página, abierta con un navegador manejado por programa a 1366 × 768. Lo que dice si algo «parece» es el juicio de Claude, no el de Pablo ni el de ningún alumno.
+
+| Qué | Resultado |
+|---|---|
+| Centro de la puerta (campo `puerta`, en % de la imagen) | Panadería nivel 1: 50,2 y 69,1. Panadería nivel 2: 47,3 y 69,4. Papelería: 50,7 y 70,1 |
+| La edición del nivel 2 y la puerta | La movió 30 píxeles a la izquierda y la estrechó de 142 a 130; el alto no cambia (245 y 246). La base coincide en un 99,2 % |
+| Contorno del toldo (campo `toldos`) | Uno por edificio, de 12 o 13 esquinas. Cubre el 99,8 % de la tela; lo que entra sin ser toldo no llega al 0,3 % |
+| En gris, ¿cada parte se distingue? | Sí en los tres. Claridad de 0 a 255 en la Panadería: pared 230, acera 195, tejado 163, toldo 105, puerta 100, zócalo 85. En la Papelería: pared 229, toldo 195, acera 186, azotea 130, zócalo 98, puerta 82. Lo más justo: el toldo amarillo sobre la pared blanca (se separan por la sombra de debajo) y el rótulo en blanco sobre la pared (232 frente a 230) |
+| En gris, ¿dormido o sucio? | Limpio: parece la misma maqueta en cartulina gris, sin manchas ni borrones. Pero la Panadería, con la puerta abierta y el pan en el escaparate, parece una tienda abierta en blanco y negro más que una cerrada |
+| El toldo rojo, girado a seis colores | Sigue pareciendo un toldo en los seis. El color es el pedido en cuatro: rojo, verde, azul y morado. El naranja sale marrón (#AC4F09) y el amarillo, verde oliva (#766200) |
+| El toldo amarillo, girado a seis colores | Sigue pareciendo un toldo en los seis y no se ensucia, pero se aclara. El color es el pedido en tres: amarillo, naranja y verde (un verde lima chillón). El rojo sale rosa (#FF8CA6), el azul, celeste (#7ABBFF) y el morado, lila (#C7A3FF), con las dos caras del toldo menos separadas |
+| Por qué | El giro del navegador conserva la claridad del color de partida: de un rojo oscuro no sale un amarillo, ni de un amarillo claro un rojo o un añil. Por esa misma cuenta, ningún color de partida daría bien los seis (no se ha probado con más toldos que estos dos) |
+| ¿Se cuela el giro en algo que no es toldo? | Con el contorno apuntado, no: ni en las palomillas, ni en la pared, ni en el rótulo (en la página, todo lo que cambia cae dentro del contorno). Con un contorno sin esquinas entrantes, la palomilla izquierda de la Panadería cambiaba de color (176 píxeles) |
+| La alternativa: pasar el toldo a gris y teñirlo con el color exacto (probada solo con Pillow, no en la página) | Da tal cual los seis colores que se le pidieron en los dos toldos (rojo teja, amarillo albero y azul añil de la paleta, y un naranja, un verde y un morado elegidos para la prueba). Sobre el amarillo queda limpio; sobre el rojo hay que aclarar 2,3 veces y se nota más el grano del papel |
+| La página, a 1366 × 768 | Sin errores y sin desbordar. Ya no salen «Toldos sin medir» ni «Puerta sin medir». El mando gira el toldo y nada más. La ola sale de la puerta de cada edificio, también en el nivel 2, y crece en círculo |
 
 ---
 
@@ -52,7 +80,7 @@ Veredicto de cada una: **vale**, **editar** (con qué cambiar y qué conservar),
 | 7 | `l0-reme-farol` | Reme, farol en alto | Lo mismo. ¿Algo toca el borde de la imagen? | |
 | 8 | `l0-rafa-tono-a` | Rafa, tono A: vecindario amable | ¿Cae bien? ¿Resulta «ñoño»? ¿Da miedo o parece enfadado? | |
 | 9 | `l0-rafa-tono-b` | Rafa, tono B: más actual y con más tensión | Las mismas tres preguntas que en la 8. Además: ¿sigue siendo el mismo Rafa? | |
-| 10 | `l0-tachon` | Don Próspero Tachón | ¿Todo gris menos la piel? ¿Se ve la pluma de tachar? ¿Parece un vendedor educado del que no te fías? ¿Da miedo? ¿Hace el ridículo? | |
+| 10 | `l0-tachon` | Don Próspero Tachón | ¿Todo gris menos la piel y la pluma? (El texto la pedía gris y salió roja en los tres estilos: se queda roja, y es lo único con color además de la piel.) ¿Se ve la pluma de tachar? ¿Parece un vendedor educado del que no te fías? ¿Da miedo? ¿Hace el ridículo? | |
 
 ### Estilo 2 · Juguete o diorama 3D
 
