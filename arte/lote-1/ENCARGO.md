@@ -1,4 +1,4 @@
-# Encargo de imágenes · Matemópolis · Lote 1: la calle del Colegio, lo que se ve la primera jornada (10 imágenes)
+# Encargo de imágenes · Matemópolis · Lote 1: la calle del Colegio, lo que se ve la primera jornada (11 imágenes)
 
 > Archivo generado por `herramientas/encargo_arte.py` a partir de `datos/arte.json`. No lo edites a mano: cambia `arte.json` y vuelve a generarlo. Las dudas del ilustrador van en el campo `notas` del manifiesto o en un comentario del issue, no aquí.
 
@@ -32,6 +32,7 @@ Cada grupo está pensado para una conversación. Dentro de un grupo, respeta el 
 - **A · Los edificios de la calle, sobre la base de siempre** (2 imágenes). Empieza por la Panadería y la Papelería, que ya tienen su imagen aprobada. Todos llevan la plantilla de la base (los Talleres de tarde, la suya, de dos plantas) y un edificio aprobado como referencia.
 - **B · Lo que no es una casa, el colegio y una hoja de piezas** (3 imágenes). El andamio no lleva base. El colegio va en imagen apaisada, con su propia plantilla de base doble.
 - **C · Las dos láminas** (1 imagen). La de la calle se pinta sobre su plantilla, con los solares en su sitio; la del barrio entero no lleva solares.
+- **E · Rafa y Yoli, en tres gestos cada uno** (1 imagen). Dibuja primero `rafa-bandeja.png` y `yoli-caja.png`: cada uno es la referencia de los otros dos gestos de su personaje. Si el primero no sale con el cuerpo a tres cuartos del alto y sitio libre por encima, repítelo antes de seguir: los otros dos copian su tamaño.
 - **F · Dos mostradores, las figuritas de delegado, el cartel de la portada y el icono** (4 imágenes). Los mostradores se ven de frente y van opacos, igual que el icono. Lo que distingue a cada tienda cabe en el cuadrado central de su mostrador.
 
 ## Cinco cosas a cuidar en este lote
@@ -50,10 +51,11 @@ Cada grupo está pensado para una conversación. Dentro de un grupo, respeta el 
 4. **El motivo, entero y con margen:** nada toca el borde de la imagen.
 5. **Las imágenes de entrada se adjuntan** cuando el texto las nombra, y cada una vale solo para lo que el texto dice: una plantilla, para la geometría; una imagen aprobada, para el estilo o para reconocer al personaje.
 6. **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio, sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.
-7. **Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Las figuritas, todas a la misma escala.
-8. **Nada de personas reales, marcas, logotipos, escudos, banderas ni símbolos religiosos;** nada de personajes de series, juegos o películas.
-9. **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
-10. Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
+7. **Personajes:** el cuerpo ocupa unos tres cuartos del alto, con los pies siempre a la misma altura y margen por los cuatro lados. El primer gesto sirve de referencia para los demás (misma cara, mismo pelo, misma ropa, mismos colores y mismo tamaño).
+8. **Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Las figuritas, todas a la misma escala.
+9. **Nada de personas reales, marcas, logotipos, escudos, banderas ni símbolos religiosos;** nada de personajes de series, juegos o películas.
+10. **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
+11. Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
 ## Imágenes de entrada
 
@@ -63,6 +65,7 @@ Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que em
 - `arte/referencias/para-editar/fruteria-dormida.png`
 - `arte/referencias/plantilla-base.png`
 - `arte/referencias/aprobadas/l0-panaderia-n1.png`
+- `arte/referencias/para-editar/yoli-etiqueta.png`
 - `arte/referencias/aprobadas/l0-papeleria-n1.png`
 - `arte/referencias/para-editar/hoja-delegados.png`
 
@@ -72,6 +75,7 @@ Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que em
 |---|---|---|
 | `huerto-n1.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: tiene que haber CUATRO bancales y hay tres. Añade un cuarto bancal igual que el de las lechugas (mismo marco de madera clara, seis lechugas en dos hileras de tres) y deja los cuatro en dos filas de dos, de tamaño parecido: detrás, las tomateras con sus cañas y las zanahorias; delante, los dos de lechugas. Para hacer sitio, acorta el bancal de las tomateras (pueden quedar dos o tres cañas). Conserva sin mover ni cambiar de tamaño: la base de baldosa gris con su punta, la cámara y la luz, la valla baja de madera con sus postes, la portezuela verde del lado derecho, la caseta verde con tejadillo en la esquina de atrás, la regadera gris a su lado, la tierra marrón y la franja de acera alrededor. Nada sobresale de la base. Sin letras ni números, sin sombra en el suelo, fondo transparente. |
 | `fruteria-dormida.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente. |
+| `yoli-etiqueta.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente. |
 | `hoja-delegados.png` | EDITAR la imagen ya entregada (ronda 2) | Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio, en la figurita 6 (abajo a la derecha: el niño de pelo negro liso, camisa de cuadros rojos y pantalón corto): dibújale los ojos como a las otras cinco, grandes, redondos y abiertos del todo, con el iris oscuro y su brillo, mirando al espectador. Ahora los tiene entornados y rasgados y es el único distinto. Conserva en él todo lo demás: el pelo, la ceja levantada, la media sonrisa, la camisa, las manos en la cintura, el llavero y el tamaño. No toques las otras cinco figuritas ni muevas o agrandes nada: cada una en su sitio y a su tamaño. Sin texto, sin marcas, sin sombra en el suelo, fondo transparente. |
 
 ## Las imágenes, en orden
@@ -84,10 +88,11 @@ Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que em
 | 4 | B | `andamio.png` | El andamio | 1024 × 1024 · fondo transparente |
 | 5 | B | `hoja-obras-pequenas.png` | Hoja de obras pequeñas: tres arreglos del cole y las tres piezas del solar libre | 1536 × 1024 · fondo transparente |
 | 6 | C | `lamina-barrio-dormido.png` | Lámina del barrio entero, dormido | 1536 × 1024 · fondo opaco |
-| 7 | F | `mostrador-panaderia.png` | Fondo del mostrador de la Panadería | 1536 × 1024 · fondo opaco |
-| 8 | F | `mostrador-papeleria.png` | Fondo del mostrador de la Papelería | 1536 × 1024 · fondo opaco |
-| 9 | F | `hoja-delegados.png` | Hoja de seis figuritas de delegado | 1536 × 1024 · fondo transparente |
-| 10 | F | `portada.png` | El cartel de la portada | 1536 × 1024 · fondo transparente |
+| 7 | E | `yoli-etiqueta.png` | Yoli, la papelera · etiqueta en alto | 1024 × 1536 · fondo transparente |
+| 8 | F | `mostrador-panaderia.png` | Fondo del mostrador de la Panadería | 1536 × 1024 · fondo opaco |
+| 9 | F | `mostrador-papeleria.png` | Fondo del mostrador de la Papelería | 1536 × 1024 · fondo opaco |
+| 10 | F | `hoja-delegados.png` | Hoja de seis figuritas de delegado | 1536 × 1024 · fondo transparente |
+| 11 | F | `portada.png` | El cartel de la portada | 1536 × 1024 · fondo transparente |
 
 ### 1 · Grupo A · `huerto-n1.png` · El Huerto, nivel 1
 
@@ -205,7 +210,25 @@ FORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño 
 NUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.
 ```
 
-### 7 · Grupo F · `mostrador-panaderia.png` · Fondo del mostrador de la Panadería
+### 7 · Grupo E · `yoli-etiqueta.png` · Yoli, la papelera · etiqueta en alto
+
+*Corrección pedida:* Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente.
+
+```text
+ARCHIVO: `yoli-etiqueta.png`. Es una EDICIÓN de la imagen adjunta, `arte/referencias/para-editar/yoli-etiqueta.png`, que es la que entregaste antes (corrección, ronda 2): no la dibujes de nuevo desde cero. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.
+
+CAMBIA SOLO ESTO: Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente.
+
+CONSERVA EXACTAMENTE: todo lo demás. La misma composición, la misma cámara, la misma luz, los mismos colores, el mismo tamaño y la misma posición en la imagen; en los edificios, la base de rombo en su sitio; en los personajes, la misma cara, el mismo pelo y la misma ropa. Si la imagen adjunta mide menos que lo que pide FORMATO (puede ser una copia reducida), entrega igualmente al tamaño de FORMATO: la misma proporción y el motivo ocupando la misma parte de la imagen.
+
+ESTILO (el mismo de la imagen adjunta): Maqueta de cartulina, papel recortado y cartón, hecha a mano con el acabado de un maquetista profesional: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones compactas, un poco achatadas. Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes).
+
+FORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.
+
+NUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.
+```
+
+### 8 · Grupo F · `mostrador-panaderia.png` · Fondo del mostrador de la Panadería
 
 ```text
 ARCHIVO: `mostrador-panaderia.png`. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.
@@ -225,7 +248,7 @@ FORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño 
 NUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.
 ```
 
-### 8 · Grupo F · `mostrador-papeleria.png` · Fondo del mostrador de la Papelería
+### 9 · Grupo F · `mostrador-papeleria.png` · Fondo del mostrador de la Papelería
 
 ```text
 ARCHIVO: `mostrador-papeleria.png`. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.
@@ -245,7 +268,7 @@ FORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño 
 NUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.
 ```
 
-### 9 · Grupo F · `hoja-delegados.png` · Hoja de seis figuritas de delegado
+### 10 · Grupo F · `hoja-delegados.png` · Hoja de seis figuritas de delegado
 
 *Corrección pedida:* Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio, en la figurita 6 (abajo a la derecha: el niño de pelo negro liso, camisa de cuadros rojos y pantalón corto): dibújale los ojos como a las otras cinco, grandes, redondos y abiertos del todo, con el iris oscuro y su brillo, mirando al espectador. Ahora los tiene entornados y rasgados y es el único distinto. Conserva en él todo lo demás: el pelo, la ceja levantada, la media sonrisa, la camisa, las manos en la cintura, el llavero y el tamaño. No toques las otras cinco figuritas ni muevas o agrandes nada: cada una en su sitio y a su tamaño. Sin texto, sin marcas, sin sombra en el suelo, fondo transparente.
 
@@ -263,7 +286,7 @@ FORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño 
 NUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.
 ```
 
-### 10 · Grupo F · `portada.png` · El cartel de la portada
+### 11 · Grupo F · `portada.png` · El cartel de la portada
 
 ```text
 ARCHIVO: `portada.png`. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.
@@ -307,7 +330,8 @@ Toca solo esa carpeta: los `.webp`, `arte.json` y este encargo los genera Claude
 - ¿Queda margen libre por los cuatro lados? Nada toca el borde.
 - ¿Hay alguna letra o algún número, aunque sea pequeño? Entonces no vale.
 - En los edificios: ¿la base es la de la plantilla, en su sitio y de su tamaño?
+- En los personajes: ¿el cuerpo ocupa unos tres cuartos del alto, con sitio libre por encima de la cabeza y por debajo de los pies?
 - En la lámina de la calle: ¿cada solar es un rombo con una punta hacia abajo, en el sitio que marca su plantilla?
 
 ---
-Quedan **10** imágenes por entregar en este lote.
+Quedan **11** imágenes por entregar en este lote.

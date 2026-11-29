@@ -2920,7 +2920,7 @@
     "transparente": true,
     "modo": "nueva",
     "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
-    "estado": "aprobada",
+    "estado": "editar",
     "descripcion": "La dueña de la papelería del barrio: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color rojo teja, sudadera de color amarillo albero remangada, vaqueros y zapatillas; a la cintura, una riñonera de la que asoman rotuladores y un rollo de celo. Habla con las manos y lo tiene todo ordenado. Gesto: levanta entre dos dedos, a la altura del hombro, una etiqueta adhesiva pequeña, lisa y vacía, de color blanco cal, con cara de haber encontrado la solución: los ojos muy abiertos y la boca entreabierta. No lleva la caja: la otra mano, en la riñonera.",
     "referencias": [
       {
@@ -2934,7 +2934,7 @@
     "firmas_integradas": [
       "abaa2a8a38aa22868270845022aa8c1deab94b3109551d99e36b47229b207e4b"
     ],
-    "ronda": 1,
+    "ronda": 2,
     "medida": {
       "entregada": [
         1024,
@@ -2958,7 +2958,7 @@
     "avisos": [
       "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa"
     ],
-    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
+    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente."
   },
   "yoli-satisfecha": {
     "lote": 1,
