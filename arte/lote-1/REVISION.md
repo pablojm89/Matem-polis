@@ -1,8 +1,16 @@
 # Matemópolis · Lote 1 · Hoja de revisión
 
-**Estado (29-11-2026).** GPT entregó 24 de las 31 imágenes (issue n.º 2). Se integraron sin ningún rechazo y con 13 avisos de medida. Esta hoja recoge la **propuesta** de Claude, imagen por imagen. **Los veredictos son de Pablo y todavía no hay ninguno apuntado.** Las otras 7 siguen en espera.
+**Estado (29-11-2026).** GPT entregó 24 de las 31 imágenes (issue n.º 2). Se integraron sin ningún rechazo y con 13 avisos de medida. **Pablo ya ha decidido** (recuadro de abajo): 21 aprobadas y 3 con retoque pedido en el issue. Las otras 7 siguen en espera. El resto de esta hoja es la propuesta de Claude tal como se le enseñó.
 
-**Balance de la propuesta:** 5 valen tal cual, 16 valen con un arreglo que hace el programa (sitio y tamaño) y 3 piden un retoque pequeño al ilustrador. Ninguna hay que repetirla.
+> **Lo que decidió Pablo (29-11-2026), al ver las cinco hojas.**
+>
+> - **Los tres retoques, sí:** ojos de la figurita 6 de delegados, cuarto bancal del Huerto y chimenea de la Frutería. Pedidos en el issue n.º 2 como corrección (ronda 2).
+> - **El colegio se queda,** con medida propia.
+> - **El dire se queda** como llegó: barba, raya blanca en el chándal y gesto de la cinta sin carpeta.
+> - **El icono, a criterio de Claude:** se queda tal cual, con el gato sonriente y las macetas. La cara seria de Céntimo se pedirá en su propia hoja; en la portada, el icono se adjunta para que el gato y el farol sean los mismos.
+> - **Los toldos, a criterio de Claude:** seis colores, que son el amarillo con que llega el dibujo (sin teñir), rojo teja, naranja, verde hoja, azul añil y morado. Hasta que el niño elige (jornada 8), todos los toldos van en amarillo. Solo se eligen los de la Panadería y la Papelería.
+> - **El suelo de la calle, a criterio de Claude («sin complicarte»):** se queda tal cual. Si en el juego molesta, se apaga con un filtro, sin redibujar.
+> - **Lo que no se preguntó** se resuelve como proponía la hoja: la Conserjería del tamaño de una tienda se acepta, Reme se queda con sus cejas y la marquesina de los Talleres se queda roja. El tamaño de las figuritas en el mapa se decide al montar el mapa.
 
 ## Para verlo en el móvil
 
@@ -55,7 +63,9 @@ Lo comprobado y lo que no:
 | `hoja-delegados` | **Retoque** (el único necesario) | La figurita 6 es la única con los ojos entornados y rasgados; las otras cinco los tienen redondos y abiertos. Los recortes los rehacemos nosotros por la silueta |
 | `icono` | Vale · **decide Pablo** | Gato sonriente con los ojos cerrados y dos macetas no pedidas. Se reconoce hasta 48 px; para la pestaña, un recorte del centro |
 
-## Lo que decide Pablo
+## Lo que se le preguntó a Pablo
+
+Contestado: está en el recuadro del principio.
 
 1. **Los tres retoques:** ojos de la figurita 6 (se propone pedirlo), cuarto bancal del Huerto (pedirlo) y chimenea de la Frutería (pedirlo, aunque es prescindible).
 2. **El colegio:** quedárselo con medida propia (propuesta) o repetirlo por la base y la luz.
@@ -67,7 +77,7 @@ Lo comprobado y lo que no:
 8. **Los toldos:** cuáles son los seis colores y de qué color es el de cada tienda (hoja 5; no está escrito en ningún sitio), y si la marquesina de los Talleres se queda roja.
 9. **Las figuritas en el mapa:** unos 36 px (niños en la calle) o unos 50 (fichas).
 
-## Textos de los retoques (para el issue, cuando Pablo diga)
+## Textos de los retoques (pedidos en el issue n.º 2)
 
 **`hoja-delegados.png`** · Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio, en la figurita 6 (abajo a la derecha: el niño de pelo negro liso, camisa de cuadros rojos y pantalón corto): dibújale los ojos como a las otras cinco, grandes, redondos y abiertos del todo, con el iris oscuro y su brillo, mirando al espectador. Ahora los tiene entornados y rasgados y es el único distinto. Conserva en él todo lo demás: el pelo, la ceja levantada, la media sonrisa, la camisa, las manos en la cintura, el llavero y el tamaño. No toques las otras cinco figuritas ni muevas o agrandes nada: cada una en su sitio y a su tamaño. Sin texto, sin marcas, sin sombra en el suelo, fondo transparente.
 
