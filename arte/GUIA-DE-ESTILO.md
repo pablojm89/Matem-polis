@@ -15,7 +15,7 @@ Esta guía la leen dos lectores: quien dibuja (ChatGPT) y quien revisa (Pablo). 
 | Edificios, cada uno con su base | Monedas y billetes |
 | Láminas de la calle y del barrio | Relojes, con sus cifras y sus agujas |
 | Personajes grandes, en tres gestos | Balanzas, jarras y cintas de medir |
-| Figuritas de vecinos y de delegado | Bandejas, cajas y cuadrículas |
+| Figuritas de vecinos y de delegado | Las bandejas y cajas de contar de las actividades, y las cuadrículas (una bandeja de adorno, como la de molletes de Rafa, sí se dibuja) |
 | Céntimo, el gato | Gráficos, barras, rectas numéricas y bloques |
 | Fondos de mostrador | Todos los textos: rótulos, precios, nombres, bocadillos, carteles de Tachón |
 | El cartel de la portada (sin título) y el icono | Los iconos de la pantalla, la campana, el farol con sus chispas, la franja de la obra |
@@ -41,7 +41,7 @@ Por qué una sola cámara y no una rejilla donde colocar libremente: ningún gen
 
 ## 3. La base de cada edificio, con medidas
 
-La base es una baldosa de color gris piedra claro con forma de **rombo apaisado**, el doble de ancha que de alta, con un grosor pequeño, como una peana. Es idéntica en todos los edificios. En una imagen de 1024 × 1024 píxeles (las coordenadas se cuentan desde la esquina de arriba a la izquierda):
+La base es una baldosa de color gris piedra claro con forma de **rombo apaisado**, el doble de ancha que de alta, con un grosor pequeño, como una peana. Es idéntica en todos los edificios. **El rombo de las medidas es la cara de arriba de la base;** el canto es fino (unos 12 píxeles) y queda por debajo. En una imagen de 1024 × 1024 píxeles (las coordenadas se cuentan desde la esquina de arriba a la izquierda):
 
 | Medida | Valor |
 |---|---|
@@ -60,7 +60,14 @@ La base es una baldosa de color gris piedra claro con forma de **rombo apaisado*
 
 Comprobado: las cuatro puntas, el margen y el ancla salen de las mismas cuentas en el catálogo (`_base`) y en la herramienta que dibuja la plantilla, y una prueba automática las compara.
 
-**La plantilla.** `arte/referencias/plantilla-base.png` es el dibujo de esa base con una caja de dos plantas encima. La dibuja el programa (`python3 herramientas/encargo_arte.py --plantilla`), no la IA, y se adjunta a cada encargo de edificio como «imagen 1: solo geometría». Dar la geometría como imagen y no solo con palabras es lo que recomienda la investigación; que ChatGPT la respete es **(supuesto)** y es lo primero que mide el lote 0.
+**La plantilla.** `arte/referencias/plantilla-base.png` es el dibujo de esa base con una caja de dos plantas encima. La dibuja el programa (`python3 herramientas/encargo_arte.py --plantilla`), no la IA, y se adjunta a cada encargo de edificio como «imagen 1: solo geometría». Cómo se lee:
+
+- El rombo grande es la cara de arriba de la base, sin el canto.
+- El rombo pequeño de dentro es la huella del edificio: las paredes se apoyan en él, y entre la pared y el borde de la base queda una franja de acera. El toldo y las macetas caben en esa franja, sin salirse de la base.
+- La caja marca las paredes de **dos** plantas; la línea de en medio es el alto de una. En un edificio de una planta las paredes llegan hasta esa línea y encima va solo el tejado. El tejado de un edificio de dos plantas puede subir por encima de la caja.
+- El fondo blanco y las líneas de la plantilla no se copian: la imagen se entrega con fondo transparente.
+
+Un edificio bajo queda **apoyado abajo y centrado solo a lo ancho**: por encima del tejado sobra sitio, y no se rellena ni se agranda el edificio. Dar la geometría como imagen y no solo con palabras es lo que recomienda la investigación; que ChatGPT la respete es **(supuesto)** y es lo primero que mide el lote 0.
 
 **Reglas de la base.**
 
@@ -72,7 +79,7 @@ Comprobado: las cuatro puntas, el margen y el ancla salen de las mismas cuentas 
 
 **El colegio** ocupa dos solares. Su base es un rombo alargado, como dos bases unidas por un lado, en una imagen apaisada de 1536 × 1024. Sus medidas exactas y su plantilla se fijan al cerrar el lote 0 **(supuesto: pendiente)**.
 
-**Las láminas** (la calle) traen dibujados los solares vacíos con la misma forma de rombo. Como la IA no acierta medidas al píxel, la posición y el ancho de cada solar se miden después sobre la lámina entregada y se apuntan en el catálogo; el juego coloca cada edificio haciendo coincidir su ancla con la punta delantera del solar **(supuesto)**.
+**Las láminas** (la calle) traen dibujados los solares vacíos con la misma forma de rombo. Como la IA no acierta medidas al píxel, la posición y el ancho de cada solar se miden después sobre la lámina entregada y se apuntan en el catálogo (campo `solares`: la punta delantera y el ancho de cada uno); el juego coloca cada edificio haciendo coincidir su ancla con la punta delantera del solar **(supuesto)**. Para poder medirlos, los solares tienen que distinguirse del suelo y de la acera: van rodeados de albero y no tocan la acera, que es del mismo gris. En la calle, los solares de una fila van a la misma altura de la imagen, uno al lado del otro.
 
 ---
 

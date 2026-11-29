@@ -1,6 +1,6 @@
 # Matemópolis · La zona de arte
 
-**Resumen.** Esta carpeta es el sitio donde se le pasa trabajo al creador de imágenes de ChatGPT y donde vuelve hecho. Funciona como la de La Lupa, con un encargo por lote: el catálogo (`datos/arte.json`) dice qué imágenes hacen falta, un programa escribe el encargo con un texto completo por imagen, ChatGPT las dibuja, otro programa las comprueba y las integra, y Pablo decide viéndolas desde el móvil. El **lote 0** (16 imágenes para elegir estilo y tono) está escrito y **se puede lanzar en cuanto Claude suba el encargo a GitHub**: entonces el texto del issue sale completo, con el repositorio, la rama y el commit, y Pablo no tiene que rellenar nada. Las 48 imágenes de la primera calle (las 47 de la tabla del concepto y una hoja más con los otros cinco arreglos del cole) están descritas y esperan a que el lote 0 decida el estilo. Los programas se han probado de principio a fin con entregas de mentira; **todavía no existe ninguna imagen real** del juego.
+**Resumen.** Esta carpeta es el sitio donde se le pasa trabajo al creador de imágenes de ChatGPT y donde vuelve hecho. Funciona como la de La Lupa, con un encargo por lote: el catálogo (`datos/arte.json`) dice qué imágenes hacen falta, un programa escribe el encargo con un texto completo por imagen, ChatGPT las dibuja, otro programa las comprueba y las integra, y Pablo decide viéndolas desde el móvil. El **lote 0** (16 imágenes para elegir estilo y tono) está **lanzado en el issue n.º 1** de `pablojm89/Matem-polis`, y ChatGPT **ya ha entregado las 16** en su rama `gpt/matemopolis-lote-0` (commit `a3a5d38`, 29-11-2026): falta integrarlas en `main`, medir puertas, toldos y solares, y que Pablo las revise. Las 48 imágenes de la primera calle (las 47 de la tabla del concepto y una hoja más con los otros cinco arreglos del cole) están descritas y esperan a que el lote 0 decida el estilo. Los programas se han probado de principio a fin con entregas de mentira y, en una copia, con esa primera entrega real; **en `main` todavía no hay ninguna imagen integrada**.
 
 «Comprobado» significa ejecutado en la sesión en que se escribió esta página (29-11-2026). «(supuesto)» significa sin probar con imágenes de verdad.
 
@@ -8,7 +8,7 @@
 
 ## 1. Qué se encarga y qué no
 
-Se encargan los edificios, las láminas, los personajes, las figuritas, los fondos de mostrador, el cartel de la portada y el icono. **No se encarga nada exacto:** monedas, relojes, balanzas, cuadrículas, gráficos, bandejas, iconos de la pantalla y todos los textos los dibuja el juego por programa. Si una imagen necesita un rótulo o un reloj, va en blanco. El detalle está en `GUIA-DE-ESTILO.md`.
+Se encargan los edificios, las láminas, los personajes, las figuritas, los fondos de mostrador, el cartel de la portada y el icono. **No se encarga nada exacto:** monedas, relojes, balanzas, cuadrículas, gráficos, las bandejas y cajas de contar de las actividades, iconos de la pantalla y todos los textos los dibuja el juego por programa (una bandeja de adorno, como la de molletes que lleva Rafa, sí se dibuja). Si una imagen necesita un rótulo o un reloj, va en blanco. El detalle está en `GUIA-DE-ESTILO.md`.
 
 ---
 
@@ -20,10 +20,10 @@ Se encargan los edificios, las láminas, los personajes, las figuritas, los fond
 | 2. Encargo del lote | Claude | Ejecuta `python3 herramientas/encargo_arte.py <lote>`. El programa monta el texto completo de cada imagen y escribe el encargo y el texto del issue | `arte/lote-<n>/ENCARGO.md` y `arte/lote-<n>/ISSUE.md` |
 | 3. Lanzar | Claude; Pablo solo lo revisa | Claude sube el encargo a GitHub y ejecuta `encargo_arte.py --subido <lote>`, que escribe en `ISSUE.md` el repositorio, la rama y el commit. Sube ese cambio y crea el issue (o le da a Pablo el título y el cuerpo ya completos, para pegarlos tal cual). Después lo apunta con `encargo_arte.py --lanzado <lote> <n.º de issue>` | Un issue por lote |
 | 4. Generar | ChatGPT | Lee el encargo y dibuja las imágenes en el orden indicado, cada una con su texto, copiado tal cual | — |
-| 5. Entrega | ChatGPT (o Pablo, a mano) | Deja los PNG con su nombre exacto y un `MANIFIESTO.json` | `arte/entrega/`, en la rama `gpt/matemopolis-lote-<n>` del repositorio que nombra el issue |
-| 6. Integración | Claude | Saca los PNG de esa rama sin fusionarla, los copia a `arte/entrega/` y ejecuta `python3 herramientas/integrar_arte.py --borrar`. El programa comprueba, convierte a `.webp` y apunta los avisos | `arte/<id>.webp` (las muestras del lote 0, en `arte/lote-0/`) |
+| 5. Entrega | ChatGPT (o Pablo, a mano) | Deja los PNG sueltos (sin subcarpetas), con su nombre exacto, y un `MANIFIESTO.json`. Puede entregar por tandas (en el lote 0, una por conversación). No abre pull request: avisa con un comentario en el issue | `arte/entrega/`, en la rama `gpt/matemopolis-lote-<n>`, creada desde la rama que nombra el issue |
+| 6. Integración | Claude | Saca los PNG de esa rama sin fusionarla (`git fetch origin gpt/matemopolis-lote-<n> && git archive FETCH_HEAD arte/entrega \| tar -x`) y ejecuta `python3 herramientas/integrar_arte.py --borrar`. El programa comprueba, convierte a `.webp` y apunta los avisos. Después Claude mide sobre las imágenes lo que la página de revisión necesita y lo apunta en el catálogo: la puerta y los toldos de cada edificio y los solares de cada lámina (apartado 7) | `arte/<id>.webp` (las muestras del lote 0, en `arte/lote-0/`) |
 | 7. Revisión | Pablo, desde el móvil | Mira las imágenes en `arte/revision.html` o en las capturas que le enseña Claude, y decide una a una. En el lote 0, además, con tres o cuatro alumnos y la hoja `arte/lote-0/REVISION.md` | Sus veredictos, en el issue o dictados a Claude |
-| 8. Correcciones | Claude y ChatGPT | Claude apunta cada veredicto con `integrar_arte.py --veredicto …`. Lo que hay que editar o repetir vuelve a salir solo en el encargo, con un recuadro propio que ya lleva la nota de Pablo; ChatGPT lo rehace y se vuelve al paso 5 | `datos/arte.json`, `ENCARGO.md` y, para editar, `arte/referencias/para-editar/` |
+| 8. Correcciones | Claude y ChatGPT | Claude apunta cada veredicto con `integrar_arte.py --veredicto …`. Lo que hay que editar o repetir vuelve a salir solo en el encargo, con un recuadro propio que ya lleva la nota de Pablo. Claude sube el encargo nuevo y `arte/referencias/para-editar/`, ejecuta `encargo_arte.py --subido <lote>`, sube ese cambio y publica **en el mismo issue** el comentario de correcciones que trae `ISSUE.md` al final (no se crea otro issue). ChatGPT lo rehace en la misma rama, dejando en `arte/entrega/` solo los PNG de esa ronda, y se vuelve al paso 6 | `datos/arte.json`, `ENCARGO.md`, `ISSUE.md` y, para editar, `arte/referencias/para-editar/` |
 | 9. Cierre | Claude | Cuando todo está aprobado o descartado, el lote queda «cerrado». Las imágenes que fijan el estilo se guardan en PNG como referencia. Al cerrar el lote 0, además, se fijan el estilo y el tono de todo el juego (`--elegir-estilo` y `--elegir-tono`) | `arte/referencias/aprobadas/` |
 
 Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
@@ -46,7 +46,7 @@ Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
 ## 4. Dónde está cada cosa
 
 ```
-apps/matemopolis/
+(raíz del repositorio)
 ├── datos/arte.json              El catálogo: la única lista válida. Estilos, vistas, prohibiciones, lotes y una entrada por imagen
 ├── arte/
 │   ├── README.md                Esta página
@@ -76,7 +76,7 @@ apps/matemopolis/
 ## 5. Nombres, tamaños, formato y transparencia
 
 - **Nombre:** `<id>.png`, con el `<id>` exacto del catálogo: minúsculas, sin tildes ni eñes, palabras con guiones. Un nombre que no esté en el catálogo no se integra. Las del lote 0 empiezan por `l0-` (estilo 1), `l0e2-` (estilo 2) o `l0e3-` (estilo 3).
-- **Rutas:** el encargo y el issue nombran las carpetas tal como están en el repositorio donde se sube el encargo (`apps/matemopolis/arte/...` en multiplicopolis; `arte/...` si el juego está en la raíz de su propio repositorio). La herramienta lo saca de git, así que no hay que cambiarlo a mano si el juego se muda.
+- **Rutas:** todo cuelga de la raíz de este repositorio (`arte/...`, `datos/...`, `herramientas/...`). El encargo y el issue nombran las carpetas así; la herramienta lo saca de git, de modo que si el juego viviera dentro de una carpeta de otro repositorio saldrían con las rutas de allí.
 - **Formato de entrega:** PNG. En el juego quedan en `.webp`, que pesa mucho menos; la conversión la hace el integrador.
 - **Tamaños:** solo tres. Cuadrado de 1024 × 1024 (edificios e icono), apaisado de 1536 × 1024 (láminas, hojas, fondos, el colegio y el cartel de la portada) y vertical de 1024 × 1536 (personajes).
 - **Transparencia:** edificios, personajes, hojas y el cartel de la portada van con **fondo transparente de verdad**: sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Láminas, fondos de mostrador e icono van opacos y llenan todo el rectángulo.
@@ -94,7 +94,11 @@ La tabla completa por tipo de imagen está en el apartado 10 de `GUIA-DE-ESTILO.
 { "lote": 0, "archivos": [ { "nombre": "l0-panaderia-n1.png", "sha256": "…", "ancho": 1024, "alto": 1024, "notas": "" } ] }
 ```
 
-En `notas` ChatGPT cuenta lo que le haya costado («va sobre magenta», «el toldo me sale con flecos»). El integrador guarda esa nota junto a la imagen.
+En `notas` ChatGPT cuenta lo que le haya costado («va sobre magenta», «el toldo me sale con flecos») y, en los edificios, si pudo adjuntar la plantilla como imagen. El integrador guarda esa nota junto a la imagen y la página de revisión la enseña.
+
+- **Entrega por tandas:** vale un solo `MANIFIESTO.json` al que se le van añadiendo archivos, o uno por tanda (`MANIFIESTO-D.json`, `MANIFIESTO-E.json`…): el integrador los lee todos juntos. Por zip, un zip por tanda, con los PNG sueltos y su manifiesto.
+- Un archivo que está en la entrega y no en el manifiesto se integra con un aviso. Uno que está en el manifiesto y no llega se lista al final («En el manifiesto pero sin archivo»). Si el `ancho` y el `alto` declarados no son los del archivo, aviso.
+- **Lo ya integrado no se repite.** El integrador apunta en el catálogo la firma de cada PNG que integra (`firmas_integradas`). Como la rama de ChatGPT conserva los PNG de la entrega anterior, al volver a sacarla llegan otra vez: un archivo idéntico a uno ya integrado se salta y se dice, sin tocar su estado, sus avisos ni la nota de Pablo. Si Pablo había pedido una corrección y lo que llega es el archivo de antes, la corrección sigue pendiente.
 
 ---
 
@@ -104,7 +108,8 @@ Un **rechazo** deja la imagen sin integrar, en `arte/entrega/`. Un **aviso** la 
 
 | Comprobación | Si falla |
 |---|---|
-| El nombre está en el catálogo | Se deja sin tocar y se avisa |
+| El nombre está en el catálogo | Se deja sin tocar y se avisa. Si es un error de nombre evidente (un guion bajo, una mayúscula), Claude lo renombra a mano y vuelve a integrar: entra con el aviso «no figura en el manifiesto» |
+| No es, byte a byte, un archivo que ya se integró | Se salta y se dice; no cambia nada en el catálogo |
 | La imagen ya está encargada (no está «pendiente del estilo») y no está ya aprobada | Rechazo |
 | La firma coincide con la del manifiesto | Rechazo |
 | Se abre como imagen y mide al menos la mitad de lo pedido | Rechazo |
@@ -114,11 +119,17 @@ Un **rechazo** deja la imagen sin integrar, en `arte/entrega/`. Un **aviso** la 
 | Transparentes: menos del 5 % está a medio transparentar (halo, brillo, sombra) | Aviso |
 | Transparentes: el motivo queda a más del 3 % de cada borde | Aviso: puede estar cortado |
 | Edificios: la punta delantera de la base cae en su sitio y la base tiene su ancho (con un 2 % y un 3 % de margen) | Aviso |
-| Edificios con pareja (el nivel 2 con su nivel 1; la Papelería con la Panadería): las bases coinciden al menos en un 90 % | Aviso |
+| Edificios: el rombo de la base es el doble de ancho que de alto (con un 10 % de margen) | Aviso: puede ser otra cámara |
+| Edificios con pareja (el nivel 2 con su nivel 1; la Papelería con la Panadería): las bases coinciden al menos en un 90 %. Se mide dos veces: tal como llegan y después de alinearlas (misma punta delantera y mismo ancho) | Aviso. Si alineadas coinciden, dice cuánto está movida y a qué escala: es posición o tamaño, y se puede corregir por programa. Si ni alineadas coinciden, puede ser otra cámara |
+| Manifiesto: lo que promete ha llegado y mide lo que dice | Aviso |
 | Hojas: se distinguen tantos elementos como dice el catálogo | Aviso, y no se recorta |
 | Opacas: no tienen zonas transparentes | Aviso, y se ponen sobre blanco |
 
-Los umbrales vienen de lo medido en el arte de La Lupa (investigación de arte, apartado 5.3) y son (supuesto) hasta ver imágenes de Matemópolis.
+Los umbrales vienen de lo medido en el arte de La Lupa (investigación de arte, apartado 5.3), que no tenía bases, y son (supuesto) hasta ver imágenes de Matemópolis: se revisan con la primera entrega. Tres cosas que hay que saber al leer los avisos de la base:
+
+- La punta delantera se mide en la fila opaca más baja y el ancho, en toda la silueta: el programa no distingue la base de lo demás. Un **canto** de la base de 12 píxeles no da aviso (la punta cae en 0,95); uno de 24, sí, aunque el rombo esté en su sitio. Una maceta que sobresale 30 píxeles da aviso de ancho sin que la base haya cambiado.
+- La coincidencia «tal como llegan» es muy estricta: baja del 90 % con unos 11 píxeles de desplazamiento o un 5 % de escala (simulado con siluetas dibujadas por programa). Por eso se mide también alineada, que es la que dice si la **cámara** es la misma.
+- Todo esto son avisos, no rechazos: ninguna imagen se queda fuera por la base.
 
 **Lo que ningún programa ve** y hay que mirar siempre: letras o números colados, que el estilo se parezca al de las demás, que la escala de puertas y ventanas sea la misma y que el personaje sea el mismo en sus tres gestos.
 
@@ -132,9 +143,19 @@ Los umbrales vienen de lo medido en el arte de La Lupa (investigación de arte, 
 - un botón para **ver todo en gris**, otro para reproducir la **ola de color** y otro para el **fundido simple**, que además dicen cuántas imágenes por segundo ha dado el navegador;
 - un mando para **girar el color de los toldos** (cuando Claude ha medido su contorno);
 - un **montaje a tamaño de ordenador**, con la calle, los dos edificios y un personaje con su bocadillo;
-- cada imagen con su estado, los avisos del programa y, si la hay, la corrección pedida.
+- cada imagen con su estado, los avisos del programa, la nota de quien dibuja y, si la hay, la corrección pedida.
 
-La página necesita un servidor: en local, `node .claude/serve.js` y `http://localhost:4321/apps/matemopolis/arte/revision.html?lote=0`. Mientras el trabajo esté en una rama y no en la web publicada, Claude le enseña a Pablo la misma página en capturas.
+**Lo que Claude mide a mano después de integrar** y apunta en el catálogo, en tantos por ciento de la imagen. Mientras falte, la página lo dice arriba («Toldos sin medir», «Puerta sin medir», «Solares sin medir»), para que nadie mueva un mando, no vea nada y piense que falla el dibujo:
+
+| Campo | En qué imágenes | Forma | Para qué |
+|---|---|---|---|
+| `puerta` | Edificios | `[x, y]`: el centro de la puerta | La ola de color sale de ahí |
+| `toldos` | Edificios | Una lista de polígonos; cada uno, la lista de sus esquinas `[x, y]` | El mando de color gira solo esa zona |
+| `solares` | Láminas | Una lista de `{ "punta": [x, y], "ancho": a }`: la punta delantera de cada solar y su ancho | El montaje coloca cada edificio con la punta delantera de su base en la del solar, y a su ancho |
+
+**Para enseñársela a los alumnos:** `arte/revision.html?lote=0&alumno=1&orden=231`. Salen solo las comparaciones, una por pantalla y con sus imágenes en una fila que cabe entera a lo alto; sin nombres, sin el nombre del juego, sin estados ni avisos. `orden` es el orden de los tres estilos para ese alumno (123, 231, 312…): se ven como A, B y C, y al pie de la página se dice qué estilo es cada letra. Las demás comparaciones salen numeradas, en su orden. Se enseña en el ordenador del aula o en una tableta tumbada; en un móvil las imágenes quedan demasiado pequeñas.
+
+La página necesita un servidor: en local, `node .claude/serve.js` y `http://localhost:4321/arte/revision.html?lote=0`. Publicada (lo que haya en `main`): `https://pablojm89.github.io/Matem-polis/arte/revision.html?lote=0`. Mientras una entrega esté integrada solo en una rama, Claude le enseña a Pablo la misma página en capturas.
 
 ---
 
@@ -153,7 +174,7 @@ Reglas:
 
 1. «Editar» y «repetir» **piden siempre una nota** con qué cambiar y qué conservar. Sin nota, el programa no lo acepta.
 2. La imagen vuelve a salir en el encargo de su lote, en una tabla de «Correcciones pedidas por Pablo», con su nota y su ronda, y con **su propio recuadro, listo para pegar** como los demás:
-   - para **editar**, un texto de edición («cambia solo esto: …; conserva exactamente todo lo demás») que pide adjuntar la imagen entregada. El programa la deja en PNG en `arte/referencias/para-editar/<id>.png` y la borra cuando llega la corrección;
+   - para **editar**, un texto de edición («cambia solo esto: …; conserva exactamente todo lo demás») que pide adjuntar la imagen entregada. El programa la deja en PNG en `arte/referencias/para-editar/<id>.png` y la borra cuando llega la corrección. Esa copia sale del `.webp` del juego, así que en los personajes es más pequeña que el original (683 × 1024); el recuadro ya pide entregar al tamaño de siempre. Si se quiere editar sobre el original, está en la rama de ChatGPT: se copia a mano sobre ese archivo antes de subirlo;
    - para **repetir**, el texto de siempre con la corrección añadida al final, porque se dibuja desde cero.
 3. **Dos rondas de corrección como mucho.** A la tercera, el programa se niega: toca cambiar el texto del encargo en el catálogo o simplificar la imagen.
 4. Lo que es de recorte, margen o fondo lo arregla Claude sin molestar a ChatGPT. **Nunca se le pide al modelo «quita el tablero» o «arregla el borde»:** es otra generación y cambia detalles.
@@ -180,7 +201,7 @@ Reglas:
 
 | Lote | Qué es | Imágenes | Estado |
 |---|---|---|---|
-| **0** | Prueba de estilo y de tono: 10 en el estilo 1 y 3 en cada uno de los otros dos | 16 | **Listo en cuanto Claude suba el encargo.** Encargo e issue escritos; falta subirlos, apuntar la subida (`--subido 0`) y crear el issue |
+| **0** | Prueba de estilo y de tono: 10 en el estilo 1 y 3 en cada uno de los otros dos | 16 | **Lanzado en el issue n.º 1 y entregado en la rama de ChatGPT** (`gpt/matemopolis-lote-0`, commit `a3a5d38`); falta integrarlo. El encargo que leyó ChatGPT es el del commit `5ba91b9` de `main` |
 | 1 | La calle del Colegio: lo que se ve la primera jornada | 31 | Pendiente del estilo |
 | 2 | La calle del Colegio: lo que llega después | 17 | Pendiente del estilo |
 
@@ -196,14 +217,14 @@ El orden de los dos primeros pasos da igual. Si gana el estilo 2 o el 3, antes v
 
 ## 10. Las órdenes, juntas
 
-Desde `apps/matemopolis/`. Las dos herramientas son de Python 3; la segunda necesita Pillow, igual que en La Lupa.
+Desde la raíz del repositorio. Las dos herramientas son de Python 3; la segunda necesita Pillow, igual que en La Lupa.
 
 | Orden | Para qué |
 |---|---|
 | `python3 herramientas/encargo_arte.py 0` | Escribe el encargo y el issue del lote 0 |
 | `python3 herramientas/encargo_arte.py --comprobar` | Dice si el catálogo y los encargos están al día, sin escribir nada |
 | `python3 herramientas/encargo_arte.py --recomponer` | Vuelve a montar los textos de encargo después de cambiar una pieza común |
-| `python3 herramientas/encargo_arte.py --subido 0` | Después de subir el encargo: apunta el repositorio, la rama y el commit y deja el issue completo. Se niega si el commit no está en GitHub o no lleva el encargo de hoy |
+| `python3 herramientas/encargo_arte.py --subido 0` | Después de subir el encargo: apunta el repositorio, la rama y el commit y deja el issue completo. Se niega si el commit no está en GitHub o no lleva el encargo de hoy. Con el issue ya creado (una ronda de corrección), deja completo el comentario de correcciones de `ISSUE.md` |
 | `python3 herramientas/encargo_arte.py --lanzado 0 <n.º>` | Apunta que el lote 0 se ha lanzado en ese issue |
 | `python3 herramientas/encargo_arte.py --elegir-estilo <clave>` | Fija el estilo y prepara la primera calle |
 | `python3 herramientas/encargo_arte.py --elegir-tono <a\|b>` | Fija el tono de los personajes y las figuritas de la calle |
@@ -243,6 +264,32 @@ El texto de cada encargo **no se escribe a mano**: lo monta el programa con el e
 - Las pruebas automáticas: 37 de 37. Las cuatro últimas trabajan sobre copias temporales del juego y repiten en cada ejecución: elegir tono y estilo; pedir correcciones; integrar una entrega de mentira (un personaje transparente, otro sobre magenta y otro con la firma cambiada: entran los dos primeros, con el aviso del magenta, y el tercero se queda en la entrega) y apuntar veredictos; y apuntar la subida en un repositorio git de mentira con el juego en la raíz (el issue sale con la rama, el commit y rutas sin `apps/matemopolis/`, y vuelve a «Todavía no se puede crear» si el encargo cambia después).
 - Una opción mal escrita (`--ayuda`, `--lanzado` sin issue, un lote que no existe) no toca nada en ninguna de las dos herramientas, y `--help` solo enseña la ayuda.
 - `revision.html?lote=0` con una entrega de mentira de las 16, medida dentro de un marco de 360, 412 y 1024 píxeles de ancho y en ventanas de 1024 × 600 y 1366 × 768: nada se sale a lo ancho, los botones pasan a dos líneas en el móvil, las comparaciones van una debajo de otra en el móvil y las tres juntas desde 1024, y el montaje de 1366 × 768 cabe entero, encogido, en el ancho disponible.
+
+**Comprobado al corregir la zona con el lote ya lanzado (cuarta sesión, el mismo día),** después de que tres lectores en frío probaran el encargo. Todo sobre copias del juego y con entregas de mentira; el encargo y el issue del lote 0 no se han tocado (misma firma que la apuntada al subirlos):
+
+- Las pruebas automáticas: 37 de 37, también sobre una copia que ya tiene las 16 imágenes integradas y veredictos apuntados (antes fallaban dos en cuanto había algo integrado).
+- Volver a sacar la rama de ChatGPT con los PNG de antes no cambia nada: los 16, saltados; las correcciones pedidas siguen pendientes, con su nota, y la aprobada no se rechaza. Con dos PNG nuevos entre los viejos, entran solo esos dos.
+- La base, con siluetas dibujadas por programa: una movida 20 píxeles y al 95 % da «es posición o tamaño, no cámara» (alineadas, 98 %; tal como llega, 83 %); un rombo de 900 × 600, «puede ser otra cámara» (proporción 1,5); un canto de 12 píxeles, ningún aviso; una maceta que sobresale 30, aviso de ancho.
+- Dos manifiestos por tandas se leen juntos; se avisa del archivo prometido que no llega y del tamaño declarado que no coincide.
+- Una ronda de corrección con el issue ya creado: `ISSUE.md` trae el comentario para el mismo issue, y tras `--subido` (con un GitHub de mentira) lleva la rama y el commit.
+- `revision.html?lote=0` con un navegador manejado por programa, a 1366 × 768 y a 390 de ancho: sin errores y sin desbordar; avisa de toldos, puertas y solares sin medir; con los solares apuntados, coloca cada edificio en su solar; enseña la nota de quien dibuja. En el modo para alumnos, a 1366 × 768 y a 1024 × 600, cada comparación cabe con sus imágenes en una fila y no se lee ningún nombre.
+- **La primera entrega real,** descargada de la rama de ChatGPT y pasada por el integrador en una copia (en `main` no se ha integrado nada): entran las 16, ninguna rechazada, todas con transparencia de verdad y con un halo de menos del 1 %. Los cinco edificios llegan a 1254 × 1254, con la punta delantera entre 0,936 y 0,96 (aviso solo en la Papelería, en 0,96), el ancho entre el 87,3 y el 90 % y el rombo entre 1,87 y 2,08 de proporción. El nivel 2 coincide con su nivel 1 en un 99 %; la Papelería con la Panadería, en un 93 % (alineadas y sin alinear). Los diez personajes dan el aviso de margen: llenan el alto de la imagen, como pedía el texto, y quedan a menos del 3 % del borde. Son las primeras medidas de verdad para revisar los umbrales.
+
+**Pendiente al revisar la entrega del lote 0.** Los tres lectores encontraron en los textos de imagen cosas que conviene cambiar y que **no se han cambiado**: el lote ya estaba lanzado y, de hecho, la entrega llegó mientras se corregía la zona. Sirven para escribir las notas de corrección de esta entrega y, antes de lanzar los lotes 1 y 2, hay que llevarlas a las piezas comunes del catálogo (y a la guía de estilo), con lo que enseñe la entrega:
+
+1. **Vista de los edificios:** «centrado» solo a lo ancho y apoyado abajo; el rombo de la plantilla es la cara de arriba y el canto queda por debajo; quitar las medidas en píxeles que el generador no puede cumplir; decir «a pleno color».
+2. **Texto de la plantilla como imagen de entrada:** la caja es de dos plantas y la línea de en medio marca una; las paredes van en el rombo de dentro; el fondo blanco no se copia. Valorar dibujar la plantilla con fondo transparente y con el canto.
+3. **Vista de los personajes:** fijar el tamaño del cuerpo (unos tres cuartos del alto) y no «casi todo el alto», para que quepa un brazo levantado sin encoger la figura.
+4. **El mundo, en los personajes:** un texto corto (paleta y luz), sin el decorado de la calle, que choca con «sin suelo y sin fondo»; y sin «Tono cálido…» donde ya hay un TONO.
+5. **Las prohibiciones:** quitar «o con rayitas que no se pueden leer» (salen garabatos con forma de letra); rótulos y papeles, «lisos, de un solo color».
+6. **La primera línea de cada texto** («juego educativo de matemáticas para niñas y niños de 8 a 10 años») y las palabras «escolar», «trabajo de clase» y «de juguete» de los estilos 1 y 2: pueden empujar a lo infantil. Es justo lo que mide el lote 0; se decide viéndolo.
+7. **Descripciones:** no nombrar lo que no se debe escribir («La Panadería de Rafa», «Megagrís», «rótulo»); la «pluma de tachar» de Tachón, como estilográfica gorda en gris oscuro; la ropa de Rafa bajo el delantal; el mismo atrezo en los dos Rafa; la puerta de la Panadería, cerrada; hacia dónde cae el tejado.
+8. **La lámina de la calle:** adjuntar la plantilla y un edificio aprobado, y decir que los solares van a la misma altura, rodeados de albero y sin tocar la acera. Valorar una plantilla propia con los solares dibujados.
+9. **El manifiesto:** un campo fijo para decir si la plantilla entró como imagen adjunta y si el nivel 2 fue edición o generación nueva.
+10. **Los umbrales de la base** (punta, ancho, proporción y coincidencia), con las medidas de la primera entrega.
+11. **El encargo:** la tabla «en orden» no dice a qué grupo (A-E) pertenece cada imagen; las «Reglas de siempre» hablan de hojas aunque el lote no las tenga; y la «Entrega» dice «ni en la rama de Claude», que en este repositorio no existe, y no dice que se puede entregar por tandas ni cómo avisar.
+
+Ya corregido en el catálogo, porque no entra en el lote 0: en la calle, el lápiz y el farol de Reme cambian de sitio con el gesto (un solo lápiz, un solo farol, sin resplandor); el nivel 2 de la Panadería sustituye la chimenea en vez de añadir otra; y lo nuevo de cada nivel 2 cabe en la base, sin personas y sin tapar ni la puerta ni el toldo.
 
 **Supuesto, sin probar:**
 

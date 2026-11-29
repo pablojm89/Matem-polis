@@ -6,10 +6,16 @@
 <title>Matemópolis · Revisión de arte</title>
 <!--
   Página para revisar un lote de arte. Abre arte/revision.html?lote=0 (hace falta un servidor:
-  node .claude/serve.js y http://localhost:4321/apps/matemopolis/arte/revision.html?lote=0).
+  node .claude/serve.js y http://localhost:4321/arte/revision.html?lote=0; publicada, en
+  https://pablojm89.github.io/Matem-polis/arte/revision.html?lote=0).
   Lee datos/arte.json y las imágenes ya integradas por herramientas/integrar_arte.py. No guarda nada.
   Sirve para lo que una imagen suelta no enseña: el filtro gris, el color de los toldos, la ola de
   color y cómo quedan dos edificios juntos. Lo que se decide se apunta en arte/lote-N/REVISION.md.
+
+  Modo para enseñársela a los alumnos: arte/revision.html?lote=0&alumno=1&orden=231
+  Solo las comparaciones, una por pantalla y con sus imágenes en una fila; sin nombres, sin el nombre del
+  juego, sin estados ni avisos. «orden» es el orden de los tres estilos para ese alumno (123, 231, 312…):
+  salen como A, B y C, y al pie de la página se dice qué estilo es cada letra, para apuntarlo.
 -->
 <style>
   :root { --tinta: #26324a; --papel: #f6f1e7; --raya: #cfcac0; --acento: #2f4b8f; --giro: 0deg; }
@@ -69,6 +75,14 @@
   .pantalla .bocadillo { position: absolute; left: 330px; top: 250px; max-width: 320px; padding: 14px 18px; font-size: 22px;
            background: #fff; border: 3px solid var(--tinta); border-radius: 18px; }
   #medida { font-weight: 700; }
+  /* Modo para los alumnos: una comparación por pantalla, con sus imágenes en una fila que cabe entera a lo alto. */
+  body.alumno header, body.alumno label.giro, body.alumno #medida { display: none; }
+  body.alumno h2 { scroll-margin-top: 4.5rem; }
+  body.alumno section { min-height: calc(100vh - 4rem); }
+  body.alumno .fila { flex-direction: row; justify-content: center; }
+  body.alumno .fila > .ficha { flex: 1 1 0; width: auto; min-width: 0; max-width: calc((100vh - 12rem) * var(--prop, 1) + 1.2rem); }
+  body.alumno .ficha h3 { text-align: center; font-size: 1.3rem; }
+  body.alumno .clave { color: #6b6f78; font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -85,10 +99,17 @@
 <header>
   <h1 id="titulo">Revisión de arte</h1>
   <p id="resumen"></p>
+  <div id="pendiente"></div>
 </header>
 <main id="contenido"></main>
 <script type="module">
-const lote = new URLSearchParams(location.search).get('lote') ?? '0';
+const parametros = new URLSearchParams(location.search);
+const lote = parametros.get('lote') ?? '0';
+// Modo para los alumnos (?alumno=1&orden=231): ver el comentario de arriba.
+const alumno = parametros.get('alumno') === '1';
+const orden = [...(parametros.get('orden') ?? '')].map(Number);
+document.body.classList.toggle('alumno', alumno);
+if (alumno) document.title = 'Dibujos';
 const contenido = document.getElementById('contenido');
 const crea = (etiqueta, clase, texto) => {
   const e = document.createElement(etiqueta);
@@ -123,7 +144,7 @@ function lienzo(id, opciones = {}) {
     caja.append(crea('div', 'hueco', `Sin entregar todavía\n${id}.png`));
     return caja;
   }
-  const img = (clase) => { const i = crea('img', clase); i.src = ruta(id); i.alt = e.nombre; return i; };
+  const img = (clase) => { const i = crea('img', clase); i.src = ruta(id); i.alt = alumno ? '' : e.nombre; return i; };
   if (e.tipo === 'edificio') {
     caja.dataset.edificio = '1';
     if (e.puerta) { caja.style.setProperty('--px', e.puerta[0] + '%'); caja.style.setProperty('--py', e.puerta[1] + '%'); }
@@ -150,23 +171,56 @@ function lienzo(id, opciones = {}) {
 function ficha(id, etiqueta, conFrases) {
   const e = arte[id];
   const f = crea('div', 'ficha');
+  f.style.setProperty('--prop', String(e.final[0] / e.final[1]));
   f.append(lienzo(id));
   f.append(crea('h3', '', etiqueta ?? e.nombre));
+  if (alumno) {   // a los alumnos, solo el dibujo, su letra y, si las hay, las frases
+    if (conFrases) [e.frase, ...(e.frases ?? [])].filter(Boolean).forEach((t) => f.append(crea('p', 'frase', `«${t}»`)));
+    return f;
+  }
   const pie = crea('p', 'id', id + ' · ');
   pie.append(crea('span', 'estado', e.estado));
   f.append(pie);
   if (conFrases) [e.frase, ...(e.frases ?? [])].filter(Boolean).forEach((t) => f.append(crea('p', 'frase', `«${t}»`)));
   if (!etiqueta && e.prueba) f.append(crea('p', '', e.prueba));
   (e.avisos ?? []).forEach((a) => f.append(crea('p', 'aviso', 'Aviso del programa: ' + a)));
+  if (e.medida?.notas_del_ilustrador) f.append(crea('p', 'aviso', 'Nota de quien dibuja: ' + e.medida.notas_del_ilustrador));
   if (e.nota_revision) f.append(crea('p', 'aviso', 'Corrección pedida: ' + e.nota_revision));
   return f;
 }
 
-(datos.comparaciones ?? []).forEach((c) => {
-  contenido.append(crea('h2', '', c.titulo));
-  contenido.append(crea('p', '', c.pregunta));
+// Lo que la página no puede enseñar todavía porque falta una medida en el catálogo: se dice arriba, para que
+// nadie mueva un mando, no vea nada y piense que falla el dibujo.
+const pendiente = document.getElementById('pendiente');
+const edificiosVistos = ids.filter((id) => arte[id].tipo === 'edificio' && hay[id]);
+if (edificiosVistos.length && !edificiosVistos.some((id) => arte[id].toldos?.length)) {
+  document.getElementById('giro').disabled = true;
+  pendiente.append(crea('p', 'aviso', 'Toldos sin medir: el mando «Color del toldo» no cambia nada hasta que Claude apunte en el catálogo el contorno de cada toldo.'));
+}
+const sinPuerta = edificiosVistos.filter((id) => !arte[id].puerta);
+if (sinPuerta.length) {
+  pendiente.append(crea('p', 'aviso', `Puerta sin medir en ${sinPuerta.length} de ${edificiosVistos.length} edificios: en esos, la ola sale de un punto fijo y no de la puerta.`));
+}
+
+const esPermutacion = (lista, n) => lista.length === n && [...lista].sort().join() === Array.from({ length: n }, (_, k) => k + 1).join();
+const clave = [];
+(datos.comparaciones ?? []).forEach((c, n) => {
+  let pares = c.ids.map((id, k) => [id, c.etiquetas?.[k]]);
+  if (alumno) {
+    // Sin títulos con nombres ni preguntas. Los estilos, en el orden pedido y con letras; lo demás, con números.
+    const deEstilos = pares.every(([, etiqueta]) => /^Estilo/.test(etiqueta ?? ''));
+    if (deEstilos && esPermutacion(orden, pares.length)) pares = orden.map((k) => pares[k - 1]);
+    if (deEstilos && !clave.length) pares.forEach(([, etiqueta], k) => clave.push(`${'ABC'[k]} = ${etiqueta}`));
+    pares = pares.map(([id], k) => [id, deEstilos ? 'ABC'[k] ?? String(k + 1) : String(k + 1)]);
+  }
+  const seccion = crea('section');
+  contenido.append(seccion);
+  seccion.append(crea('h2', '', alumno ? `Dibujos ${n + 1}` : c.titulo));
+  if (!alumno) seccion.append(crea('p', '', c.pregunta));
   const fila = crea('div', 'fila');
-  c.ids.forEach((id, k) => fila.append(ficha(id, c.etiquetas?.[k], c.frases)));
+  pares.forEach(([id, etiqueta]) => fila.append(ficha(id, etiqueta, c.frases)));
+  seccion.append(fila);
+  if (alumno) return;
   if (c.superponer) {
     const f = crea('div', 'ficha');
     f.append(lienzo(c.ids[0], { encima: c.ids[1] }));
@@ -174,20 +228,43 @@ function ficha(id, etiqueta, conFrases) {
     f.append(crea('p', '', 'Si la base y la cámara son las mismas, el rombo de abajo se ve una sola vez, sin doble borde.'));
     fila.append(f);
   }
-  contenido.append(fila);
 });
+if (alumno && clave.length) contenido.append(crea('p', 'clave', `Para quien apunta: ${clave.join(' · ')}.`));
 
-if (datos.montaje) {
+if (datos.montaje && !alumno) {
   const m = datos.montaje;
+  // Los solares de la lámina, medidos por Claude sobre la imagen entregada (campo «solares» del catálogo: la punta
+  // delantera de cada uno y su ancho, en tantos por ciento de la lámina). Sin esa medida los edificios van en un
+  // sitio fijo, y el montaje no dice nada de si casan.
+  const solares = (hay[m.fondo] && arte[m.fondo].solares) || [];
+  const medidos = solares.length >= m.edificios.length;
   contenido.append(crea('h2', '', 'Montaje a tamaño de ordenador (1366 × 768)'));
-  contenido.append(crea('p', '', 'Montaje aproximado, para ver si el personaje se lee grande y si los dos edificios casan sobre la calle. En el móvil sale encogido.'));
+  contenido.append(crea('p', '', medidos
+    ? 'Cada edificio está colocado por programa sobre su solar: la punta delantera de su base, en la punta delantera del solar, y al ancho del solar. Sirve para ver si casan y si el personaje se lee grande. En el móvil sale encogido.'
+    : 'Montaje aproximado, para ver si el personaje se lee grande. En el móvil sale encogido.'));
+  if (!medidos) {
+    contenido.append(crea('p', 'aviso', 'Solares sin medir: los edificios van en un sitio fijo, no sobre los solares de la lámina. Este montaje todavía no sirve para decidir si los edificios casan sobre la calle.'));
+  }
   const marco = crea('div', 'marco');
   const pantalla = crea('div', 'pantalla');
   if (hay[m.fondo]) pantalla.style.backgroundImage = `url(${ruta(m.fondo)})`;
+  // El fondo cubre la pantalla (como «background-size: cover»): se ajusta al ancho o al alto y se recorta lo que sobra.
+  const [fw, fh] = arte[m.fondo].final;
+  const escala = Math.max(1366 / fw, 768 / fh);
+  const [fuerax, fueray] = [(fw * escala - 1366) / 2, (fh * escala - 768) / 2];
   m.edificios.forEach((id, k) => {
     if (!hay[id]) return;
     const i = crea('img'); i.src = ruta(id); i.alt = arte[id].nombre;
-    i.style.cssText = `width: 320px; left: ${560 + k * 360}px; top: 300px;`;
+    if (medidos) {
+      const s = solares[k];
+      const base = arte[id].medida ?? {};
+      const ancho = ((s.ancho / 100) * fw * escala) / (base.ancho ?? 900 / 1024);
+      const [ax, ay] = base.ancla ?? [0.5, 0.94];
+      const alto = (ancho * arte[id].final[1]) / arte[id].final[0];
+      i.style.cssText = `width: ${ancho}px; left: ${(s.punta[0] / 100) * fw * escala - fuerax - ax * ancho}px; top: ${(s.punta[1] / 100) * fh * escala - fueray - ay * alto}px;`;
+    } else {
+      i.style.cssText = `width: 320px; left: ${560 + k * 360}px; top: 300px;`;
+    }
     pantalla.append(i);
   });
   if (hay[m.personaje]) {
@@ -209,10 +286,12 @@ if (datos.montaje) {
   encajar();
 }
 
-contenido.append(crea('h2', '', 'Todas las imágenes del lote, una a una'));
-const todas = crea('div', 'todas');
-ids.forEach((id) => todas.append(ficha(id)));
-contenido.append(todas);
+if (!alumno) {
+  contenido.append(crea('h2', '', 'Todas las imágenes del lote, una a una'));
+  const todas = crea('div', 'todas');
+  ids.forEach((id) => todas.append(ficha(id)));
+  contenido.append(todas);
+}
 
 // --- Los mandos ---
 const pulsa = (id, fn) => document.getElementById(id).addEventListener('click', fn);

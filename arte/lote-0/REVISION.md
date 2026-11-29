@@ -1,8 +1,13 @@
 # Matemópolis · Lote 0 · Hoja de revisión
 
-**Resumen.** Con esta hoja se decide, viendo 16 imágenes, lo que el concepto pide al lote de prueba: cuál de los tres estilos, cuál de los dos tonos, si la cámara y la base aguantan de un edificio a otro, si el gris, los toldos y la ola de color quedan bien, si un personaje se mantiene en tres gestos y si Tachón hace gracia. Pablo la rellena en unos veinte minutos; la parte de los alumnos (tres o cuatro, de uno en uno) lleva unos cinco minutos por alumno. Los criterios de aprobado están escritos **antes** de ver ninguna imagen, para no ajustarlos después a lo que salga. La hoja está vacía: el lote todavía no se ha lanzado.
+**Resumen.** Con esta hoja se decide, viendo 16 imágenes, lo que el concepto pide al lote de prueba: cuál de los tres estilos, cuál de los dos tonos, si la cámara y la base aguantan de un edificio a otro, si el gris, los toldos y la ola de color quedan bien, si un personaje se mantiene en tres gestos y si Tachón hace gracia. Pablo la rellena en unos veinte minutos; la parte de los alumnos (tres o cuatro, de uno en uno) lleva unos cinco minutos por alumno. Los criterios de aprobado están escritos **antes** de ver ninguna imagen, para no ajustarlos después a lo que salga. La hoja está vacía: el lote está lanzado (issue n.º 1) y ChatGPT ya ha entregado las 16 imágenes en su rama; falta integrarlas.
 
-Qué hace falta: las 16 imágenes ya integradas y la página `arte/revision.html?lote=0` (o las capturas que prepare Claude). No se apunta ningún nombre: los alumnos son «alumno 1», «alumno 2», «alumno 3» y «alumno 4».
+Qué hace falta:
+
+- Las 16 imágenes ya integradas y la página `arte/revision.html?lote=0` (o las capturas que prepare Claude).
+- **Antes de que Pablo empiece, Claude mide y apunta en el catálogo** la puerta y el toldo de los cinco edificios y los dos solares de `l0-calle` (`arte/README.md`, apartado 7), y copia los resultados del programa en el apartado 1. Sin esas medidas, el mando de los toldos no cambia nada, la ola no sale de la puerta y el montaje no coloca los edificios sobre los solares: la página lo avisa arriba («sin medir»), y las filas de las decisiones 3 y 4 que dependen de ello no se pueden rellenar todavía.
+- **Con qué se mira.** Pablo revisa imagen a imagen desde el móvil. La parte de los alumnos se hace en el ordenador del aula o en una tableta tumbada, con el modo para alumnos de la página (apartado 4): en un móvil los tres estilos no caben a la vez.
+- No se apunta ningún nombre: los alumnos son «alumno 1», «alumno 2», «alumno 3» y «alumno 4».
 
 ---
 
@@ -16,12 +21,17 @@ Al integrar la entrega, el programa mide cada imagen y deja sus avisos en la pá
 | Rechazadas (sin fondo transparente, firma que no coincide…) | 0 | |
 | La punta delantera de la base de `l0-panaderia-n1` | En el centro del ancho y al 0,94 del alto, con un 2 % de margen | |
 | El ancho de su base | El 87,9 % del ancho de la imagen, con un 3 % de margen | |
-| La base de `l0-papeleria-n1` frente a la de la Panadería | Coinciden al menos en un 90 % | |
-| La base de `l0-panaderia-n2` frente a la de su nivel 1 | Coinciden al menos en un 90 % | |
+| La proporción del rombo de su base (ancho entre alto) | 2, con un 10 % de margen | |
+| La base de `l0-papeleria-n1` frente a la de la Panadería, alineadas (misma punta y mismo ancho): dice si la cámara es la misma | Coinciden al menos en un 90 % | |
+| La misma, tal como llegan: dice si además está en su sitio y a su tamaño | Coinciden al menos en un 90 %; si no, cuántos píxeles se ha movido y a qué escala | |
+| La base de `l0-panaderia-n2` frente a la de su nivel 1, tal como llegan | Coinciden al menos en un 90 % | |
 | Las bases de `l0e2-panaderia-n1` y `l0e3-panaderia-n1` | Mismas medidas que la primera | |
+| Medido a mano por Claude: el alto de la puerta de la Panadería y el de la Papelería | Se diferencian en un 15 % como mucho | |
 | Imágenes con halo, o con el motivo pegado al borde | Ninguna | |
 | Imágenes entregadas sobre magenta | Ninguna | |
 | Ola de color en el ordenador más flojo del centro (lo mide Pablo con el botón de la página) | 30 imágenes por segundo o más | |
+
+Para leer los avisos de la base: el programa mide la silueta entera. Si la base trae un canto fino por debajo, la punta delantera sale algo más baja (0,95 con 12 píxeles de canto) sin que el rombo se haya movido; y si algo sobresale de la base, el ancho sale mayor. Antes de dar una base por movida, Claude la mira superpuesta a la plantilla.
 
 ---
 
@@ -40,8 +50,8 @@ Veredicto de cada una: **vale**, **editar** (con qué cambiar y qué conservar),
 | 5 | `l0-reme-jarras` | Reme, brazos en jarras | ¿Es grande y expresiva? ¿Manda sin parecer antipática? ¿Están el mono, el llavero, el lápiz y el farol? | |
 | 6 | `l0-reme-lapiz` | Reme, señalando con el lápiz | ¿Es la misma persona: cara, pelo, ropa, colores y tamaño? | |
 | 7 | `l0-reme-farol` | Reme, farol en alto | Lo mismo. ¿Algo toca el borde de la imagen? | |
-| 8 | `l0-rafa-tono-a` | Rafa, tono A: vecindario amable | ¿Cae bien? ¿Resulta «ñoño»? | |
-| 9 | `l0-rafa-tono-b` | Rafa, tono B: más actual y con más tensión | ¿Sigue siendo el mismo Rafa? ¿Tiene más fuerza sin dar miedo ni parecer enfadado? | |
+| 8 | `l0-rafa-tono-a` | Rafa, tono A: vecindario amable | ¿Cae bien? ¿Resulta «ñoño»? ¿Da miedo o parece enfadado? | |
+| 9 | `l0-rafa-tono-b` | Rafa, tono B: más actual y con más tensión | Las mismas tres preguntas que en la 8. Además: ¿sigue siendo el mismo Rafa? | |
 | 10 | `l0-tachon` | Don Próspero Tachón | ¿Todo gris menos la piel? ¿Se ve la pluma de tachar? ¿Parece un vendedor educado del que no te fías? ¿Da miedo? ¿Hace el ridículo? | |
 
 ### Estilo 2 · Juguete o diorama 3D
@@ -76,11 +86,22 @@ Se miran juntas, en la página de revisión, la Panadería, Reme y Tachón en lo
 | En gris se sigue entendiendo todo | | | |
 | El recorte sale limpio, sin halo | | | |
 
-**Criterio.** Vale un estilo si a Pablo le gusta al menos un 4, lo eligen primero al menos dos de los cuatro alumnos y ningún alumno lo llama «de pequeños». Si dos lo cumplen, gana el que tenga menos avisos del programa.
+**Criterio.** Vale un estilo si a Pablo le gusta al menos un 4, lo eligen primero al menos dos de los cuatro alumnos y ningún alumno lo llama «de pequeños». Si dos lo cumplen, gana el que tenga menos avisos del programa **en sus tres imágenes comunes** (la Panadería, Reme con los brazos en jarras y Tachón: la 1, la 5 y la 10 del estilo 1, frente a la 11, 12 y 13 y a la 14, 15 y 16). Las otras siete del estilo 1 no cuentan para el desempate: los otros dos estilos no las tienen.
+
+Al leer el resultado hay que recordar dos cosas que no son culpa de ningún estilo: los 16 textos empiezan presentando «un juego educativo de matemáticas para niñas y niños de 8 a 10 años», que puede empujar a los tres hacia lo infantil (supuesto: no se ha probado); y el estilo 1 se dibujó con más imágenes previas en su conversación que los otros dos. Si los tres salen «de pequeños», la ronda de corrección que prevé el apartado 5 empieza por quitar esa presentación del texto.
 
 ### Decisión 2 · El tono
 
-Se miran juntos los dos Rafa, cada uno con su frase, y se leen en voz alta las dos versiones de la primera carta de Tachón (`diseno/05-mundo-y-guion.md`, apartado 12).
+Se miran juntos los dos Rafa, cada uno con su frase, y se leen en voz alta las dos versiones de la primera carta de Tachón. Son estas (copiadas de `diseno/05-mundo-y-guion.md`, apartado 12; las cuentas son las mismas en las dos):
+
+| | Carta en el tono A | Carta en el tono B |
+|---|---|---|
+| Reme, ante el buzón | «Hay carta en el buzón. Sobre gris: mala pinta.» | «Sobre gris. Sin sello. Lo han traído en mano.» |
+| La carta | «¡Te doy 9 cajas de 100 ladrillos por el solar de la plaza! Es más de lo que vale.» | «Sé que tienes las llaves. Yo tengo cajas: 9 de 100 ladrillos por el solar. Es más de lo que vale.» |
+| Posdata | (no hay) | «P. D.: Todo lo gris de este barrio será mío.» |
+| Firma | «Don Próspero Tachón, Megagrís S. L.» | «P. T. · Megagrís S. L.» |
+| Reme | «Yo tengo la tasación del solar: 1 000 ladrillos.» | «Megagrís. Los del aparcamiento. Tasación: 1 000 ladrillos.» |
+| Tachón, después de que lo pillen | «Un despiste lo tiene cualquiera. Mañana te mando otro papel.» | «Bien visto. Tengo más papeles. Muchos más.» |
 
 | | Tono A · vecindario amable | Tono B · más actual y con más tensión |
 |---|---|---|
@@ -102,15 +123,16 @@ Se miran la Panadería y la Papelería una al lado de la otra, **una encima de l
 
 | | Se pide | Resultado |
 |---|---|---|
-| Las dos bases coinciden (lo mide el programa) | 90 % o más | |
+| **La misma cámara:** las dos bases, alineadas por el programa, coinciden | 90 % o más | |
 | A simple vista: mismo ángulo, sin que una parezca vista «más desde arriba» | Sí | |
-| La puerta de la Papelería mide lo mismo que la de la Panadería | Con un 15 % de margen | |
+| La puerta de la Papelería mide lo mismo que la de la Panadería (lo mide Claude a mano) | Con un 15 % de margen | |
 | La luz viene del mismo lado | Sí | |
-| El nivel 2 conserva la base (lo mide el programa) | 90 % o más | |
+| El nivel 2 conserva la base, tal como llega (lo mide el programa) | 90 % o más | |
 | El nivel 2 no ha cambiado colores, luz ni la parte que no se pidió | Sí | |
-| Los edificios casan sobre los solares de la calle | Sí | |
+| Los edificios casan sobre los solares de la calle (en el montaje, con los solares ya medidos) | Sí | |
+| Se apunta, y no es condición: la base de la Papelería llega en el mismo sitio y al mismo tamaño que la de la Panadería (las dos, tal como llegan) | 90 % o más; si no, cuánto se ha movido | |
 
-**Criterio.** Se aprueba si se cumplen las siete filas. Con una o dos que fallen, se pide una ronda de corrección.
+**Criterio.** Se aprueba si se cumplen las siete primeras filas. Con una o dos que fallen, se pide una ronda de corrección. La cámara es lo que no tiene arreglo por programa; que una base llegue algo movida o más pequeña sí lo tiene (apartado 5), y por eso la última fila no decide.
 
 ### Decisión 4 · El gris, los toldos y la ola de color
 
@@ -164,6 +186,8 @@ Se enseña el Tachón del estilo que vaya ganando, con sus tres frases:
 ## 4. Las preguntas para los alumnos
 
 Tres o cuatro alumnos, **de uno en uno**, para que no se copien la respuesta. Cinco minutos cada uno. Se les enseñan las imágenes sin decir cuál es «la buena» ni cuál ha costado más, y con los estilos en distinto orden para cada alumno. No se les dice que es de matemáticas hasta el final. Se apunta lo que dicen con sus palabras.
+
+**Con qué se enseña.** En el ordenador del aula o en una tableta tumbada, con el modo para alumnos de la página: `arte/revision.html?lote=0&alumno=1&orden=123` para el alumno 1, `orden=231` para el 2, `orden=312` para el 3 y `orden=213` para el 4. En ese modo cada comparación ocupa una pantalla, con sus imágenes en una fila; no salen nombres, ni el del juego, ni estados, ni avisos. Los tres estilos se ven como **A, B y C** en el orden pedido (al pie de la página se dice qué estilo es cada letra, para apuntarlo), y lo demás va numerado: en los dos Rafa, el 1 es el tono A y el 2 es el tono B. Las pantallas van en este orden: la Panadería, Reme y Tachón en los tres estilos; los dos Rafa; las tres Reme; y dos de edificios, que con los alumnos se saltan.
 
 **Antes de enseñar nada (es la pregunta del concepto, apartado 6.5):**
 

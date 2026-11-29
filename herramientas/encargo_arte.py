@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera el encargo de imágenes de un lote (para ChatGPT) a partir de datos/arte.json.
 
-Uso (desde apps/matemopolis/):
+Uso (desde la raíz del repositorio):
 
   python3 herramientas/encargo_arte.py 0             escribe arte/lote-0/ENCARGO.md y arte/lote-0/ISSUE.md
   python3 herramientas/encargo_arte.py               lo mismo para todos los lotes que tengan algo que pedir
@@ -21,8 +21,8 @@ Uso (desde apps/matemopolis/):
 Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas). Una opción que no está en esta lista
 no se ejecuta: el programa avisa y termina sin tocar nada.
 
-Las rutas que se le dan a ChatGPT (`apps/matemopolis/arte/...` en el repo multiplicopolis) se sacan de git: si el
-juego vive en otro repositorio o en otra carpeta, el encargo y el issue salen con las rutas de allí.
+Las rutas que se le dan a ChatGPT (`arte/...`, con el juego en la raíz de su repositorio) se sacan de git: si el
+juego vive dentro de una carpeta de otro repositorio, el encargo y el issue salen con las rutas de allí.
 
 Cómo está pensado (igual que en La Lupa, con un encargo por lote):
 - datos/arte.json es la única lista válida. Las claves que empiezan por «_» son comunes
@@ -68,7 +68,7 @@ def escribir(arte, raiz=RAIZ):
     (raiz / "datos" / "arte.json").write_text(json.dumps(arte, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-CARPETA_POR_DEFECTO = "apps/matemopolis/"   # dónde está el juego en el repo multiplicopolis
+CARPETA_POR_DEFECTO = ""   # el juego está en la raíz de su repositorio (pablojm89/Matem-polis)
 
 
 def git(raiz, *orden):
@@ -81,9 +81,9 @@ def git(raiz, *orden):
 
 
 def carpeta_del_juego(raiz=RAIZ):
-    """La ruta del juego dentro de su repositorio, tal como la ve ChatGPT en GitHub: «apps/matemopolis/» en
-    multiplicopolis y «» si el juego está en la raíz de su propio repo. Fuera de git (copias de prueba), la de
-    multiplicopolis."""
+    """La ruta del juego dentro de su repositorio, tal como la ve ChatGPT en GitHub: «» si el juego está en la raíz
+    (como en pablojm89/Matem-polis) y «carpeta/» si vive dentro de una carpeta de otro repositorio. Fuera de git
+    (un zip descargado, una copia de prueba), la raíz."""
     prefijo = git(raiz, "rev-parse", "--show-prefix")
     return CARPETA_POR_DEFECTO if prefijo is None else prefijo
 
@@ -200,7 +200,9 @@ def texto_a_pegar(arte, id_, e):
             "CAMBIA SOLO ESTO: " + nota,
             "CONSERVA EXACTAMENTE: todo lo demás. La misma composición, la misma cámara, la misma luz, los mismos "
             "colores, el mismo tamaño y la misma posición en la imagen; en los edificios, la base de rombo en su "
-            "sitio; en los personajes, la misma cara, el mismo pelo y la misma ropa.",
+            "sitio; en los personajes, la misma cara, el mismo pelo y la misma ropa. Si la imagen adjunta mide menos "
+            "que lo que pide FORMATO (puede ser una copia reducida), entrega igualmente al tamaño de FORMATO: la misma "
+            "proporción y el motivo ocupando la misma parte de la imagen.",
             "ESTILO (el mismo de la imagen adjunta): " + estilo,
             "FORMATO: " + texto_formato(arte, e),
             "NUNCA: " + arte["_nunca"],
@@ -272,8 +274,26 @@ def lo_que_se_pide(arte, lote):
     return [(i, e) for i, e in imagenes(arte, lote) if e["estado"] in SE_PIDEN]
 
 
+def cuantas(n):
+    """«1 imagen», «16 imágenes»."""
+    return f"{n} {'imagen' if n == 1 else 'imágenes'}"
+
+
 def titulo_issue(arte, lote, n):
-    return f"Matemópolis · Lote {lote}: {arte['_lotes'][str(lote)]['titulo']} ({n} imágenes)"
+    return f"Matemópolis · Lote {lote}: {arte['_lotes'][str(lote)]['titulo']} ({cuantas(n)})"
+
+
+def correcciones_de(pedidas):
+    """De lo que se pide, lo que Pablo ha mandado editar o repetir."""
+    return [(i, e) for i, e in pedidas if e["estado"] in ("editar", "repetir")]
+
+
+def tabla_de_correcciones(correcciones):
+    lin = ["| Archivo | Qué hacer | Qué cambiar y qué conservar |", "|---|---|---|"]
+    for i, e in correcciones:
+        que = "EDITAR la imagen ya entregada" if e["estado"] == "editar" else "REPETIR desde cero"
+        lin.append(f"| `{i}.png` | {que} (ronda {e.get('ronda', 2)}) | {e.get('nota_revision', '')} |")
+    return lin
 
 
 def ficha(e):
@@ -285,6 +305,16 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
     datos = arte["_lotes"][str(lote)]
     pedidas = lo_que_se_pide(arte, lote)
     n = len(pedidas)
+    if not n:
+        return "\n".join([
+            f"# Encargo de imágenes · Matemópolis · Lote {lote}: {datos['titulo']}",
+            "",
+            "> Archivo generado por `herramientas/encargo_arte.py` a partir de `datos/arte.json`. No lo edites a mano.",
+            "",
+            "**No queda nada por dibujar en este lote.** Todo lo pedido está entregado, aprobado o descartado. "
+            "Si Pablo pide una corrección, este archivo vuelve a traer su recuadro.",
+            "",
+        ])
     lin = [
         f"# Encargo de imágenes · {titulo_issue(arte, lote, n)}",
         "",
@@ -326,13 +356,9 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
             "las demás son imágenes de este mismo lote, que se generan antes.",
             "",
         ] + [f"- `{r}`" for r in refs] + [""]
-    correcciones = [(i, e) for i, e in pedidas if e["estado"] in ("editar", "repetir")]
+    correcciones = correcciones_de(pedidas)
     if correcciones:
-        lin += ["## Correcciones pedidas por Pablo", "", "| Archivo | Qué hacer | Qué cambiar y qué conservar |", "|---|---|---|"]
-        for i, e in correcciones:
-            que = "EDITAR la imagen ya entregada" if e["estado"] == "editar" else "REPETIR desde cero"
-            lin.append(f"| `{i}.png` | {que} (ronda {e.get('ronda', 2)}) | {e.get('nota_revision', '')} |")
-        lin.append("")
+        lin += ["## Correcciones pedidas por Pablo", ""] + tabla_de_correcciones(correcciones) + [""]
     lin += ["## Las imágenes, en orden", "", "| N.º | Archivo | Qué es | Tamaño y fondo |", "|---|---|---|---|"]
     lin += [f"| {k} | `{i}.png` | {e['nombre']} | {ficha(e)} |" for k, (i, e) in enumerate(pedidas, 1)]
     lin.append("")
@@ -357,6 +383,15 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         "Toca solo esa carpeta: los `.webp`, `arte.json` y este encargo los genera Claude. "
         "Si no puedes escribir en el repositorio, dale a Pablo un zip con los PNG y el manifiesto, y él los sube.",
         "",
+    ]
+    if correcciones:
+        # Solo en las rondas de corrección: la rama conserva los PNG de la entrega anterior, que ya están integrados.
+        lin += [
+            "**Esta es una ronda de corrección.** Deja en esa carpeta de tu rama solo los PNG de la lista de arriba "
+            "(quita los de la entrega anterior, que ya están integrados) y un `MANIFIESTO.json` solo con ellos.",
+            "",
+        ]
+    lin += [
         "## Antes de entregar, comprueba cada PNG",
         "",
         "- Ábrelo sobre un fondo oscuro: ¿el fondo es transparente de verdad, sin tablero de cuadros, sin halo y sin sombra en el suelo?",
@@ -365,7 +400,7 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         "- En los edificios: ¿la base es el rombo de la plantilla, en su sitio y de su tamaño?",
         "",
         "---",
-        f"Quedan **{n}** imágenes por entregar en este lote.",
+        f"{'Queda' if n == 1 else 'Quedan'} **{n}** {'imagen' if n == 1 else 'imágenes'} por entregar en este lote.",
         "",
     ]
     return "\n".join(lin)
@@ -429,8 +464,41 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         "",
         "¡Gracias!",
     ]
+    correcciones = correcciones_de(pedidas)
+    comentario = []
     if datos.get("issue"):
         estado = f"**Issue creado:** n.º {datos['issue']}."
+        if not n:
+            estado += " No queda nada por pedir en este lote."
+        elif correcciones:
+            # El issue ya existe: las correcciones no van en un issue nuevo, sino en un comentario del mismo.
+            ronda = max(e.get("ronda", 2) for _, e in correcciones)
+            falta = "" if subido else (
+                " Antes, Claude sube el encargo nuevo y las imágenes de `arte/referencias/para-editar/` y ejecuta "
+                f"`python3 herramientas/encargo_arte.py --subido {lote}`, que escribe en el comentario la rama y el commit.")
+            estado += (f" **Hay correcciones (ronda {ronda}).** No se crea otro issue: se publica en el n.º "
+                       f"{datos['issue']} el comentario del final de este archivo.{falta} El cuerpo de abajo ya no se usa: "
+                       "el issue está creado.")
+            otras = n - len(correcciones)
+            comentario = [
+                f"**Correcciones del lote {lote}, ronda {ronda} ({cuantas(len(correcciones))}).** Pablo ha revisado la "
+                "entrega y pide esto:",
+                "",
+                *tabla_de_correcciones(correcciones),
+                "",
+                f"**Qué leer:** `{carpeta}arte/lote-{lote}/ENCARGO.md` {donde}. Trae un recuadro por corrección, listo "
+                "para copiar. Las imágenes que hay que editar están, en PNG, en "
+                f"`{carpeta}arte/referencias/para-editar/`: adjunta la que nombre cada recuadro.",
+                "",
+                f"**Entrega:** en la misma rama `{datos['rama']}`. Deja en `{carpeta}arte/entrega/` solo los PNG de esta "
+                "ronda (quita los de la entrega anterior, que ya están integrados) y un `MANIFIESTO.json` solo con ellos.",
+            ]
+            if otras:
+                comentario += ["", f"Además {'sigue pendiente' if otras == 1 else 'siguen pendientes'} "
+                               f"{cuantas(otras)} de la primera entrega: {'está' if otras == 1 else 'están'} en el mismo encargo."]
+        elif not subido:
+            estado += (f" El encargo ha cambiado desde que se creó el issue (ahora pide {cuantas(n)}): el cuerpo de "
+                       "abajo ya no es el del issue y no hay que volver a pegarlo.")
     elif sin_escribir(datos):
         estado = ("**Todavía no se puede lanzar:** faltan el saludo, la presentación y el orden de este lote "
                   f"(`_lotes.{lote}` en `datos/arte.json`). Se escriben al cerrar el lote 0, con el estilo ya elegido.")
@@ -464,6 +532,8 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         *cuerpo,
         "<!-- cuerpo:fin -->",
         "",
+        *(["## Comentario para el issue (correcciones)", "", "<!-- comentario:inicio -->", *comentario,
+           "<!-- comentario:fin -->", ""] if comentario else []),
     ])
 
 
@@ -660,9 +730,12 @@ def principal(args):
                 print(f"No se ha apuntado nada: {apunte}.")
                 return 1
             escribir(arte, raiz)
+            ya = arte["_lotes"][str(lote)].get("issue")
+            que_hacer = ("sube este cambio y crea el issue con su título y su cuerpo." if not ya else
+                         f"sube este cambio. El issue n.º {ya} ya existe: no crees otro; si hay correcciones, publica "
+                         "en él el comentario que trae ISSUE.md al final.")
             print(f"Lote {lote}: encargo subido a {apunte['repositorio']}, rama {apunte['rama']}, commit "
-                  f"{apunte['commit'][:7]}. ISSUE.md ya lleva esos datos: sube este cambio y crea el issue con su "
-                  "título y su cuerpo.")
+                  f"{apunte['commit'][:7]}. ISSUE.md ya lleva esos datos: {que_hacer}")
         numeros = [lote]
 
     fallos = problemas(arte)
@@ -675,7 +748,7 @@ def principal(args):
             if comprobar:
                 fallos += [f"{d} no está al día con arte.json (vuelve a generar el encargo)" for d in distintos]
             else:
-                print(f"Lote {lote}: arte/lote-{lote}/ENCARGO.md e ISSUE.md generados · {n} imágenes por entregar")
+                print(f"Lote {lote}: arte/lote-{lote}/ENCARGO.md e ISSUE.md generados · {cuantas(n)} por entregar")
                 if n and sin_escribir(arte["_lotes"][str(lote)]):
                     print(f"   AVISO: el lote {lote} no se puede lanzar todavía: escribe su saludo, presentación y orden en _lotes")
     if fallos:

@@ -1,6 +1,6 @@
 // Pruebas del catálogo de arte de Matemópolis (datos/arte.json) y de la zona de encargos (arte/).
 //
-// Uso:  node --test apps/matemopolis/pruebas/arte.test.js      (o, desde apps/matemopolis/:  node --test)
+// Uso (desde la raíz del repositorio):  node --test pruebas/arte.test.js
 //
 // Cinco grupos:
 //   1. El inventario del apartado 12.3 del concepto y el catálogo dicen lo mismo, fila a fila, y cada obra que se
@@ -16,7 +16,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, cpSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -326,7 +326,7 @@ describe('4 · Lo generado está al día', () => {
   it('el issue lleva el título con el formato de La Lupa y dice si ya se puede crear, sin huecos que rellenar a mano', () => {
     const issue = leer('arte', 'lote-0', 'ISSUE.md');
     const pedidas = lote0.filter(([, e]) => ['lista-para-encargar', 'encargada', 'editar', 'repetir'].includes(e.estado)).length;
-    assert.ok(issue.includes(`Matemópolis · Lote 0: prueba de estilo (${pedidas} imágenes)`));
+    assert.ok(issue.includes(`Matemópolis · Lote 0: prueba de estilo (${pedidas} ${pedidas === 1 ? 'imagen' : 'imágenes'})`));
     assert.match(issue, /Todavía no se puede crear|Listo para crear|Issue creado/);
     assert.doesNotMatch(issue, /`RAMA`|`COMMIT`/);
     if (arte._lotes['0'].issue === null) assert.equal(arte._lotes['0'].estado, 'listo para lanzar');
@@ -364,17 +364,28 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
   function copia() {
     const dir = mkdtempSync(path.join(tmpdir(), 'matemopolis-arte-'));
     for (const carpeta of ['datos', 'arte', 'herramientas']) cpSync(path.join(raiz, carpeta), path.join(dir, carpeta), { recursive: true });
-    // Las pruebas de este grupo parten del lote 0 recién escrito, sin subir ni lanzar,
-    // esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube y se lanza).
+    // Las pruebas de este grupo parten del lote 0 recién escrito, sin subir, sin lanzar y sin ninguna imagen
+    // entregada, esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube, se lanza y se integra).
     const ruta = path.join(dir, 'datos', 'arte.json');
     const arte = JSON.parse(readFileSync(ruta, 'utf8'));
     delete arte._lotes['0'].subido;
     arte._lotes['0'].estado = 'listo para lanzar';
     arte._lotes['0'].issue = null;
     for (const [id, e] of Object.entries(arte)) {
-      if (!id.startsWith('_') && e.lote === 0 && e.estado === 'encargada') e.estado = 'lista-para-encargar';
+      if (id.startsWith('_') || e.lote !== 0) continue;
+      e.estado = 'lista-para-encargar';
+      for (const campo of ['ronda', 'medida', 'avisos', 'nota_revision', 'firmas_integradas']) delete e[campo];
     }
     writeFileSync(ruta, JSON.stringify(arte, null, 2) + '\n');
+    // Tampoco quedan en la copia las imágenes ya integradas ni lo que hubiera en la entrega o en las referencias.
+    const vaciar = (carpeta, quitar) => {
+      const donde = path.join(dir, 'arte', carpeta);
+      if (!existsSync(donde)) return;
+      for (const nombre of readdirSync(donde)) if (quitar(nombre)) rmSync(path.join(donde, nombre), { recursive: true, force: true });
+    };
+    vaciar('entrega', (n) => n !== 'LEEME.md');
+    vaciar('lote-0', (n) => n.endsWith('.webp'));
+    vaciar('referencias', (n) => ['aprobadas', 'para-editar', 'rechazadas'].includes(n));
     spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, '0'], { encoding: 'utf8' });
     return dir;
   }
@@ -432,6 +443,21 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
       assert.ok(repetir.startsWith(antes['l0-tachon'].encargo + '\n\nCORRECCIÓN (ronda 2)'));
       assert.ok(repetir.endsWith('La pluma, más gorda.'));
       assert.match(encargo, /- `arte\/referencias\/para-editar\/l0-reme-lapiz\.png`/);
+      assert.match(editar, /entrega igualmente al tamaño de FORMATO/, 'la imagen para editar puede ser una copia reducida');
+      assert.match(encargo, /\*\*Esta es una ronda de corrección\.\*\* Deja en esa carpeta de tu rama solo los PNG de la lista/);
+      assert.doesNotMatch(issue, /Comentario para el issue/, 'sin issue creado no hay comentario que publicar');
+      // Con el issue ya creado, las correcciones no piden otro issue: salen como un comentario para el mismo.
+      antes._lotes['0'].issue = 7;
+      antes['l0-tachon'].estado = 'entregada';
+      writeFileSync(path.join(dir, 'datos', 'arte.json'), JSON.stringify(antes, null, 2) + '\n');
+      assert.equal(encargoArte(dir, '0').status, 0);
+      const conIssue = readFileSync(path.join(dir, 'arte', 'lote-0', 'ISSUE.md'), 'utf8');
+      assert.match(conIssue, /Lote 0: prueba de estilo \(1 imagen\)/, 'con una sola imagen, en singular');
+      assert.match(conIssue, /\*\*Issue creado:\*\* n\.º 7\. \*\*Hay correcciones \(ronda 2\)\.\*\* No se crea otro issue/);
+      const comentario = conIssue.match(/<!-- comentario:inicio -->\n([\s\S]*?)\n<!-- comentario:fin -->/)?.[1] ?? '';
+      assert.match(comentario, /\| `l0-reme-lapiz\.png` \| EDITAR la imagen ya entregada \(ronda 2\) \| Que el lápiz se vea entero\. \|/);
+      assert.match(comentario, /en la misma rama `gpt\/matemopolis-lote-0`\. Deja en `arte\/entrega\/` solo los PNG de esta ronda/);
+      assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ENCARGO.md'), 'utf8'), /Queda \*\*1\*\* imagen por entregar/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -455,21 +481,47 @@ def muneco(fondo):
     d.ellipse([362, 150, 662, 450], fill=(240, 200, 170, 255))
     d.rectangle([332, 450, 692, 1380], fill=(208, 95, 69, 255))
     return img
+def edificio(sube, escala):
+    # La base de la plantilla (rombo de 900 x 450 con la punta delantera en 512, 962) y una caja encima.
+    img = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    a, h, abajo = 900 * escala, 450 * escala, 962 - sube
+    rombo = [(512 - a / 2, abajo - h / 2), (512, abajo - h), (512 + a / 2, abajo - h / 2), (512, abajo)]
+    d.polygon(rombo, fill=(207, 202, 192, 255))
+    d.rectangle([512 - a * 0.2, abajo - h / 2 - 180 * escala, 512 + a * 0.2, abajo - h / 2], fill=(208, 95, 69, 255))
+    return img
 muneco((0, 0, 0, 0)).save(ent / 'l0-reme-jarras.png')
 muneco((255, 0, 255, 255)).convert('RGB').save(ent / 'l0-reme-lapiz.png')
 muneco((0, 0, 0, 0)).save(ent / 'l0-tachon.png')
+edificio(0, 1).save(ent / 'l0-panaderia-n1.png')
+edificio(20, 0.95).save(ent / 'l0-papeleria-n1.png')     # la misma cámara, pero movida y algo más pequeña
 firmas = [{'nombre': n, 'sha256': hashlib.sha256((ent / n).read_bytes()).hexdigest(), 'ancho': 1024, 'alto': 1536, 'notas': ''}
           for n in ('l0-reme-jarras.png', 'l0-reme-lapiz.png')]
 firmas.append({'nombre': 'l0-tachon.png', 'sha256': '0' * 64, 'ancho': 1024, 'alto': 1536, 'notas': ''})
 (ent / 'MANIFIESTO.json').write_text(json.dumps({'lote': 0, 'archivos': firmas}))
+# Una segunda tanda, con su propio manifiesto: dice un tamaño que no es y promete un archivo que no llega.
+tanda = [{'nombre': 'l0-panaderia-n1.png', 'sha256': hashlib.sha256((ent / 'l0-panaderia-n1.png').read_bytes()).hexdigest(), 'ancho': 1, 'alto': 1, 'notas': 'Me costó el toldo.'},
+         {'nombre': 'l0-calle.png', 'sha256': '1' * 64, 'ancho': 1536, 'alto': 1024, 'notas': ''}]
+(ent / 'MANIFIESTO-A.json').write_text(json.dumps({'lote': 0, 'archivos': tanda}))
 `;
       const r0 = spawnSync('python3', ['-c', fabricar, dir], { encoding: 'utf8' });
       assert.equal(r0.status, 0, r0.stderr);
       const r = integrarArte(dir, '--borrar');
       assert.equal(r.status, 1, 'con un rechazo el integrador termina avisando');
-      assert.match(r.stdout, /Integradas: 2/);
+      assert.match(r.stdout, /Integradas: 4/);
       assert.match(r.stdout, /l0-tachon\.png: su firma SHA-256 no coincide/);
+      assert.match(r.stdout, /Manifiesto: 5 archivos firmados/, 'los manifiestos de las dos tandas se leen juntos');
+      assert.match(r.stdout, /En el manifiesto pero sin archivo en la entrega: 1\n\s+l0-calle\.png/);
       const despues = catalogo(dir);
+      // Los dos edificios: la Panadería, en su sitio; la Papelería, movida y más pequeña, pero con la misma cámara.
+      assert.deepEqual(despues['l0-panaderia-n1'].medida.ancla, [0.5, 0.94]);
+      assert.equal(despues['l0-panaderia-n1'].medida.proporcion, 2);
+      assert.equal(despues['l0-panaderia-n1'].medida.notas_del_ilustrador, 'Me costó el toldo.');
+      assert.ok(despues['l0-panaderia-n1'].avisos.some((a) => a.includes('el manifiesto dice que mide 1 × 1')), 'falta el aviso del tamaño declarado');
+      const alineada = despues['l0-papeleria-n1'].medida.base_alineada_con['l0-panaderia-n1'];
+      assert.ok(despues['l0-papeleria-n1'].medida.parecido_de_base_con['l0-panaderia-n1'] < 0.9);
+      assert.ok(alineada.parecido >= 0.9 && Math.abs(alineada.escala - 0.95) < 0.02, JSON.stringify(alineada));
+      assert.ok(despues['l0-papeleria-n1'].avisos.some((a) => a.includes('Es posición o tamaño, no cámara')), 'falta decir que la base solo está movida');
       assert.equal(despues['l0-reme-jarras'].estado, 'entregada');
       assert.deepEqual(despues['l0-reme-jarras'].avisos, []);
       assert.ok(despues['l0-reme-lapiz'].avisos.some((a) => a.includes('magenta')), 'falta el aviso del magenta');
@@ -488,6 +540,22 @@ firmas.append({'nombre': 'l0-tachon.png', 'sha256': '0' * 64, 'ancho': 1024, 'al
       assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ENCARGO.md'), 'utf8'), /CAMBIA SOLO ESTO: Que el lápiz se vea entero\./);
       assert.equal(integrarArte(dir, '--veredicto', 'l0-reme-jarras', 'aprobada', '--referencia').status, 0);
       assert.ok(existsSync(path.join(dir, 'arte', 'referencias', 'aprobadas', 'l0-reme-jarras.png')));
+
+      // La rama de ChatGPT conserva los PNG de antes. Si vuelven a llegar, idénticos, no cuentan como entrega nueva:
+      // ni la corrección pedida se da por hecha, ni la aprobada se rechaza, ni se pierde la nota de Pablo.
+      assert.equal(spawnSync('python3', ['-c', fabricar, dir], { encoding: 'utf8' }).status, 0);
+      rmSync(path.join(dir, 'arte', 'entrega', 'l0-tachon.png'));
+      const otra = integrarArte(dir, '--borrar');
+      assert.equal(otra.status, 0, otra.stdout + otra.stderr);
+      assert.match(otra.stdout, /Integradas: 0/);
+      assert.match(otra.stdout, /Ya integradas antes[^\n]*: 4/);
+      assert.match(otra.stdout, /l0-reme-lapiz\.png: Pablo pidió una corrección y lo que llega es el archivo de antes/);
+      const alFinal = catalogo(dir);
+      assert.equal(alFinal['l0-reme-lapiz'].estado, 'editar');
+      assert.equal(alFinal['l0-reme-lapiz'].nota_revision, 'Que el lápiz se vea entero.');
+      assert.equal(alFinal['l0-reme-jarras'].estado, 'aprobada');
+      assert.ok(existsSync(path.join(dir, 'arte', 'referencias', 'para-editar', 'l0-reme-lapiz.png')), 'la imagen para editar sigue ahí');
+      assert.deepEqual(readdirSync(path.join(dir, 'arte', 'entrega')), ['LEEME.md'], '--borrar quita también las copias repetidas y los manifiestos');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -542,7 +610,7 @@ firmas.append({'nombre': 'l0-tachon.png', 'sha256': '0' * 64, 'ancho': 1024, 'al
       const catalogoAntes = readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8');
       let r = encargoArte(dir, '--help');
       assert.equal(r.status, 0);
-      assert.match(r.stdout, /Uso \(desde apps\/matemopolis\/\)/);
+      assert.match(r.stdout, /Uso \(desde la raíz del repositorio\)/);
       for (const mal of [['--ayuda'], ['--lanzado', '0'], ['--comprobar', '0'], ['siete'], ['9']]) {
         r = encargoArte(dir, ...mal);
         assert.equal(r.status, 2, `${mal.join(' ')}: ${r.stdout}`);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Integra en el juego las imágenes entregadas en arte/entrega/ y apunta los veredictos de Pablo.
 
-Uso (desde apps/matemopolis/; necesita Pillow):
+Uso (desde la raíz del repositorio; necesita Pillow):
 
   python3 herramientas/integrar_arte.py [--borrar]
       Comprueba cada imagen de arte/entrega/, la convierte a .webp y la marca como «entregada».
@@ -17,11 +17,16 @@ Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas).
 
 Qué hace con cada imagen (igual que en La Lupa, con más comprobaciones antes de convertir):
 - El nombre tiene que ser <id>.png, con <id> en datos/arte.json. Lo que no encaja se deja sin tocar y se avisa.
-- Si hay arte/entrega/MANIFIESTO.json, la firma SHA-256 de cada archivo tiene que coincidir.
+- Si hay arte/entrega/MANIFIESTO.json, la firma SHA-256 de cada archivo tiene que coincidir. Valen también varios
+  manifiestos, uno por tanda (MANIFIESTO-D.json, MANIFIESTO-E.json…): se leen todos juntos.
+- Un PNG idéntico a uno que ya se integró (la rama de ChatGPT conserva los de la entrega anterior) no se vuelve a
+  integrar: se salta y se dice. Así una entrega vieja no pasa por corrección ni borra la nota de Pablo.
 - Transparentes (edificios, personajes, hojas): canal alfa de verdad, esquinas transparentes, fondo suficiente,
   poco halo y margen libre. Si llegan sobre magenta liso (#FF00FF), se les quita el fondo y se avisa.
-- Edificios: se mide dónde cae la punta delantera de la base y cuánto mide de ancho, y se compara con la plantilla
-  y con el edificio de «comparar_con» (el nivel 1 del mismo lugar, o el edificio de referencia).
+- Edificios: se mide dónde cae la punta delantera de la base, cuánto mide de ancho y qué proporción tiene el rombo,
+  y se compara con la plantilla y con el edificio de «comparar_con» (el nivel 1 del mismo lugar, o el edificio de
+  referencia). La comparación se hace dos veces: tal cual y después de alinear punta y ancho, para separar «está
+  movida o es más pequeña» (se arregla por programa) de «es otra cámara» (no se arregla).
 - Hojas: se recortan sus elementos uno a uno (<id>-1.webp, <id>-2.webp…) si salen tantos como dice el catálogo.
 - Salida: arte/<id>.webp (o arte/lote-N/<id>.webp si el lote es de muestras), al tamaño de «final».
 - Un RECHAZO deja la imagen sin integrar; un AVISO la integra y lo apunta para la revisión de Pablo.
@@ -45,6 +50,8 @@ MIN_MARGEN = 0.03                    # margen libre mínimo por cada lado
 ANCLA = (0.5, 0.94)                  # punta delantera de la base de un edificio (ver arte/GUIA-DE-ESTILO.md)
 ANCHO_BASE = 900 / 1024
 TOLERANCIA_ANCLA, TOLERANCIA_ANCHO = 0.02, 0.03
+PROPORCION_BASE, TOLERANCIA_PROPORCION = 2.0, 0.10   # el rombo es el doble de ancho que de alto; otra cámara lo cambia
+MIN_PARECIDO = 0.9                   # coincidencia mínima entre las bases de dos edificios
 MAX_RONDAS = 3                       # la entrega y dos rondas de corrección
 
 
@@ -52,21 +59,33 @@ def firma(ruta):
     return hashlib.sha256(ruta.read_bytes()).hexdigest()
 
 
+def manifiestos(entrega):
+    """Los manifiestos de la entrega: MANIFIESTO.json y, si se entrega por tandas, MANIFIESTO-<algo>.json."""
+    if not entrega.exists():
+        return []
+    return sorted(f for f in entrega.iterdir()
+                  if f.is_file() and f.suffix.lower() == ".json" and f.name.upper().startswith("MANIFIESTO"))
+
+
 def leer_manifiesto(entrega):
-    """Devuelve ({nombre: sha256}, {nombre: notas}) o (None, {}) si no hay manifiesto."""
-    ruta = entrega / "MANIFIESTO.json"
-    if not ruta.exists():
-        return None, {}
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
-    firmas, notas = {}, {}
-    if isinstance(datos, dict) and isinstance(datos.get("archivos"), list):
-        for a in datos["archivos"]:
-            firmas[a["nombre"]] = str(a.get("sha256", "")).lower()
-            if a.get("notas"):
-                notas[a["nombre"]] = a["notas"]
-    elif isinstance(datos, dict):
-        firmas = {k: str(v).lower() for k, v in datos.items() if isinstance(v, str)}
-    return firmas, notas
+    """Devuelve ({nombre: sha256}, {nombre: notas}, {nombre: [ancho, alto]}), o (None, {}, {}) si no hay manifiesto.
+    Si hay varios (uno por tanda), se leen todos juntos."""
+    rutas = manifiestos(entrega)
+    if not rutas:
+        return None, {}, {}
+    firmas, notas, tamanos = {}, {}, {}
+    for ruta in rutas:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        if isinstance(datos, dict) and isinstance(datos.get("archivos"), list):
+            for a in datos["archivos"]:
+                firmas[a["nombre"]] = str(a.get("sha256", "")).lower()
+                if a.get("notas"):
+                    notas[a["nombre"]] = a["notas"]
+                if isinstance(a.get("ancho"), int) and isinstance(a.get("alto"), int):
+                    tamanos[a["nombre"]] = [a["ancho"], a["alto"]]
+        elif isinstance(datos, dict):
+            firmas.update({k: str(v).lower() for k, v in datos.items() if isinstance(v, str)})
+    return firmas, notas, tamanos
 
 
 def quitar_magenta(img):
@@ -109,7 +128,13 @@ def medir_alfa(img):
 
 
 def medir_base(img):
-    """De un edificio: punta delantera de la base y ancho máximo, en tantos por uno del lienzo."""
+    """De un edificio: punta delantera de la base, ancho máximo y proporción del rombo, en tantos por uno del lienzo.
+
+    Se mide sobre la silueta entera, sin saber qué es base y qué no: la punta delantera es la fila opaca más baja
+    (si la base lleva canto, el canto cuenta) y el ancho es el de toda la silueta (si algo sobresale de la base,
+    cuenta). La proporción compara el ancho con lo que baja la silueta desde sus puntas laterales hasta la punta
+    delantera: en el rombo de la plantilla sale 2; una cámara más desde arriba la baja y una más rasante la sube.
+    """
     alfa = img.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
     w, h = img.size
     caja = alfa.getbbox()
@@ -118,20 +143,50 @@ def medir_base(img):
     izq, arriba, der, abajo = caja
     fila = alfa.crop((0, abajo - 1, w, abajo)).getbbox()        # la fila opaca más baja: la punta delantera
     punta_x = (fila[0] + fila[2]) / 2 if fila else (izq + der) / 2
-    return {"ancla": [round(punta_x / w, 3), round(abajo / h, 3)], "ancho": round((der - izq) / w, 3),
-            "caja": [round(izq / w, 3), round(arriba / h, 3), round(der / w, 3), round(abajo / h, 3)]}
+    medida = {"ancla": [round(punta_x / w, 3), round(abajo / h, 3)], "ancho": round((der - izq) / w, 3),
+              "caja": [round(izq / w, 3), round(arriba / h, 3), round(der / w, 3), round(abajo / h, 3)]}
+    banda = max(2, w // 256)                                    # las puntas laterales: los dos extremos de la silueta
+    lados = [alfa.crop(c).getbbox() for c in ((izq, 0, izq + banda, h), (der - banda, 0, der, h))]
+    if all(lados):
+        y_puntas = sum((c[1] + c[3]) / 2 for c in lados) / 2
+        if abajo - y_puntas > 0:
+            medida["proporcion"] = round((der - izq) / (2 * (abajo - y_puntas)), 2)
+    return medida
 
 
-def parecido_de_base(a, b):
-    """Cuánto coinciden las mitades inferiores de la base de dos edificios (de 0 a 1): intersección entre unión."""
-    tam = (256, 256)
-    ma = a.getchannel("A").resize(tam).point(lambda v: 255 if v >= 128 else 0)
-    mb = b.getchannel("A").resize(tam).point(lambda v: 255 if v >= 128 else 0)
-    franja = (0, round(tam[1] * (1 - 62 / 1024 - 225 / 1024)), tam[0], tam[1])   # de la mitad del rombo hacia abajo
+def mascara(img, lado=512):
+    return img.getchannel("A").resize((lado, lado)).point(lambda v: 255 if v >= 128 else 0)
+
+
+def coincidencia(ma, mb, desde):
+    """Intersección entre unión de dos máscaras del mismo tamaño, de la fila «desde» (en tantos por uno) hacia abajo."""
+    franja = (0, max(0, round(ma.size[1] * desde)), ma.size[0], ma.size[1])
     ma, mb = ma.crop(franja), mb.crop(franja)
     union = ImageChops.lighter(ma, mb).histogram()[255]
     comun = ImageChops.darker(ma, mb).histogram()[255]
     return round(comun / union, 3) if union else 0.0
+
+
+def parecido_de_base(a, b):
+    """Cuánto coinciden las mitades inferiores de la base de dos edificios (de 0 a 1), tal como vienen."""
+    return coincidencia(mascara(a, 256), mascara(b, 256), 1 - 62 / 1024 - 225 / 1024)   # de la mitad del rombo hacia abajo
+
+
+def parecido_alineado(a, b):
+    """Lo mismo, después de escalar y mover «a» para que su punta delantera y su ancho sean los de «b».
+    Devuelve (coincidencia, desplazamiento [x, y] y escala de «a» respecto de «b», en tantos por uno), o None."""
+    base_a, base_b = medir_base(a), medir_base(b)
+    if not base_a or not base_b or not base_a["ancho"] or not base_b["ancho"]:
+        return None
+    lado = 512
+    ma, mb = mascara(a, lado), mascara(b, lado)
+    k = base_b["ancho"] / base_a["ancho"]
+    nuevo = max(1, round(lado * k))
+    movida = Image.new("L", (lado, lado), 0)
+    movida.paste(ma.resize((nuevo, nuevo)), (round((base_b["ancla"][0] - base_a["ancla"][0] * k) * lado),
+                                             round((base_b["ancla"][1] - base_a["ancla"][1] * k) * lado)))
+    desplazamiento = [round(base_a["ancla"][0] - base_b["ancla"][0], 3), round(base_a["ancla"][1] - base_b["ancla"][1], 3)]
+    return coincidencia(movida, mb, base_b["ancla"][1] - 225 / 1024), desplazamiento, round(1 / k, 3)
 
 
 def islas(img):
@@ -194,7 +249,7 @@ def destino_de(arte, raiz, id_, e):
     return carpeta / f"{id_}.webp"
 
 
-def revisar(arte, id_, e, ruta, firmas):
+def revisar(arte, id_, e, ruta, firmas, tamanos=None):
     """Comprueba una entrega. Devuelve (imagen preparada o None, rechazos, avisos, medida)."""
     rechazos, avisos, medida = [], [], {}
     if e["estado"] == "pendiente-del-estilo":
@@ -224,6 +279,9 @@ def revisar(arte, id_, e, ruta, firmas):
     if abs((w / h) / (pw / ph) - 1) > 0.02:
         avisos.append(f"su proporción ({w} × {h}) no es la pedida ({pw} × {ph})")
     medida["entregada"] = [w, h]
+    declarado = (tamanos or {}).get(ruta.name)
+    if declarado and declarado != [w, h]:
+        avisos.append(f"el manifiesto dice que mide {declarado[0]} × {declarado[1]} y mide {w} × {h}")
 
     if not e["transparente"]:
         if "A" in img.getbands() and img.getchannel("A").getextrema()[0] < 250:
@@ -260,15 +318,20 @@ def revisar(arte, id_, e, ruta, firmas):
         if abs(base["ancla"][0] - ANCLA[0]) > TOLERANCIA_ANCLA or abs(base["ancla"][1] - ANCLA[1]) > TOLERANCIA_ANCLA:
             avisos.append(f"la punta delantera de la base cae en {base['ancla']} y debería caer en {list(ANCLA)}")
         if abs(base["ancho"] - ANCHO_BASE) > TOLERANCIA_ANCHO:
-            avisos.append(f"la base ocupa el {base['ancho']:.1%} del ancho y debería ocupar el {ANCHO_BASE:.1%}")
+            avisos.append(f"la silueta ocupa el {base['ancho']:.1%} del ancho y la base debería ocupar el {ANCHO_BASE:.1%}: "
+                          "o la base no tiene su tamaño, o algo sobresale de ella por los lados")
+        proporcion = base.get("proporcion")
+        if proporcion and abs(proporcion / PROPORCION_BASE - 1) > TOLERANCIA_PROPORCION:
+            avisos.append(f"el rombo de la base sale {proporcion}:1 de ancho por alto y el de la plantilla es 2:1: "
+                          "puede ser otra cámara (mírala superpuesta a la plantilla)")
     return rgba, rechazos, avisos, medida
 
 
 def integrar(raiz, borrar=False):
     arte = ea.leer(raiz)
     entrega = raiz / "arte" / "entrega"
-    firmas, notas = leer_manifiesto(entrega)
-    hechas, rechazadas, raras, lotes = [], [], [], set()
+    firmas, notas, tamanos = leer_manifiesto(entrega)
+    hechas, rechazadas, raras, repetidas, lotes = [], [], [], [], set()
     preparadas = {}
     for f in sorted(entrega.iterdir()) if entrega.exists() else []:
         if f.suffix.lower() not in EXTENSIONES:
@@ -278,7 +341,13 @@ def integrar(raiz, borrar=False):
             raras.append(f.name)
             continue
         e = arte[id_]
-        img, rechazos, avisos, medida = revisar(arte, id_, e, f, firmas)
+        sha = firma(f)
+        if sha in e.get("firmas_integradas", []):
+            # Es, byte a byte, un archivo que ya se integró (la rama de ChatGPT conserva los de antes): no es una
+            # entrega nueva ni una corrección. No se toca el catálogo: ni el estado, ni los avisos, ni la nota de Pablo.
+            repetidas.append((f, e["estado"] in ("editar", "repetir")))
+            continue
+        img, rechazos, avisos, medida = revisar(arte, id_, e, f, firmas, tamanos)
         if rechazos:
             rechazadas.append((f.name, rechazos))
             continue
@@ -301,6 +370,8 @@ def integrar(raiz, borrar=False):
         if notas.get(f.name):
             medida["notas_del_ilustrador"] = notas[f.name]
         medida["peso_kb"] = round(destino.stat().st_size / 1024)
+        medida["sha256"] = sha
+        e["firmas_integradas"] = e.get("firmas_integradas", []) + [sha]
         if e["estado"] in ("editar", "repetir"):
             e.pop("nota_revision", None)
             para_editar = raiz / ea.ruta_para_editar(id_)
@@ -324,8 +395,24 @@ def integrar(raiz, borrar=False):
             continue
         parecido = parecido_de_base(preparadas[id_], img_otro)
         e["medida"]["parecido_de_base_con"] = {otro: parecido}
-        if parecido < 0.9:
-            e["avisos"].append(f"su base coincide con la de {otro} solo en un {parecido:.0%} (se pide al menos un 90 %)")
+        alineado = parecido_alineado(preparadas[id_], img_otro)
+        if alineado is None:
+            if parecido < MIN_PARECIDO:
+                e["avisos"].append(f"su base coincide con la de {otro} solo en un {parecido:.0%} (se pide al menos un {MIN_PARECIDO:.0%})")
+            continue
+        junto, (dx, dy), escala = alineado
+        e["medida"]["base_alineada_con"] = {otro: {"parecido": junto, "desplazamiento": [dx, dy], "escala": escala}}
+        ancho_px, alto_px = e["tamano"]
+        donde = (f"movida {round(dx * ancho_px):+d} píxeles a lo ancho y {round(dy * alto_px):+d} a lo alto, y a escala "
+                 f"{escala:.2f}, respecto de la de {otro}")
+        if junto < MIN_PARECIDO:
+            e["avisos"].append(f"su base no tiene la forma de la de {otro}: puestas en el mismo sitio y al mismo ancho coinciden "
+                               f"solo en un {junto:.0%} (se pide al menos un {MIN_PARECIDO:.0%}); puede ser otra cámara, o algo que "
+                               f"sobresale de la base. Tal como llega, coinciden en un {parecido:.0%}")
+        elif parecido < MIN_PARECIDO:
+            e["avisos"].append(f"su base tiene la forma de la de {otro} (alineadas coinciden en un {junto:.0%}), pero llega {donde}: "
+                               f"tal como llega coinciden solo en un {parecido:.0%}. Es posición o tamaño, no cámara: se puede "
+                               "corregir por programa")
 
     for n, datos in arte["_lotes"].items():
         de_lote = [e for _, e in ea.imagenes(arte, int(n))]
@@ -335,9 +422,11 @@ def integrar(raiz, borrar=False):
     if borrar:
         for f, _, _ in hechas:
             f.unlink()
-        manifiesto = entrega / "MANIFIESTO.json"
-        if manifiesto.exists() and not any(f.suffix.lower() in EXTENSIONES for f in entrega.iterdir()):
-            manifiesto.unlink()                                   # sin imágenes pendientes, el manifiesto ya no hace falta
+        for f, _ in repetidas:
+            f.unlink()                                            # ya estaban integradas: son copias de lo mismo
+        if not any(f.suffix.lower() in EXTENSIONES for f in entrega.iterdir()):
+            for manifiesto in manifiestos(entrega):
+                manifiesto.unlink()                               # sin imágenes pendientes, el manifiesto ya no hace falta
     regenerar(raiz)
 
     print(f"Manifiesto: {'no hay (entrega a mano)' if firmas is None else f'{len(firmas)} archivos firmados'}")
@@ -346,6 +435,20 @@ def integrar(raiz, borrar=False):
         print(f"   {f.name} → {destino.relative_to(raiz)}")
         for a in avisos:
             print(f"      AVISO: {a}")
+    if repetidas:
+        print(f"Ya integradas antes (el mismo archivo, byte a byte; no se han vuelto a integrar): {len(repetidas)}")
+        for f, esperaba_correccion in repetidas:
+            print(f"   {f.name}" + (": Pablo pidió una corrección y lo que llega es el archivo de antes; la corrección "
+                                    "sigue pendiente" if esperaba_correccion else ""))
+    if firmas:
+        # Lo que el manifiesto promete y no ha llegado (sin contar lo que ya estaba integrado con esa misma firma).
+        llegados = {f.name for f, _, _ in hechas} | {f.name for f, _ in repetidas} | {n for n, _ in rechazadas} | set(raras)
+        ya = {id_: e.get("firmas_integradas", []) for id_, e in ea.imagenes(arte)}
+        faltan = sorted(n for n, sha in firmas.items() if n not in llegados and sha not in ya.get(Path(n).stem, []))
+        if faltan:
+            print(f"En el manifiesto pero sin archivo en la entrega: {len(faltan)}")
+            for n in faltan:
+                print("  ", n)
     if rechazadas:
         print(f"Rechazadas (siguen en arte/entrega/, sin tocar): {len(rechazadas)}")
         for nombre, motivos in rechazadas:
