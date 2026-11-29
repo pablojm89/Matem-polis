@@ -86,6 +86,7 @@ PROPORCION_BASE, TOLERANCIA_PROPORCION = 2.0, 0.10   # el rombo es el doble de a
 MIN_PARECIDO = 0.9                   # coincidencia mínima entre las bases de dos edificios
 MAX_RONDAS = 3                       # la entrega y dos rondas de corrección
 MANCHA_GRANDE = 0.002                # hojas: un elemento ocupa al menos esta parte de la hoja; lo menor es una mota
+MOTA_QUE_SE_AVISA = 100              # hojas: una mota tirada de al menos estos píxeles (10 × 10) se avisa; menos es polvo
 MARGEN_DE_RECORTE = 8                # hojas: píxeles vacíos que se dejan alrededor de cada recorte
 FILO_DE_RECORTE = 3                  # hojas: píxeles de filo que se devuelven a una mancha contada solo por lo opaco
 
@@ -288,12 +289,13 @@ def manchas(silueta):
     return list(juntas.values())
 
 
-def islas(img, cuantas=None):
+def islas(img, cuantas=None, tiradas=None):
     """Los elementos sueltos de una hoja, de izquierda a derecha y de arriba abajo, cortados POR SU SILUETA: cada
     elemento es una mancha grande de píxeles que se tocan, y en su recorte no entra nada de la mancha vecina aunque
     las cajas de las dos se pisen. Devuelve una lista de (caja en la hoja, recorte), con un margen vacío alrededor.
 
-    Una mota suelta se va con la mancha grande que tenga más cerca; si no tiene ninguna cerca, se tira. Si dos
+    Una mota suelta se va con la mancha grande que tenga más cerca; si no tiene ninguna cerca, se tira (y, si se da
+    la lista «tiradas», se apunta en ella su caja en la hoja y sus píxeles, para poder avisar). Si dos
     elementos se tocan por un filo a medio transparentar y por eso salen menos manchas que «cuantas», se prueba otra
     vez contando solo lo bien opaco, y a cada una se le devuelve después su filo."""
     w, h = img.size
@@ -325,6 +327,9 @@ def islas(img, cuantas=None):
                 c = grandes[k]["caja"]
                 grandes[k]["caja"] = [min(c[0], x1), min(c[1], y1), max(c[2], x2), max(c[3], y2)]
                 break
+        else:
+            if tiradas is not None:
+                tiradas.append({"caja": list(mota["caja"]), "pixeles": mota["pixeles"]})
 
     filas = []
     for k in sorted(range(len(grandes)), key=lambda k: grandes[k]["caja"][1] + grandes[k]["caja"][3]):
@@ -439,9 +444,12 @@ def ajustable(e):
 
 def gestos_de(arte, id_):
     """Los gestos de un mismo personaje, por su «orden»: las imágenes de tipo personaje del mismo lote cuyo nombre
-    solo cambia en la última palabra (reme-jarras, reme-lapiz, reme-farol). El primero es la referencia de los demás."""
-    tronco = id_.rsplit("-", 1)[0]
-    return [i for i, x in ea.imagenes(arte, arte[id_]["lote"]) if x["tipo"] == "personaje" and i.rsplit("-", 1)[0] == tronco]
+    solo cambia en la última palabra (reme-jarras, reme-lapiz, reme-farol) y con el mismo «tono». El primero es la
+    referencia de los demás. Dos tonos del mismo personaje (l0-rafa-tono-a y l0-rafa-tono-b) no son dos gestos: son
+    dos maneras de dibujarlo, y no se igualan."""
+    tronco, tono = id_.rsplit("-", 1)[0], arte[id_].get("tono")
+    return [i for i, x in ea.imagenes(arte, arte[id_]["lote"])
+            if x["tipo"] == "personaje" and i.rsplit("-", 1)[0] == tronco and x.get("tono") == tono]
 
 
 def plantilla_de(arte, e):
@@ -556,7 +564,15 @@ def medir_final(e, final, ajuste):
             return medida, avisos                             # no sigue la plantilla: no se le piden sus medidas
         baja = base["ancla"][1] - ANCLA[1]
         if abs(base["ancla"][0] - ANCLA[0]) > TOLERANCIA_ANCLA or baja < -TOLERANCIA_ANCLA or baja > TOLERANCIA_ANCLA + TOLERANCIA_CANTO:
-            avisos.append(f"la punta delantera de la base cae en {base['ancla']} y debería caer en {list(ANCLA)}")
+            if (ajuste or {}).get("forma") == "otra forma":
+                # El ajuste ha puesto en su sitio la punta y el ancho que ha medido en la cara de arriba de la base; si
+                # lo más bajo de la silueta no cae allí, esa medida no era la de la base: algo sobresale de ella o la
+                # base es de otra forma. No se dice que la punta esté en su sitio.
+                avisos.append(f"lo más bajo de la silueta cae en {base['ancla']} y la punta de la plantilla está en {list(ANCLA)}: "
+                              "la punta y el ancho con que se ha colocado pueden no ser los de la base (algo que sobresale por "
+                              "un lado, u otra base). Mírala superpuesta a la plantilla antes de colocarla en la calle")
+            else:
+                avisos.append(f"la punta delantera de la base cae en {base['ancla']} y debería caer en {list(ANCLA)}")
         if abs(base["ancho"] - ANCHO_BASE) > TOLERANCIA_ANCHO:
             avisos.append(f"la silueta ocupa el {base['ancho']:.1%} del ancho y la base debería ocupar el {ANCHO_BASE:.1%}: "
                           "o la base no tiene su tamaño, o algo sobresale de ella por los lados")
@@ -580,7 +596,19 @@ def guardar(arte, raiz, id_, e, img, final, ajuste, avisos_del_ajuste, avisos, m
             medida["ajuste"] = ajuste
     final.save(destino, "WEBP", quality=80 if e["tipo"] == "lamina" else 85, method=6)
     if e["tipo"] == "hoja":
-        recortes = islas(img, len(e["celdas"]))
+        # Los recortes de una entrega anterior se borran antes: si esta no se puede recortar, o trae menos elementos,
+        # no puede quedar en arte/ un recorte con el dibujo viejo junto a la hoja nueva.
+        viejos = [f for f in destino.parent.glob(f"{id_}-*.webp") if re.fullmatch(rf"{re.escape(id_)}-\d+\.webp", f.name)]
+        for f in viejos:
+            f.unlink()
+        tiradas = []
+        recortes = islas(img, len(e["celdas"]), tiradas)
+        for t in tiradas:
+            if t["pixeles"] >= MOTA_QUE_SE_AVISA:
+                x1, y1, x2, y2 = t["caja"]
+                avisos.append(f"en la hoja hay una mancha suelta de {x2 - x1} × {y2 - y1} píxeles (de {x1}, {y1} a {x2}, {y2}) "
+                              "lejos de todos los elementos: no ha entrado en ningún recorte. Si es parte de uno (una "
+                              "moneda, una hoja de árbol), hay que pedir que la dibuje pegada a él")
         if len(recortes) == len(e["celdas"]):
             for n, (_, recorte) in enumerate(recortes, 1):
                 recorte.save(destino.with_name(f"{id_}-{n}.webp"), "WEBP", quality=85, method=6)
@@ -588,7 +616,8 @@ def guardar(arte, raiz, id_, e, img, final, ajuste, avisos_del_ajuste, avisos, m
             # Dónde estaba cada elemento en la hoja entregada (píxeles: izquierda, arriba, derecha, abajo).
             medida["cajas_de_los_recortes"] = [list(caja) for caja, _ in recortes]
         else:
-            avisos.append(f"en la hoja se distinguen {len(recortes)} elementos y el catálogo dice {len(e['celdas'])}: no se ha recortado")
+            avisos.append(f"en la hoja se distinguen {len(recortes)} elementos y el catálogo dice {len(e['celdas'])}: no se ha recortado"
+                          + (" (se han borrado los recortes de la entrega anterior, que eran del dibujo viejo)" if viejos else ""))
     guardar_pestana(destino, e, final)
     medida["peso_kb"] = round(destino.stat().st_size / 1024)
     return destino

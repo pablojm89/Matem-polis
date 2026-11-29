@@ -31,10 +31,15 @@ Cómo está pensado (igual que en La Lupa, con un encargo por lote):
 - datos/arte.json es la única lista válida. Las claves que empiezan por «_» son comunes
   (estilos, vistas, prohibiciones, lotes); las demás son una imagen cada una.
 - El texto completo de cada imagen («encargo») se monta siempre con componer(): estilo + mundo +
-  tono + vista + qué se ve + imágenes de entrada + formato + lo que nunca debe aparecer.
+  tono + vista + qué se ve + solo lo pedido + imágenes de entrada + formato + lo que nunca debe aparecer.
   Nadie lo escribe a mano: si se cambia un trozo, se ejecuta --recomponer.
 - El texto de una imagen ya aprobada o descartada no se vuelve a montar: se queda como el texto con el que
   se dibujó, aunque después cambien las piezas comunes (así el lote 0 conserva lo que de verdad se pidió).
+  Tampoco el de una imagen entregada (la primera vez o al volver de una corrección) ni el de una en «editar»:
+  ya está dibujada con ese texto, y lo que se pide en «editar» es su recuadro de corrección, que no depende de él.
+  Solo «repetir» lo vuelve a montar con las piezas de hoy, porque entonces se dibuja otra vez desde cero.
+- Una imagen de entrada `arte/referencias/aprobadas/<id>.png` cuyo <id> es de ese mismo lote y todavía no está
+  aprobado es de una segunda tanda: el encargo la lista como «todavía no está» y --subido no la exige.
 - El encargo solo lista lo que falta: lo entregado, aprobado o descartado no aparece.
 - Lo que Pablo manda corregir sale en el encargo con su propio recuadro, también listo para pegar:
   «editar» pide cambiar solo lo de la nota sobre la imagen entregada (arte/referencias/para-editar/<id>.png);
@@ -62,6 +67,9 @@ ESTADOS = (
 )
 SE_PIDEN = ("lista-para-encargar", "encargada", "editar", "repetir")
 CERRADAS = ("aprobada", "descartada")   # su «encargo» es el texto con el que se dibujaron: ya no se vuelve a montar
+FIJAS = CERRADAS + ("entregada", "editar")  # tampoco el de lo ya dibujado que espera veredicto, ni el de lo que se
+                                            # edita (su recuadro de corrección sale de la nota, en texto_a_pegar).
+                                            # Al volver una corrección pasa de «editar» a «entregada» y sigue fijo.
 TIPOS = ("edificio", "personaje", "lamina", "hoja", "fondo", "objeto", "icono")
 ID_VALIDO = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
@@ -184,13 +192,23 @@ def componer(arte, id_, e):
         return None
     estilo = texto_estilo(arte, e)
     partes = []
+    solo_lo_pedido = arte.get("_solo_lo_pedido")
     if e.get("modo") == "edicion":
+        # Si la imagen que se edita está entre las de entrada (la aprobada, ya colocada en su sitio), se dice cuál
+        # adjuntar; si no (el nivel 2 del lote 0, que se pidió en la misma conversación), la frase de siempre.
+        aprobada = f"arte/referencias/aprobadas/{e['desde']}.png"
+        if any(r["archivo"] == aprobada for r in e.get("referencias") or []):
+            adjunta = f"adjunta `{aprobada}`, que es esa imagen ya aprobada y colocada en su sitio"
+        else:
+            adjunta = "adjúntala o usa la que acabas de generar"
         partes.append(
-            f"ARCHIVO: `{id_}.png`. Es una EDICIÓN de la imagen `{e['desde']}.png` (adjúntala o usa la que acabas "
-            f"de generar): no la dibujes de nuevo desde cero. Juego: {arte['_juego']['en_una_linea']}"
+            f"ARCHIVO: `{id_}.png`. Es una EDICIÓN de la imagen `{e['desde']}.png` ({adjunta}): no la dibujes de "
+            f"nuevo desde cero. Juego: {arte['_juego']['en_una_linea']}"
         )
         partes.append("CAMBIA SOLO ESTO: " + e["descripcion"])
         partes.append("CONSERVA EXACTAMENTE: " + e["conserva"])
+        if solo_lo_pedido:
+            partes.append("SOLO LO PEDIDO: " + solo_lo_pedido)
         partes.append("ESTILO (el mismo de la imagen original): " + estilo)
     else:
         partes.append(f"ARCHIVO: `{id_}.png`. Juego: {arte['_juego']['en_una_linea']}")
@@ -204,6 +222,8 @@ def componer(arte, id_, e):
         if e.get("celdas"):
             que += " Elementos, en este orden: " + " ".join(f"({n}) {c}" for n, c in enumerate(e["celdas"], 1))
         partes.append("QUÉ SE VE: " + que)
+        if solo_lo_pedido:
+            partes.append("SOLO LO PEDIDO: " + solo_lo_pedido)
     entradas = texto_entradas(e)
     if entradas:
         partes.append("IMÁGENES DE ENTRADA: " + entradas)
@@ -251,7 +271,7 @@ def recomponer(arte):
     """Monta de nuevo el «encargo» de todas las imágenes que ya tienen estilo. Devuelve cuántas cambian."""
     cambios = 0
     for id_, e in imagenes(arte):
-        if e["estado"] in CERRADAS and e.get("encargo"):
+        if e["estado"] in FIJAS and e.get("encargo"):
             continue                                  # se queda con el texto con el que se dibujó
         nuevo = None if e["estado"] == "pendiente-del-estilo" else componer(arte, id_, e)
         if e.get("encargo") != nuevo:
@@ -303,8 +323,8 @@ def problemas(arte):
         if e.get("estado") == "pendiente-del-estilo":
             if e.get("encargo") is not None:
                 fallos.append(f"{id_}: está pendiente del estilo y ya tiene texto de encargo")
-        elif e.get("estado") in CERRADAS and e.get("encargo"):
-            pass                                      # aprobada o descartada: su texto es el que se dibujó
+        elif e.get("estado") in FIJAS and e.get("encargo"):
+            pass                                      # aprobada, descartada, entregada o en «editar»: su texto es el que se dibujó
         elif e.get("encargo") != componer(arte, id_, e):
             fallos.append(f"{id_}: el texto del encargo no coincide con sus piezas (ejecuta --recomponer)")
         clave_orden = (e.get("lote"), e.get("orden"))
@@ -346,7 +366,8 @@ def ficha(e):
 
 
 def lo_que_hay(pedidas):
-    """Qué clases de imagen se piden: tipos, vistas, «edicion» si alguna se edita y «transparente» si alguna lo es.
+    """Qué clases de imagen se piden: tipos, vistas, «edicion» si alguna se edita, «transparente» si alguna lo es y
+    «correccion» si alguna es una corrección en «editar».
     Sirve para no hablar de lo que el lote no tiene (hojas, niveles 2…)."""
     hay = set()
     for _, e in pedidas:
@@ -358,6 +379,8 @@ def lo_que_hay(pedidas):
             hay.add("transparente")
         if e.get("referencias"):
             hay.add("referencias")
+        if e["estado"] == "editar":
+            hay.add("correccion")
     return hay
 
 
@@ -379,6 +402,24 @@ def titulo_de_cuidar(datos):
     return {2: "Dos cosas", 3: "Tres cosas", 4: "Cuatro cosas", 5: "Cinco cosas", 6: "Seis cosas"}.get(n, "Lo que hay") + " a cuidar en este lote"
 
 
+def tanda_de(datos):
+    """Qué va en cada tanda de una entrega: un grupo, si el lote tiene grupos; si no, lo que esté listo."""
+    return "un grupo cada vez" if datos.get("grupos") else "con lo que tengas listo, en el orden de la lista"
+
+
+def segunda_tanda(arte, lote, pedidas):
+    """Las imágenes que se piden y no se pueden dibujar todavía: su imagen de entrada es la copia aprobada de otra de
+    este mismo lote que aún no está aprobada. Lista de (id, la imagen que esperan)."""
+    espera = []
+    for i, e in pedidas:
+        if e["estado"] == "editar":
+            continue
+        de = next((d for d in (de_la_segunda_tanda(arte, lote, r["archivo"]) for r in e.get("referencias") or []) if d), None)
+        if de:
+            espera.append((i, de))
+    return espera
+
+
 def texto_de_entrega(lote, datos, carpeta, desde, ejemplo):
     """Cómo se entrega: dónde, con qué manifiesto, por tandas y cómo se avisa. Va igual en el encargo y, resumido, en el issue."""
     nombre, (ancho, alto), entradas = ejemplo
@@ -398,7 +439,7 @@ def texto_de_entrega(lote, datos, carpeta, desde, ejemplo):
         "cada archivo lleva las suyas. Si no pudiste adjuntar ninguna, `[]`.",
         "- `notas`: lo que te haya costado o lo que no haya salido como pide el texto.",
         "",
-        "**Puedes entregar por tandas,** un grupo cada vez. Cada tanda lleva su manifiesto (`MANIFIESTO-A.json`, "
+        f"**Puedes entregar por tandas,** {tanda_de(datos)}. Cada tanda lleva su manifiesto (`MANIFIESTO-A.json`, "
         "`MANIFIESTO-B.json`…) o añade sus archivos a un único `MANIFIESTO.json`. **No abras pull request:** al terminar "
         "cada tanda, deja un comentario en el issue diciendo qué has subido.",
         "",
@@ -406,6 +447,19 @@ def texto_de_entrega(lote, datos, carpeta, desde, ejemplo):
         "Si no puedes escribir en el repositorio, dale a Pablo un zip por tanda con los PNG sueltos y su manifiesto, y él los sube.",
         "",
     ]
+
+
+def segunda_tanda_md(arte, lote, pedidas):
+    """La frase del paso 2 del encargo que dice qué no se dibuja todavía (vacía si no hay nada que esperar)."""
+    espera = segunda_tanda(arte, lote, pedidas)
+    if not espera:
+        return ""
+    nombres = [f"`{i}.png`" for i, _ in espera]
+    lista = nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
+    primeras = sorted({f"`{d}.png`" for _, d in espera})
+    return (f" **No dibujes todavía {'esta' if len(espera) == 1 else f'estas {len(espera)}'}:** {lista}. "
+            f"{'Adjunta' if len(espera) == 1 else 'Cada una adjunta'} otra imagen de este lote ({' o '.join(primeras)}) "
+            "ya aprobada y colocada a su tamaño, que todavía no está: se pedirán con un comentario en el issue cuando esté.")
 
 
 def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
@@ -439,7 +493,8 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         "",
         "1. Cada imagen tiene abajo su **texto completo** en un recuadro. Se copia tal cual, uno por imagen: "
         "lleva dentro el estilo, la vista, lo que se ve, el formato y lo que nunca debe aparecer.",
-        "2. Genera las imágenes **en el orden de la lista**: las primeras sirven de referencia a las siguientes.",
+        "2. Genera las imágenes **en el orden de la lista**: las primeras sirven de referencia a las siguientes."
+        + segunda_tanda_md(arte, lote, pedidas),
         "3. Guarda cada una como PNG con el **nombre exacto** que encabeza su recuadro. Un nombre distinto se rechaza.",
         "4. Si el texto nombra **imágenes de entrada**, adjúntalas en el orden que dice: cada una vale para lo que el "
         "texto explica y para nada más. Si no puedes adjuntar alguna, dibuja con el texto y dilo en el manifiesto. "
@@ -475,7 +530,12 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
             f"`arte/referencias/` están en el repositorio ({f'carpeta `{carpeta}`' if carpeta else 'en su raíz'}); "
             "las demás son imágenes de este mismo lote, que se generan antes.",
             "",
-        ] + [f"- `{r}`" for r in refs] + [""]
+        ]
+        for r in refs:
+            espera = de_la_segunda_tanda(arte, lote, r)
+            lin.append(f"- `{r}`" + (f" (todavía no está: Claude la añade cuando Pablo apruebe `{espera}.png`)"
+                                     if espera else ""))
+        lin.append("")
     correcciones = correcciones_de(pedidas)
     if correcciones:
         lin += ["## Correcciones pedidas por Pablo", ""] + tabla_de_correcciones(correcciones) + [""]
@@ -576,7 +636,7 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
     cuerpo += [
         f"**Entrega:** los PNG sueltos en `{carpeta}arte/entrega/`, en una rama tuya `{datos['rama']}` creada desde "
         f"{desde}, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por "
-        "tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un "
+        f"tandas, {tanda_de(datos)}, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un "
         "comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.",
         "",
         "Orden sugerido: " + datos["orden"],
@@ -594,12 +654,21 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         elif correcciones:
             # El issue ya existe: las correcciones no van en un issue nuevo, sino en un comentario del mismo.
             ronda = max(e.get("ronda", 2) for _, e in correcciones)
-            falta = "" if subido else (
-                " Antes, Claude sube el encargo nuevo y las imágenes de `arte/referencias/para-editar/` y ejecuta "
-                f"`python3 herramientas/encargo_arte.py --subido {lote}`, que escribe en el comentario la rama y el commit.")
-            estado += (f" **Hay correcciones (ronda {ronda}).** No se crea otro issue: se publica en el n.º "
-                       f"{datos['issue']} el comentario del final de este archivo.{falta} El cuerpo de abajo ya no se usa: "
-                       "el issue está creado.")
+            if datos.get("comentario_publicado") == ronda:
+                # Claude apunta en `_lotes.<n>.comentario_publicado` la ronda cuyo comentario ya está en el issue.
+                falta = "" if subido else (
+                    " Lo que ha cambiado después son los textos de lo que sigue pendiente de la primera entrega: hay que "
+                    f"volver a subir el encargo (`python3 herramientas/encargo_arte.py --subido {lote}`), sin publicar nada.")
+                estado += (f" **Hay correcciones (ronda {ronda}), ya pedidas:** el comentario del final de este archivo "
+                           f"está publicado en el n.º {datos['issue']} y no se vuelve a publicar.{falta} El cuerpo de abajo "
+                           "ya no se usa: el issue está creado.")
+            else:
+                falta = "" if subido else (
+                    " Antes, Claude sube el encargo nuevo y las imágenes de `arte/referencias/para-editar/` y ejecuta "
+                    f"`python3 herramientas/encargo_arte.py --subido {lote}`, que escribe en el comentario la rama y el commit.")
+                estado += (f" **Hay correcciones (ronda {ronda}).** No se crea otro issue: se publica en el n.º "
+                           f"{datos['issue']} el comentario del final de este archivo.{falta} El cuerpo de abajo ya no se usa: "
+                           "el issue está creado.")
             otras = n - len(correcciones)
             comentario = [
                 f"**Correcciones del lote {lote}, ronda {ronda} ({cuantas(len(correcciones))}).** Pablo ha revisado la "
@@ -621,8 +690,11 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
             estado += (f" El encargo ha cambiado desde que se creó el issue (ahora pide {cuantas(n)}): el cuerpo de "
                        "abajo ya no es el del issue y no hay que volver a pegarlo.")
     elif sin_escribir(datos):
-        estado = ("**Todavía no se puede lanzar:** faltan el saludo, la presentación y el orden de este lote "
-                  f"(`_lotes.{lote}` en `datos/arte.json`). Se escriben al cerrar el lote 0, con el estilo ya elegido.")
+        nombres = {"saludo": "el saludo", "presentacion": "la presentación", "orden": "el orden"}
+        faltan = [nombres[c] for c in nombres if str(datos.get(c, "")).startswith("(")]
+        lista = faltan[0] if len(faltan) == 1 else ", ".join(faltan[:-1]) + " y " + faltan[-1]
+        estado = (f"**Todavía no se puede lanzar:** {'falta' if len(faltan) == 1 else 'faltan'} {lista} de este lote "
+                  f"(`_lotes.{lote}` en `datos/arte.json`).")
     elif subido:
         estado = ("**Listo para crear.** Lleva ya el repositorio, la rama y el commit del encargo. El issue todavía "
                   "no está creado: lo crea Claude, o Pablo copiando tal cual el título y el cuerpo.")
@@ -674,6 +746,19 @@ def generar(arte, lote, raiz=RAIZ, solo_comprobar=False):
     return distintos
 
 
+def de_la_segunda_tanda(arte, lote, archivo):
+    """Si `archivo` es la copia aprobada (arte/referencias/aprobadas/<id>.png) de una imagen de este mismo lote que
+    todavía no está aprobada, devuelve su <id>: lo que la adjunta se pide en una segunda tanda, cuando Pablo la
+    apruebe. Si no, None."""
+    trozos = re.fullmatch(r"arte/referencias/aprobadas/([a-z0-9-]+)\.png", archivo)
+    if not trozos:
+        return None
+    otra = arte.get(trozos[1])
+    if otra and otra.get("lote") == lote and otra.get("estado") != "aprobada":
+        return trozos[1]
+    return None
+
+
 def sin_subir(arte, lote, raiz=RAIZ, del_juego=CARPETA_POR_DEFECTO):
     """Las imágenes de entrada del lote que viven en el repositorio (arte/referencias/…) y no están en el último
     commit. Sin ellas ChatGPT no puede adjuntarlas: la lámina del lote 0 falló justo por pedirse sin plantilla."""
@@ -682,6 +767,7 @@ def sin_subir(arte, lote, raiz=RAIZ, del_juego=CARPETA_POR_DEFECTO):
         archivos = [ruta_para_editar(i)] if e["estado"] == "editar" else [r["archivo"] for r in e.get("referencias") or []]
         for archivo in archivos:
             if archivo.startswith("arte/referencias/") and archivo not in faltan \
+                    and not de_la_segunda_tanda(arte, lote, archivo) \
                     and git(raiz, "cat-file", "-e", f"HEAD:{del_juego}{archivo}") is None:
                 faltan.append(archivo)
     return faltan
@@ -865,7 +951,9 @@ def dibujar_plantilla_talleres(raiz=RAIZ):
     return destino
 
 
-A_TAMANO = ("l0-reme-jarras", "l0-rafa-tono-b")   # los personajes aprobados que se adjuntan en el lote 1
+# Los personajes aprobados del lote 0 que se adjuntan colocados a su tamaño: Reme y Rafa en el lote 1, y Tachón en el
+# lote 2 (no tiene ningún gesto aprobado en el lote 1, y en aprobadas/ llena la imagen).
+A_TAMANO = ("l0-reme-jarras", "l0-rafa-tono-b", "l0-tachon")
 
 
 def recolocar_personajes(raiz=RAIZ):
@@ -1106,7 +1194,7 @@ def principal(args):
             else:
                 print(f"Lote {lote}: arte/lote-{lote}/ENCARGO.md e ISSUE.md generados · {cuantas(n)} por entregar")
                 if n and sin_escribir(arte["_lotes"][str(lote)]):
-                    print(f"   AVISO: el lote {lote} no se puede lanzar todavía: escribe su saludo, presentación y orden en _lotes")
+                    print(f"   AVISO: el lote {lote} no se puede lanzar todavía: le faltan textos en _lotes (su ISSUE.md dice cuáles)")
     if fallos:
         print("El catálogo de arte está descuadrado:")
         for f in fallos:

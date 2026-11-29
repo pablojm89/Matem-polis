@@ -91,7 +91,7 @@ Contestado: está en el recuadro del principio.
 - **El ajuste de sitio y tamaño** está en el integrador y compara con la plantilla. Las 21 imágenes están reajustadas.
 - **Las hojas se cortan por silueta.** Los seis recortes de delegados están rehechos: ninguno lleva ya trozos del vecino.
 - **En el catálogo:** los diez solares de la lámina con la imagen de cada uno, la puerta de los nueve edificios, la medida propia del colegio, el eje del cuerpo de cada personaje, qué edificios llevan toldo y los seis colores de toldo.
-- **El icono de la pestaña:** `arte/icono-pestana.png`, un recorte del gato bajo el farol.
+- **El icono de la pestaña:** `arte/icono-pestana.png`, un recorte con el gato entero y el farol entero, con su remate.
 - **La página** `arte/revision.html?lote=1` monta la calle con esas medidas, tiñe los toldos y enseña los recortes. `arte/README.md` y el apartado 9 de la guía están al día.
 
 Cuando vuelvan los retoques, el integrador avisa de que la puerta del Huerto y la de la Frutería se midieron sobre la imagen anterior: hay que mirarlas otra vez.
@@ -104,3 +104,64 @@ Cuando vuelvan los retoques, el integrador avisa de que la puerta del Huerto y l
 - **Hojas de figuritas.** Pedir una franja vacía entre filas y un 5 % de margen, y «todas con los mismos ojos grandes, redondos y abiertos».
 - **Lote 2, textos que no caben en lo entregado:** el escaparate más ancho de `panaderia-n2` y `papeleria-n2` (ya llega a la esquina), la «pizarra más grande» de `aula-n2` (no hay pizarra), el cobertizo de `conserjeria-n2`, las «cañas con tomateras» de `huerto-n2` (ya están) y el ala lateral de `colegio-n2` (no hay sitio en la base).
 - **Lámina del barrio dormido:** se enseña en gris, así que suelo, calles y tejados tienen que distinguirse por claridad, con el albero más pálido.
+
+## Textos cambiados después de la revisión (29-11-2026)
+
+Lo aprendido, ya metido en los textos que quedan. No cambia el estado, la ronda ni la nota de ninguna imagen. **Los cuatro retoques que está haciendo ChatGPT no se tocan:** sus recuadros salen igual, letra por letra.
+
+**Para todos los textos que quedan:**
+
+- Un párrafo nuevo, **«SOLO LO PEDIDO»**: lo que no nombra el texto no va, y de cada imagen de entrada se toma solo aquello para lo que vale. La misma regla, en corto, en las reglas del issue.
+- **La base, con números:** el 88 % del ancho de la imagen, un 6 % libre a cada lado y por debajo, y la punta de atrás a media altura.
+- **Las hojas, con aire:** un 5 % de margen y una franja vacía entre filas. En las de figuritas, todas las personas con los mismos ojos grandes, redondos y abiertos.
+- **Los niveles 2 se editan sobre el nivel 1 aprobado y ya colocado** (`arte/referencias/aprobadas/`). Nada se ensancha ni se mueve, y el toldo no se toca.
+- **Los gestos segundo y tercero, en una segunda tanda,** con el primero ya aprobado y colocado. El texto dice qué mide lo mismo: la cabeza, la altura de las suelas y lo que lleva.
+
+**Imagen por imagen:**
+
+| Imagen | Qué cambia |
+|---|---|
+| `puesto-provisional` | Su referencia pasa a ser la Panadería aprobada del lote 1, ya colocada. Lo que se ve, igual |
+| `andamio` | Lo mismo: la Panadería aprobada y colocada. Lo que se ve, igual |
+| `hoja-obras-pequenas` | Solo lo general (margen y franja vacía) |
+| `lamina-barrio-dormido` | Pide un orden de claridades (paredes, suelo, calles, tejados, árboles) y un albero más pálido, porque se enseña en gris |
+| `mostrador-panaderia` | Solo lo general. Lo demás espera a Pablo |
+| `mostrador-papeleria` | Solo lo general. Lo demás espera a Pablo |
+| `portada` | Adjunta el icono aprobado, para que el gato y el farol sean los mismos. Lo que se ve, igual |
+| `conserjeria-n2` | Sin cobertizo ni escalera (no caben): un banco de trabajo bajo y una carretilla, en la acera |
+| `aula-n2` | Sin «pizarra más grande» (por los ventanales no se ve ninguna): una pizarra de caballete fuera, a la derecha de la puerta. Siguen las jardineras y el perchero; el perchero, en la pared entre la esquina y la puerta (entre el último ventanal y la esquina no cabe) |
+| `huerto-n2` | Sin tomateras (ya están): depósito y tubo de riego azules, y espantapájaros en el centro. Cuenta con los cuatro bancales |
+| `panaderia-n2` | Ni escaparate más ancho ni toldo más largo: chimenea de ladrillo el doble de grande y dos repisas de panes. En la acera, una mesa baja con dos taburetes, que no tapa las repisas, y un naranjo en la esquina de delante |
+| `papeleria-n2` | Ni escaparate más ancho ni toldo más largo: tres baldas llenas, un mueble bajo y un carrito de rollos en la acera (los dos delante del escaparate, sin pasar de su repisa; el carrito, entre el mueble y la puerta), y la tercera maceta |
+| `colegio-n2` | Sin ala (no cabe), sin toldos, sin banco y nada en la fachada larga ni en el patio, donde el juego pone sus piezas: placas solares en el tejado y jardineras en las ventanas de abajo de la fachada corta |
+| `hoja-adornos` | Solo lo general |
+| `hoja-obras-del-patio` | Adjunta el colegio aprobado, para su inclinación. El albero, con la forma de su patio. Las persianas, una sola ventana que el juego pone sobre cada una de las suyas (en el colegio aprobado no van a distancias iguales) |
+| `apoyo-barra` | Adjunta a Reme aprobada y colocada: vale también para el tamaño |
+| `apoyo-recta` | Adjunta `apoyo-barra` ya aprobada y colocada. Segunda tanda |
+| `apoyo-carrito` | Lo mismo que `apoyo-recta` |
+| `tachon-papel` | Adjunta a Tachón del lote 0 colocado a su tamaño (`a-tamano/l0-tachon.png`), como se hizo con Reme y Rafa |
+| `tachon-reloj` | Adjunta `tachon-papel` ya aprobada y colocada. Segunda tanda |
+| `tachon-corbata` | Lo mismo que `tachon-reloj` |
+| `hoja-vecinos-con-mania` | Adjunta la hoja de delegados aprobada, para el estilo y los ojos. Las mellizas van tocándose: son un solo elemento |
+| `hoja-poblacion` | Lo mismo que `hoja-vecinos-con-mania` |
+| `hoja-centimo` | El gato es el del icono, que se adjunta, pero con su cara seria |
+
+Para esto se han guardado como referencia el icono, la Papelería y el Aula aprobados. Faltan dos, que dependen de Pablo: el Huerto y la hoja de delegados, cuando apruebe sus retoques. Por eso el lote 2 no tiene escrita todavía su presentación y no se puede lanzar. El encargo del lote 1 ha cambiado (las 7 en espera): hay que volver a subirlo antes de publicar nada más en el issue n.º 2.
+
+**Espera a Pablo:**
+
+1. **Cómo sale quien habla en la pantalla de trabajo.** Los dos mostradores se quedan como están. Si sale al lado del fondo, sobra su franja central vacía; si sale detrás del mostrador, se quedan así.
+2. **Si el puesto provisional y el andamio se ven a la vez.** Si se ven, el puesto tiene que caber dentro del andamio y hay que escribirlo en los dos textos.
+3. **Uno o dos gatos en la portada.** El cartel sigue llevando su gato dormido. Si solo hay uno (el que cruza la calle), se quita del cartel.
+4. **El toldo del puesto provisional** se ha dejado rojo teja: no es un toldo de tienda y, en amarillo, se confundiría con el suelo de la calle. Si también tiene que ir amarillo, se cambia una frase.
+
+## Lo corregido tras la verificación (29-11-2026)
+
+Tres verificadores repasaron el trabajo de arriba. Lo que encontraron y era verdad, ya está arreglado. No cambia el estado, la ronda ni el historial de ninguna imagen.
+
+- **Integrar una corrección fallaba.** Al volver una de las cuatro en retoque, el integrador se paraba con un error y el catálogo quedaba descuadrado. Ahora el texto de lo ya dibujado se queda fijo también mientras espera veredicto. Probado con las cuatro devueltas, sobre una copia.
+- **Las hojas:** los recortes de una entrega anterior se borran antes de recortar la nueva, y si en una hoja queda una mancha suelta lejos de todo (una moneda, por ejemplo) se avisa de dónde está.
+- **El icono de la pestaña** cortaba el tejado del farol: ahora entra el farol entero, con su remate, y el gato entero.
+- **Textos del lote 2:** el perchero del Aula, donde hay pared; las mellizas, tocándose; lo de la acera de la Panadería y la Papelería, sin tapar el escaparate; el orden de la lista, el mismo que el del issue, y el encargo dice qué cuatro gestos esperan. «SOLO LO PEDIDO» ya no choca con las ediciones: en una edición se conserva la imagen entera.
+- **Lote 1:** el issue ya no pide publicar el comentario de los retoques (está publicado), y una regla nueva dice que en una corrección manda su recuadro, para que la del 88 % o la del margen de las hojas no pidan mover nada.
+- **Sin cambiar, a propósito:** el Aula con las puntas de la base 7 píxeles a un lado, la Papelería y el Huerto con las puntas laterales algo altas, y la losa del solar que asoma unos píxeles detrás de algunas esquinas en la calle montada. Son de dibujo, no se arreglan por programa y en la calle apenas se ven (1 o 2 píxeles).

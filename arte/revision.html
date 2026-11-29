@@ -725,9 +725,21 @@ if (datos.montaje && !alumno) {
 // edificio, la punta delantera y el ancho de su base ya ajustada («medida.ajuste»). El edificio se pone con la punta
 // de su base en la del solar y al ancho del solar. El que tiene «base_propia» (el colegio) va con su punta y con su
 // «escala_en_la_calle», que es la que tapa entero su solar doble.
+// ===== COLOCAR EN SU SOLAR: principio (las pruebas leen este bloque tal cual)
+// Dónde va un edificio sobre la lámina: su ancho y su alto, y su esquina de arriba a la izquierda, todo en tantos
+// por ciento del ancho y del alto de la lámina. «comun» es la base de la plantilla, por si el edificio no trae medida.
+function colocarEnSolar(e, solar, lamina, comun) {
+  const [fw, fh] = lamina.final;
+  const [w, h] = e.final;
+  const base = e.base_propia ?? e.medida?.ajuste
+    ?? { punta: comun.vertices.delantero, ancho: comun.vertices.derecho[0] - comun.vertices.izquierdo[0] };
+  const ancho = e.base_propia?.escala_en_la_calle ? (w * e.base_propia.escala_en_la_calle * 100) / fw : (solar.ancho * w) / base.ancho;
+  const alto = (ancho * h * fw) / (w * fh);
+  return { ancho, alto, izquierda: solar.punta[0] - (base.punta[0] / w) * ancho, arriba: solar.punta[1] - (base.punta[1] / h) * alto };
+}
+// ===== COLOCAR EN SU SOLAR: fin
 function calleMontada(idLamina, dormidos) {
   const lamina = arte[idLamina];
-  const [fw, fh] = lamina.final;
   const calle = crea('div', 'calle');
   const fondo = crea('img'); fondo.src = ruta(idLamina); fondo.alt = lamina.nombre;
   calle.append(fondo);
@@ -738,14 +750,9 @@ function calleMontada(idLamina, dormidos) {
     if (!id || !hay[id]) return;
     const e = arte[id];
     const [w, h] = e.final;
-    const comun = arte[w === h ? '_base' : '_base_doble'];
-    const base = e.base_propia ?? e.medida?.ajuste
-      ?? { punta: comun.vertices.delantero, ancho: comun.vertices.derecho[0] - comun.vertices.izquierdo[0] };
-    // Ancho y alto de la imagen del edificio, en tantos por ciento del ancho y del alto de la lámina.
-    const ancho = e.base_propia?.escala_en_la_calle ? (w * e.base_propia.escala_en_la_calle * 100) / fw : (solar.ancho * w) / base.ancho;
-    const alto = (ancho * h * fw) / (w * fh);
+    const { ancho, izquierda, arriba } = colocarEnSolar(e, solar, lamina, arte[w === h ? '_base' : '_base_doble']);
     const pieza = crea('div', 'pieza');
-    pieza.style.cssText = `width: ${ancho.toFixed(3)}%; left: ${(solar.punta[0] - (base.punta[0] / w) * ancho).toFixed(3)}%; top: ${(solar.punta[1] - (base.punta[1] / h) * alto).toFixed(3)}%;`;
+    pieza.style.cssText = `width: ${ancho.toFixed(3)}%; left: ${izquierda.toFixed(3)}%; top: ${arriba.toFixed(3)}%;`;
     pieza.dataset.imagen = id;
     const dormido = dormidos.includes(id);
     const img = crea('img', dormido ? 'gris dormido' : 'despierto'); img.src = ruta(id); img.alt = e.nombre;
