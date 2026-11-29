@@ -1,0 +1,27 @@
+{
+  "lote": 1,
+  "archivos": [
+    {
+      "nombre": "hoja-delegados.png",
+      "sha256": "d485b63939b93f9017a25af61bda9f2fa57b41adc60a56f3338920259b472a67",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "l0-reme-jarras.png"
+      ],
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "icono.png",
+      "sha256": "518b285b3d844d7f1d5d9dc807ac7eca0fa54c4d2a39052dde7d2cbf55bd4359",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "nueva",
+      "adjuntas": [
+        "l0-panaderia-n1.png"
+      ],
+      "notas": ""
+    }
+  ]
+}
