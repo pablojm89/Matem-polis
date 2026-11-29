@@ -1214,7 +1214,8 @@ describe('6 · El lote 1, listo para subir', () => {
     for (const [id, e] of lote1) {
       assert.ok(encargo.includes(`| ${e.grupo} | \`${id}.png\` |`), `la tabla no dice el grupo de ${id}`);
       assert.ok(encargo.includes('```text\n' + arteSinLanzar[id].encargo + '\n```'), `el texto de ${id} no está tal cual en ENCARGO.md`);
-      if (!cerrada(e) && e.estado !== 'editar') assert.equal(arteSinLanzar[id].encargo, e.encargo, `${id}: el texto de hoy no es el del catálogo`);
+      // Lo ya dibujado (aprobado, descartado, entregado o en corrección) conserva el texto con que se dibujó.
+      if (!['aprobada', 'descartada', 'entregada', 'editar'].includes(e.estado)) assert.equal(arteSinLanzar[id].encargo, e.encargo, `${id}: el texto de hoy no es el del catálogo`);
     }
     assert.doesNotMatch(encargo, /rama de Claude/);
     assert.doesNotMatch(encargo, /El nivel 2 de un edificio se edita/, 'en el lote 1 no hay niveles 2');
