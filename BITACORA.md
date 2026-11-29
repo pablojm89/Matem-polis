@@ -1,0 +1,109 @@
+# Bitácora de Matemópolis
+
+Lo hablado con Pablo, por fechas. Las decisiones firmes se pasan además a `PLAN.md`.
+
+## 28-11-2026 · El encargo
+
+Pablo pide, con un mensaje que él mismo llama «supergenérico»:
+
+- Un juego «épico» y «definitivo» de **gestión de recursos y mantenimiento de ciudad** (comprar edificios, ciudadanos…) **ambientado en un colegio**, para trabajar **todas las matemáticas**.
+- **Modo normal:** gestión clásica (compras material, construyes, las obras tardan) donde resolver actividades de matemáticas es la forma de acelerar y de conseguir recursos más rápido.
+- **Modo entrenamiento:** practicar una cosa concreta (solo multiplicaciones, solo divisiones…).
+- Una **zona dentro del repo para pasar trabajo al creador de imágenes de ChatGPT**.
+- Basarse en el repo de normativa (`pablojm89/normativa-primaria-andalucia`).
+- Primero **2.º ciclo**; después se sube a 3.er ciclo o se baja a 1.º.
+
+Ajustes posteriores del mismo día:
+
+- El juego antiguo de multiplicar era un borrador: **no basarse en él**.
+- Ampliar el colegio al **barrio**: negocios (panadería, carnicería…) y juegos de cuentas con ellos.
+- Se jugará **sobre todo desde el ordenador, como aplicación web**, y **no todo el día ni todos los días**.
+
+## 28-11-2026 · Respuestas de Pablo al concepto
+
+Pablo ve el concepto resumido en una página y contesta el formulario. Sus respuestas, tal cual:
+
+| N.º | Pregunta | Respuesta de Pablo |
+|---|---|---|
+| 1 | ¿Un ordenador por alumno o por parejas? | Depende del día |
+| 2 | ¿Cada niño se sienta siempre en el mismo ordenador? | No lo sé |
+| 3 | ¿Con qué usuario se entra? | Uno por niño |
+| 4 | ¿Carpeta de red o Moodle Centros a mano? | No lo sé |
+| 5 | ¿Qué curso das, cuántos alumnos, en qué mes, qué libro? | «Cada año uno distinto» |
+| 6 | ¿Cuántas sesiones con ordenadores por semana? | «Normalmente 1 por semana de cada asignatura» |
+| 7 | ¿Vale un solo recurso para construir (ladrillos)? | Sí, un solo recurso |
+| 8 | ¿Entra ya la frutería en la primera calle? | No: es la primera de la calle 2, porque necesita la balanza |
+| 9 | ¿Vale «Matemópolis: el cole y su barrio»? | Sí |
+| 10 | ¿Entra Tachón? | Sí, pequeño, y se enseña antes a tres o cuatro alumnos |
+| 11 | ¿El dire eres tú, con tu avatar? | Sí |
+| 12 | ¿Cómo se calcula en tu centro? | Tradicional |
+| 13 | ¿Qué cuenta para nota? | **Quiero una nota automática** |
+| 14 | ¿Recomendar un taller a un alumno concreto? | **Sí**, como cartel en su puerta, sin fecha |
+| 15 | ¿Rangos o títulos visibles? | **Un título por calle terminada** |
+| 16 | ¿Reto con tiempo, voluntario y privado? | **Sí** |
+| 17 | ¿Imprescindible seguir en casa el barrio de clase? | No: en casa es otra partida, que no cuenta |
+| 18 | ¿Se dice «cuarto y mitad» en tu zona? | «Tres cuartos» |
+| 19 | Nombre del repo nuevo para el juego de multiplicar | «Otro · Matemopolis» |
+
+Lo que cambia respecto al concepto (las cuatro en negrita se apartan de la opción que se proponía por defecto):
+
+- **Nota automática (13).** El concepto proponía solo evidencias que el maestro confirma. Pablo quiere nota. Hay que diseñarla de modo que distinga a unos alumnos de otros: con la dificultad ajustada a cada niño, el porcentaje de aciertos sale parecido para todos, así que la nota tiene que salir de lo que cada uno ha llegado a dominar y de los días de revisión de dificultad fija, no del porcentaje.
+- **Taller recomendado a un alumno (14):** cartel en su puerta, sin fecha y sin marca de «pendiente».
+- **Título por calle terminada (15),** que no cambia la paga.
+- **Reto con tiempo (16):** voluntario, privado y solo sobre lo que ya se sabe.
+- **Curso distinto cada año (5):** la primera calle tiene que servir para 3.º y para 4.º desde el principio; no se puede cerrar la lista de destrezas pensando solo en 3.º.
+- **Parejas según el día (1):** el modo de parejas hace falta desde la primera calle, no es un caso raro.
+- **Un usuario por niño (3):** cambia la comprobación de los ordenadores. Hay que hacerla entrando con un usuario de alumno, y probar también ese mismo usuario en otro ordenador: si el centro guarda el perfil de cada usuario en la red, la partida podría seguir al niño sola.
+
+Dos respuestas que hay que aclarar con Pablo:
+
+- **«Cuarto y mitad» = «tres cuartos» (18).** Interpretación de Claude, sin confirmar: en su zona se dice y significa un cuarto más medio kilo, es decir, tres cuartos de kilo (750 g). Solo afecta a la calle 2 (frutería y carnicería).
+- **Repo «Matemopolis» (19).** La pregunta era el nombre del repo nuevo para el juego de multiplicar. Llamar así al repo del juego de multiplicar chocaría con el nombre del juego nuevo. Pendiente de aclarar: quizá Pablo quiere que el repo «Matemopolis» sea el del juego nuevo (ya tiene un repo por juego: `la-lupa`, `verbopolis`).
+
+## 29-11-2026 · El repo y la página de prueba
+
+- Pablo aclara: «cuarto y mitad» son tres cuartos de kilo (750 g), y el repo nuevo es **para este juego**. Lo crea como `pablojm89/Matem-polis` (GitHub cambió la «ó» por un guion) y lo hace público. El juego de multiplicar se queda en `multiplicopolis`; la mudanza que estaba preparada ya no hace falta.
+- Pablo da permiso para subir directamente a `main` de `Matem-polis`.
+- **Publicada la página de prueba de los ordenadores** en `main` (carpeta `prueba-ordenadores/`), antes que el resto, para que la semana de espera empiece cuanto antes. **Ojo, para quien la toque después:** desde este momento Pablo puede haber hecho la primera visita. No se pueden cambiar las claves ni el formato de lo que la página guarda (memoria del navegador, base de datos, galleta y archivo) sin que la segunda visita siga leyendo lo guardado por esta versión.
+- Pablo: «Dale caña». Se empieza a construir el prototipo de cajas grises sin esperar a que termine la revisión de la especificación.
+
+## 29-11-2026 · El cuaderno común: usuarios y notas para todos los juegos
+
+Pablo cambia una decisión de fondo. Con sus palabras:
+
+> «Mi idea realmente sería que cada alumno loguee con su usuario y contraseña, que como es para mi propio uso como docente estarán almacenados, pues no sé si en Google Drive o en Notion o en una especie de mezcla, porque mi cuaderno de profe que yo utilizo últimamente es Notion. Al final, todos estos repos que estoy haciendo educativos quiero que tengan el mismo sistema de almacenamiento de notas. Y es que vayan, yo no sé si por Google Apps Script o de qué manera, pero que se vayan almacenando ahí en hojas de Excel, que tú encuentres la mejor forma optimizable de organizarlo. Todo lo que tengo de La Lupa, lo que tengo de Multiplicópolis, lo que tengo de Educación Física, quiero que utilice el mismo sistema y que puedan estar interconectados. Va a ser muy de uso personal. Después utilizaré otra herramienta que tengo por aquí para pasar esas notas a Séneca.»
+
+Qué cambia en Matemópolis:
+
+- La decisión «nube apagada» deja de valer: el juego entra con **usuario y contraseña** y guarda en un sistema común a todos los juegos.
+- La partida viaja con el usuario, así que el problema del guardado (apartado 11.1 del concepto) cambia de forma: la comprobación de los ordenadores deja de decidir si hay juego y pasa a decidir solo qué ocurre cuando no hay internet.
+- El alias de lista cerrada y el carné de papel se sustituyen por el usuario del sistema común.
+
+Se diseña y se construye aparte, para todos los juegos: `docs/cuaderno-comun/` (diseño) y `backend/cuaderno/` (código) del repo `multiplicopolis`, hasta decidir si va a un repo propio.
+
+## 29-11-2026 · La especificación, revisada y corregida
+
+- Las 16 decisiones de Pablo están aplicadas a los documentos (concepto, maestro, motor, destrezas, prueba y guion).
+- Seis revisores independientes leyeron todo y ejecutaron lo que dice que funciona: 113 problemas, 9 bloqueantes. Once correctores, uno por sección, comprobaron cada uno antes de arreglarlo. El resumen está en `PLAN.md`, apartado 6; lo que cruza secciones, en el 6 bis.
+- **Incidente:** durante el trabajo en paralelo, `datos/mapa-destrezas.json` se pisó con la versión del 28-11 (una orden de git de otra tanda) y nadie lo notó porque las pruebas no lo miraban. Recuperado. Desde ahora `pruebas/codigo-barrio.test.js` (grupo 7) ejecuta los comprobadores del mapa y de los problemas. **Lección:** cuando haya varias tandas a la vez sobre la misma carpeta, ninguna usa `git checkout`, `git stash` ni `git restore`.
+- La página de prueba de los ordenadores está publicada y responde: <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (Pages activo). Se subió una segunda versión con dos cambios de texto; no toca ni claves ni formato de lo guardado.
+- El comprobador de los textos, que vivía en una carpeta temporal, queda guardado en `herramientas/comprobar_textos.py`.
+- Pendiente: la pasada de cierre (cuando acabe el prototipo), meter el cuaderno común en la especificación y mover todo a `Matem-polis`.
+
+## 29-11-2026 · Los ordenadores de verdad y quién dibuja
+
+Pablo aclara cómo será el aula y quién hace el arte:
+
+- **Equipos:** un carrito de portátiles y alguna tableta. En el mejor caso hay 26 o 27 portátiles y cada niño tiene el suyo. **Muchas veces no llegará:** un niño juega media sesión y le pasa el portátil a otro. Casi ningún centro tiene el carrito completo.
+- **Cómo entran:** con el navegador que traiga el portátil (Chrome, Firefox, Chromium…), y guardan la página del juego en marcadores.
+- **Las imágenes las genera GPT,** como en La Lupa. Pablo pide que se le vaya dejando el material preparado para decirle «tienes tarea ahí».
+
+Qué cambia (interpretación de Claude):
+
+- La pregunta al coordinador TIC (un acceso directo igual en todos los usuarios) **se retira**: no hay «usuario del ordenador» que valga, los portátiles se comparten. El curso, la fecha de inicio y los demás ajustes de la clase tienen que venir de la cuenta del niño en el cuaderno común, no del ordenador.
+- **Nada importante puede vivir solo en el navegador.** El barrio va con el usuario y la contraseña del niño. Refuerza la decisión del cuaderno común.
+- **El relevo a media sesión es un caso normal,** no una excepción: hace falta un «Cambio de jugador» a la vista que cierre la sesión del primero sin perder nada, y una jornada que quepa en media sesión (unos 15 o 20 minutos). La economía ya se simuló con jornadas de 20 respuestas; falta comprobarla con el timbre adelantado.
+- **Tabletas:** no son el objetivo (se diseña para portátil con teclado), pero el juego no debe romperse al tocar: teclado numérico en pantalla y nada que dependa de pasar el ratón por encima. Se comprueba en la pasada de cierre.
+- La comprobación de los ordenadores en dos visitas pasa a segundo plano: ya no decide si hay juego. Lo que sí hay que comprobar, cuando exista el cuaderno común, es que la red del centro deja llegar a Google.
+- El lote 0 de arte se lanza ya, como issue en el repo del juego (`pablojm89/Matem-polis`). Para eso se adelanta la mudanza del juego a ese repo.
+

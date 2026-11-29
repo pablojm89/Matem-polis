@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las cuatro rutinas de pizarra · 3.º y 4.º · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.parte{padding:1.4mm 2.4mm 1mm}.parte h3{font-size:9.6pt;margin-bottom:.6mm}.parte ol{margin:0;padding-left:4.6mm;font-size:9.5pt;line-height:1.24}.parte li{margin:0;padding:.38mm 0;border-bottom:.15mm dotted #999}.parte li:last-child{border-bottom:none}.parte li::marker{font-weight:bold}.parte .f{display:flex;justify-content:space-between;align-items:flex-end;gap:2mm}.parte .sol{white-space:nowrap;text-align:right}
+.prob{display:grid;grid-template-columns:72mm 1fr;gap:3.5mm;margin-bottom:3mm;padding:3mm 3mm 2.6mm;font-size:11.2pt}.prob .num{float:left;font-size:19pt;font-weight:bold;margin:0 2.2mm 0 0;line-height:1}.prob .enun{margin-bottom:1.2mm}.prob .preg{font-weight:bold;margin-bottom:1.4mm}.prob .clase{margin:0;font-size:8.8pt}.barras{margin-bottom:1.8mm}.fila{display:flex;align-items:center;margin:.8mm 0;font-size:9.6pt}.fila .et{width:17mm;font-size:8.6pt;color:#333}.fila .b{border:.3mm solid #222;height:7mm;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}.fila .b + .b{border-left:none}.fila .b.suelta{border-left:.3mm dashed #222}.fila .b.antes{border-right:none}.fila .b.q{border-style:dashed}.fila .b.g{background:#d5d5d5}.fila .tot{margin-left:2mm;font-weight:bold}.fila .tot.tq{border:.3mm dashed #222;padding:0 1.8mm;height:7mm;display:flex;align-items:center}.prob .linea{margin:0 0 .8mm}.prob .linea.peq{font-size:9.2pt}
+.tr{padding:2.4mm 3mm}.tr .tit{font-size:10.4pt;margin-bottom:1.4mm}.tr .papel{border:.3mm solid #222;background:#f3f3f3;font-family:"Courier New",Courier,"Liberation Mono",monospace;font-size:10.6pt;padding:2mm 2.4mm;line-height:1.4;white-space:pre}.tr .solu{margin:1.6mm 0 0;font-size:10pt}
+.san td{font-size:9.6pt}.san td.c{text-align:center}.san td.fr{font-size:10pt}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 3.º, segundo trimestre</span></div>
+
+<h1>Rutina 1 · El parte de Reme</h1>
+<p class="entradilla"><b>Cinco preguntas de cálculo de cabeza.</b> Las lees tú, una a una y dos veces; la clase responde en la pizarrita y la levanta a la de tres. Sin reloj y sin apuntar quién falla: si una sale mal a media clase, se hace despacio en la pizarra y se sigue. Diez partes para el segundo trimestre de 3.º: uno o dos por semana. La respuesta va a la derecha, en negrita.</p>
+<div class="dos" style="gap:2.2mm 3mm">
+<div class="caja parte">
+<h3>Parte n.º 1 · Tablas del 2, del 5 y del 10</h3>
+<ol><li data-cuenta="6*5=30"><div class="f"><span class="pre">6 bandejas de 5 molletes. ¿Cuántos molletes?</span><span class="sol">30</span></div></li><li data-cuenta="40/10=4"><div class="f"><span class="pre">40 lápices en botes de 10. ¿Cuántos botes?</span><span class="sol">4</span></div></li><li data-cuenta="70+30=100"><div class="f"><span class="pre">¿Cuánto le falta a 70 para llegar a 100?</span><span class="sol">30</span></div></li><li data-cuenta="35+20=55"><div class="f"><span class="pre">35 + 20</span><span class="sol">55</span></div></li><li data-cuenta="14*2=28"><div class="f"><span class="pre">El doble de 14.</span><span class="sol">28</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 2 · Tabla del 3</h3>
+<ol><li data-cuenta="7*3=21"><div class="f"><span class="pre">7 macetas con 3 flores cada una. ¿Cuántas flores?</span><span class="sol">21</span></div></li><li data-cuenta="27/3=9"><div class="f"><span class="pre">27 folios en montones de 3. ¿Cuántos montones?</span><span class="sol">9</span></div></li><li data-cuenta="45+55=100"><div class="f"><span class="pre">¿Cuánto le falta a 45 para llegar a 100?</span><span class="sol">55</span></div></li><li data-cuenta="80-30=50"><div class="f"><span class="pre">80 − 30</span><span class="sol">50</span></div></li><li data-cuenta="60/2=30"><div class="f"><span class="pre">La mitad de 60.</span><span class="sol">30</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 3 · Tabla del 4</h3>
+<ol><li data-cuenta="8*4=32"><div class="f"><span class="pre">8 mesas con 4 sillas cada una. ¿Cuántas sillas?</span><span class="sol">32</span></div></li><li data-cuenta="24/4=6"><div class="f"><span class="pre">24 ruedas y 4 por carrito. ¿Cuántos carritos?</span><span class="sol">6</span></div></li><li data-cuenta="62+38=100"><div class="f"><span class="pre">¿Cuánto le falta a 62 para llegar a 100?</span><span class="sol">38</span></div></li><li data-cuenta="46+30=76"><div class="f"><span class="pre">46 + 30</span><span class="sol">76</span></div></li><li data-cuenta="4*100=400"><div class="f"><span class="pre">4 paquetes de 100 folios. ¿Cuántos folios?</span><span class="sol">400</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 4 · Tabla del 6</h3>
+<ol><li data-cuenta="5*6=30"><div class="f"><span class="pre">5 hueveras de 6 huevos. ¿Cuántos huevos?</span><span class="sol">30</span></div></li><li data-cuenta="48/6=8"><div class="f"><span class="pre">48 molletes y 6 en cada bandeja. ¿Cuántas bandejas?</span><span class="sol">8</span></div></li><li data-cuenta="600+400=1000"><div class="f"><span class="pre">¿Cuánto le falta a 600 para llegar a 1 000?</span><span class="sol">400</span></div></li><li data-cuenta="73-20=53"><div class="f"><span class="pre">73 − 20</span><span class="sol">53</span></div></li><li data-cuenta="2*12=24"><div class="f"><span class="pre">Don Evaristo pide dos docenas de magdalenas. ¿Cuántas son?</span><span class="sol">24</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 5 · Tablas del 3, del 4 y del 6, mezcladas</h3>
+<ol><li data-cuenta="9*4=36"><div class="f"><span class="pre">9 × 4</span><span class="sol">36</span></div></li><li data-cuenta="7*6=42"><div class="f"><span class="pre">7 × 6</span><span class="sol">42</span></div></li><li data-cuenta="18/3=6"><div class="f"><span class="pre">18 llaves en 3 llaveros iguales. ¿Cuántas en cada uno?</span><span class="sol">6</span></div></li><li data-cuenta="28+72=100"><div class="f"><span class="pre">¿Cuánto le falta a 28 para llegar a 100?</span><span class="sol">72</span></div></li><li data-cuenta="20*3=60"><div class="f"><span class="pre">El triple de 20.</span><span class="sol">60</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 6 · Tabla del 7</h3>
+<ol><li data-cuenta="3*7=21"><div class="f"><span class="pre">La obra dura 3 semanas. ¿Cuántos días son?</span><span class="sol">21</span></div></li><li data-cuenta="7*7=49"><div class="f"><span class="pre">7 × 7</span><span class="sol">49</span></div></li><li data-cuenta="56/7=8"><div class="f"><span class="pre">56 días. ¿Cuántas semanas son?</span><span class="sol">8</span></div></li><li data-cuenta="350+650=1000"><div class="f"><span class="pre">¿Cuánto le falta a 350 para llegar a 1 000?</span><span class="sol">650</span></div></li><li data-cuenta="64+25=89"><div class="f"><span class="pre">64 + 25</span><span class="sol">89</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 7 · Tabla del 8</h3>
+<ol><li data-cuenta="6*8=48"><div class="f"><span class="pre">6 cajas de 8 cuadernos. ¿Cuántos cuadernos?</span><span class="sol">48</span></div></li><li data-cuenta="8*8=64"><div class="f"><span class="pre">8 × 8</span><span class="sol">64</span></div></li><li data-cuenta="72/8=9"><div class="f"><span class="pre">72 cuadernos y 8 en cada estante. ¿Cuántos estantes?</span><span class="sol">9</span></div></li><li data-cuenta="90-45=45"><div class="f"><span class="pre">90 − 45</span><span class="sol">45</span></div></li><li data-cuenta="80/2=40"><div class="f"><span class="pre">La mitad de 80.</span><span class="sol">40</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 8 · Tabla del 9</h3>
+<ol><li data-cuenta="4*9=36"><div class="f"><span class="pre">4 × 9</span><span class="sol">36</span></div></li><li data-cuenta="9*9=81"><div class="f"><span class="pre">9 × 9</span><span class="sol">81</span></div></li><li data-cuenta="63/9=7"><div class="f"><span class="pre">63 azulejos en filas de 9. ¿Cuántas filas?</span><span class="sol">7</span></div></li><li data-cuenta="81+19=100"><div class="f"><span class="pre">¿Cuánto le falta a 81 para llegar a 100?</span><span class="sol">19</span></div></li><li data-cuenta="9*100=900"><div class="f"><span class="pre">9 cajas de 100 ladrillos. ¿Cuántos ladrillos?</span><span class="sol">900</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 9 · Todas las tablas, mezcladas</h3>
+<ol><li data-cuenta="6*7=42"><div class="f"><span class="pre">6 × 7</span><span class="sol">42</span></div></li><li data-cuenta="8*9=72"><div class="f"><span class="pre">8 × 9</span><span class="sol">72</span></div></li><li data-cuenta="45/5=9"><div class="f"><span class="pre">45 picos en bolsas de 5. ¿Cuántas bolsas?</span><span class="sol">9</span></div></li><li data-cuenta="100-60=40"><div class="f"><span class="pre">Debe 60 cts y paga con 1 €. ¿Cuánto le devuelves?</span><span class="sol">40 cts</span></div></li><li data-cuenta="35*2=70"><div class="f"><span class="pre">El doble de 35.</span><span class="sol">70</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 10 · Repartos en los que sobra</h3>
+<ol><li data-cuenta="38=5*7+3;3<5"><div class="f"><span class="pre">38 picos en bolsas de 5. ¿Cuántas bolsas llenas?</span><span class="sol">7</span></div></li><li data-cuenta="38-5*7=3"><div class="f"><span class="pre">¿Y cuántos picos sobran?</span><span class="sol">3</span></div></li><li data-cuenta="20=6*3+2;2<6"><div class="f"><span class="pre">20 molletes en bolsas de 6. ¿Cuántas bolsas llenas?</span><span class="sol">3</span></div></li><li data-cuenta="20-6*3=2"><div class="f"><span class="pre">¿Y cuántos molletes sobran?</span><span class="sol">2</span></div></li><li data-cuenta="27=4*6+3;3<4;6+1=7"><div class="f"><span class="pre">27 alumnos y mesas de 4. ¿Cuántas mesas hacen falta para que se sienten todos?</span><span class="sol">7</span></div></li></ol>
+</div></div>
+<p class="peq" style="margin-top:2mm">Para alargar un parte: repite la primera pregunta al revés («¿y 30 molletes en bandejas de 5?») o pide que alguien cuente cómo lo ha pensado. Cada parte terminado suma 5 bombillas de toda la clase en el cartel, si lo usáis.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 1 de 4 · El parte de Reme</span><span>Hoja 1 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 3.º, segundo trimestre</span></div>
+
+<h1>Rutina 2 · El problema del día</h1>
+<p class="entradilla"><b>Un problema, destapado por pasos.</b> Paso 1: lees el enunciado dos veces y preguntas qué sabemos. Paso 2: qué nos preguntan. Paso 3: enseñas las barras (o las dibuja un voluntario). Paso 4: cada uno hace la cuenta. Paso 5: la respuesta, con su unidad. No se dice qué operación es: se decide mirando las barras. Los tipos van mezclados a propósito. <b>Una vez por semana se hace por equipos de cuatro,</b> con los papeles impresos de lector, calculista, comprobador y portavoz.</p>
+<div class="caja prob">
+<div class="izq">
+<div class="num">1</div>
+<p class="enun">Rafa hizo ayer 48 molletes. Hoy ha hecho 25 más que ayer.</p>
+<p class="preg">¿Cuántos ha hecho hoy?</p>
+<p class="peq clase">Tipo: Comparar (lo que se busca es lo mayor).</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Ayer</span><span class="b" style="width:43.4mm">48</span></div>
+<div class="fila"><span class="et">Hoy</span><span class="b" style="width:43.4mm">48</span><span class="b g" style="width:22.6mm">25 más</span><span class="tot tq">¿?</span></div></div>
+<p class="linea" data-cuenta="48+25=73"><b>Cuenta:</b> 48 + 25 = 73. <b>Respuesta:</b> 73 molletes.</p>
+<p class="linea peq" data-cuenta="48+73=121">Para tirar del hilo: ¿Y entre los dos días? (48 + 73 = 121 molletes).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">2</div>
+<p class="enun">En el comedor hay 7 mesas. En cada mesa se sientan 6 niños.</p>
+<p class="preg">¿Cuántos niños se sientan?</p>
+<p class="peq clase">Tipo: Grupos iguales.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">7 grupos</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span><span class="b" style="width:11.0mm">6</span></div>
+<div class="fila"><span class="et">Todo</span><span class="b q" style="width:77.0mm">¿? niños</span></div></div>
+<p class="linea" data-cuenta="7*6=42"><b>Cuenta:</b> 7 × 6 = 42. <b>Respuesta:</b> 42 niños.</p>
+<p class="linea peq" data-cuenta="7+2=9;9*6=54">Para tirar del hilo: ¿Y si llegan 2 mesas más? (9 × 6 = 54 niños).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">3</div>
+<p class="enun">Yoli reparte 32 cuadernos entre 4 clases. Todas reciben los mismos.</p>
+<p class="preg">¿Cuántos cuadernos recibe cada clase?</p>
+<p class="peq clase">Tipo: Repartir a partes iguales.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:56.0mm">32 cuadernos</span></div>
+<div class="fila"><span class="et">4 partes</span><span class="b q suelta" style="width:13.3mm">¿?</span><span class="b q suelta" style="width:13.3mm;margin-left:1mm">¿?</span><span class="b q suelta" style="width:13.3mm;margin-left:1mm">¿?</span><span class="b q suelta" style="width:13.3mm;margin-left:1mm">¿?</span></div></div>
+<p class="linea" data-cuenta="32/4=8"><b>Cuenta:</b> 32 : 4 = 8. <b>Respuesta:</b> 8 cuadernos.</p>
+<p class="linea peq" data-cuenta="32/8=4">Para tirar del hilo: ¿Y si fueran 8 clases? (32 : 8 = 4 cuadernos).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">4</div>
+<p class="enun">Reme tenía 150 azulejos. Ha puesto 85 en la fuente, que mide 2 metros.</p>
+<p class="preg">¿Cuántos azulejos le quedan?</p>
+<p class="peq clase">Tipo: Quitar, con un dato que sobra.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:78.0mm">150 azulejos</span></div>
+<div class="fila"><span class="et">Partes</span><span class="b antes" style="width:44.2mm">85</span><span class="b q suelta" style="width:33.8mm">¿?</span></div></div>
+<p class="linea" data-cuenta="150-85=65"><b>Cuenta:</b> 150 − 85 = 65. <b>Respuesta:</b> 65 azulejos.</p>
+<p class="linea peq">Para tirar del hilo: ¿Qué dato no hacía falta? (los 2 metros de la fuente).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">5</div>
+<p class="enun">Van 26 alumnos al huerto. En cada banco caben 4.</p>
+<p class="preg">¿Cuántos bancos hacen falta para que todos se sienten?</p>
+<p class="peq clase">Tipo: Hacer grupos, con resto: «cuántos hacen falta».</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:78.0mm">26 alumnos</span></div>
+<div class="fila"><span class="et">De 4 en 4</span><span class="b" style="width:12.0mm">4</span><span class="b" style="width:12.0mm">4</span><span class="b" style="width:12.0mm">4</span><span class="b" style="width:12.0mm">4</span><span class="b" style="width:12.0mm">4</span><span class="b" style="width:12.0mm">4</span><span class="b g" style="width:6.0mm">2</span></div></div>
+<p class="linea" data-cuenta="26=4*6+2;2<4;6+1=7"><b>Cuenta:</b> 26 : 4 = 6 y sobran 2 → hace falta un banco más. <b>Respuesta:</b> 7 bancos.</p>
+<p class="linea peq" data-cuenta="7*4-26=2">Para tirar del hilo: ¿Cuántos sitios quedan libres? (7 × 4 − 26 = 2 sitios).</p>
+</div>
+</div>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 2 de 4 · El problema del día</span><span>Hoja 2 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 3.º, segundo trimestre</span></div>
+<h2 style="margin-top:0">Rutina 2 · El problema del día (sigue)</h2>
+<div class="caja prob">
+<div class="izq">
+<div class="num">6</div>
+<p class="enun">Un cuaderno cuesta 3 €. El cole compra 9 cuadernos.</p>
+<p class="preg">¿Cuánto paga?</p>
+<p class="peq clase">Tipo: Grupos iguales, con dinero.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">9 grupos</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span><span class="b" style="width:8.7mm">3</span></div>
+<div class="fila"><span class="et">Todo</span><span class="b q" style="width:78.0mm">¿? €</span></div></div>
+<p class="linea" data-cuenta="9*3=27"><b>Cuenta:</b> 9 × 3 = 27. <b>Respuesta:</b> 27 €.</p>
+<p class="linea peq" data-cuenta="30-27=3">Para tirar del hilo: Paga con 30 €. ¿Cuánto sobra? (30 − 27 = 3 €).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">7</div>
+<p class="enun">En el Aula hay 24 sillas. En el porche hay 18 y en el comedor 36.</p>
+<p class="preg">¿Cuántas sillas hay entre los tres sitios?</p>
+<p class="peq clase">Tipo: Juntar tres cantidades.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b q" style="width:78.0mm">¿? sillas</span></div>
+<div class="fila"><span class="et">Partes</span><span class="b" style="width:24.0mm">24</span><span class="b" style="width:18.0mm">18</span><span class="b" style="width:36.0mm">36</span></div></div>
+<p class="linea" data-cuenta="24+18+36=78"><b>Cuenta:</b> 24 + 18 + 36 = 78. <b>Respuesta:</b> 78 sillas.</p>
+<p class="linea peq" data-cuenta="100-78=22">Para tirar del hilo: ¿Cuántas faltan para 100? (100 − 78 = 22 sillas).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">8</div>
+<p class="enun">Hoy han venido 54 vecinos a la plaza. Son 18 más que ayer.</p>
+<p class="preg">¿Cuántos vinieron ayer?</p>
+<p class="peq clase">Tipo: Comparar, con palabras que engañan («más» y se resta).</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Ayer</span><span class="b q" style="width:44.0mm">¿?</span></div>
+<div class="fila"><span class="et">Hoy</span><span class="b" style="width:44.0mm">lo mismo</span><span class="b g" style="width:22.0mm">18 más</span><span class="tot">= 54</span></div></div>
+<p class="linea" data-cuenta="54-18=36;36+18=54"><b>Cuenta:</b> 54 − 18 = 36. <b>Respuesta:</b> 36 vecinos.</p>
+<p class="linea peq">Para tirar del hilo: ¿Qué día vinieron más? Señálalo en las barras: ¿cuál es la barra larga? (la de hoy).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">9</div>
+<p class="enun">Rafa mete 45 magdalenas en cajas de 6.</p>
+<p class="preg">¿Cuántas cajas llenas puede vender? ¿Cuántas magdalenas sobran?</p>
+<p class="peq clase">Tipo: Hacer grupos, con resto: «llenas y sobran».</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:78.0mm">45 magdalenas</span></div>
+<div class="fila"><span class="et">De 6 en 6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b" style="width:10.4mm">6</span><span class="b g" style="width:5.2mm">3</span></div></div>
+<p class="linea" data-cuenta="45=6*7+3;3<6"><b>Cuenta:</b> 45 : 6 = 7 y sobran 3. <b>Respuesta:</b> 7 cajas llenas y sobran 3 magdalenas.</p>
+<p class="linea peq" data-cuenta="6-3=3">Para tirar del hilo: ¿Cuántas más harían falta para otra caja? (6 − 3 = 3 magdalenas).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">10</div>
+<p class="enun">Don Evaristo compra media docena de picos. Quique compra el triple.</p>
+<p class="preg">¿Cuántos picos compra Quique?</p>
+<p class="peq clase">Tipo: Tantas veces más: el triple (media docena son 6).</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Evaristo</span><span class="b" style="width:22mm">6</span></div><div class="fila"><span class="et">Quique</span><span class="b" style="width:22mm">6</span><span class="b" style="width:22mm">6</span><span class="b" style="width:22mm">6</span><span class="tot tq">¿?</span></div></div>
+<p class="linea" data-cuenta="12/2=6;3*6=18"><b>Cuenta:</b> 3 × 6 = 18. <b>Respuesta:</b> 18 picos.</p>
+<p class="linea peq" data-cuenta="6+18=24;2*12=24">Para tirar del hilo: ¿Cuántas docenas compran entre los dos? (6 + 18 = 24 picos: dos docenas).</p>
+</div>
+</div><p class="peq" style="margin-top:2mm">Todos los enunciados tienen tres frases como mucho y menos de 30 palabras, con la pregunta aparte. En cada dibujo, lo que se busca va en un recuadro de trazos con «¿?». Cada problema del día resuelto entre todos suma 5 bombillas de toda la clase en el cartel, si lo usáis.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 2 de 4 · El problema del día</span><span>Hoja 3 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 3.º, segundo trimestre</span></div>
+
+<h1>Rutina 3 · La trampa del día</h1>
+<p class="entradilla"><b>Un papel que puede llevar un error.</b> Lo copias en la pizarra o lo proyectas. La pregunta es siempre la misma: «¿Cuela?». Quien diga que no, tiene que dar el número bueno; un «no» sin número no vale. <b>Tres de los diez papeles están bien</b> (el 3, el 6 y el 10), para que nadie aprenda que nunca cuela: no lo avises.</p>
+<div class="dos" style="gap:3.5mm 3mm">
+<div class="caja tr">
+<div class="tit"><b>1.</b> Tique de la panadería</div>
+<div class="papel"><div>3 barras a 1 € cada una ........ 3 €</div><div>2 bizcochos a 4 € cada uno ..... 6 €</div><div>TOTAL .......................... 9 €</div></div>
+<p class="solu" data-cuenta="3*1=3;2*4=8;3+8=11;3+6=9">No cuela. 2 × 4 = 8, no 6. El total bueno es 3 + 8 = 11 €.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>2.</b> Nota de Rafa en el mostrador</div>
+<div class="papel"><div>Debe 2 € 30 cts.</div><div>Paga con 5 €.</div><div>Vuelta: 3 € 70 cts.</div></div>
+<p class="solu" data-cuenta="500-230=270;230+370!=500;230+270=500">No cuela. En céntimos, 500 − 230 = 270: son 2 € 70 cts. También: de 2 € 30 cts a 5 € van 2 € 70 cts.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>3.</b> Nota de Reme</div>
+<div class="papel"><div>He repartido 28 llaves</div><div>en 4 llaveros iguales:</div><div>7 llaves en cada uno.</div></div>
+<p class="solu" data-cuenta="28/4=7">Cuela: 28 : 4 = 7. Está bien.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>4.</b> Cartel de don Próspero Tachón</div>
+<div class="papel"><div>¡OFERTA!</div><div>6 cajas de 8 ladrillos:</div><div>¡te llevas 56 ladrillos!</div></div>
+<p class="solu" data-cuenta="6*8=48;6*8!=56">No cuela. 6 × 8 = 48 ladrillos, no 56.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>5.</b> Cartel del huerto</div>
+<div class="papel"><div>El huerto mide 6 m de largo</div><div>y 4 m de ancho.</div><div>Valla necesaria: 10 m.</div></div>
+<p class="solu" data-cuenta="6+4+6+4=20;6+4=10">No cuela. El borde entero es 6 + 4 + 6 + 4 = 20 m.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>6.</b> Albarán del camión de Yoli</div>
+<div class="papel"><div>2 cajas de 1 000 folios</div><div>5 paquetes de 100 y 3 de 10</div><div>TOTAL: 2 530 folios</div></div>
+<p class="solu" data-cuenta="2*1000+5*100+3*10=2530">Cuela: 2 000 + 500 + 30 = 2 530. Está bien.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>7.</b> Carta de don Próspero Tachón</div>
+<div class="papel"><div>Te doy 7 sacos</div><div>de 100 ladrillos.</div><div>¡Son más de 1 000!</div></div>
+<p class="solu" data-cuenta="7*100=700;700<1000;1000-700=300">No cuela. 7 × 100 = 700, que es menos de 1 000. Faltan 300.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>8.</b> Nota del comedor</div>
+<div class="papel"><div>Somos 30.</div><div>En cada mesa caben 8.</div><div>Con 3 mesas nos sentamos todos.</div></div>
+<p class="solu" data-cuenta="3*8=24;30-24=6;4*8=32;32>=30">No cuela. 3 × 8 = 24: se quedan 6 de pie. Hacen falta 4 mesas.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>9.</b> Cuaderno de cuentas de un vecino</div>
+<div class="papel"><div>120 − 45 = 85</div><div>Lo compruebo:</div><div>85 + 45 = 120</div></div>
+<p class="solu" data-cuenta="85+45=130;120-45=75;75+45=120">No cuela. 85 + 45 = 130, no 120. La resta buena es 120 − 45 = 75.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>10.</b> Parte de obra de Reme</div>
+<div class="papel"><div>La obra empieza a las 10:40</div><div>y dura 35 minutos.</div><div>Termina a las 11:15.</div></div>
+<p class="solu" data-cuenta="10*60+40+35=11*60+15;20+15=35">Cuela: de 10:40 a 11:00 van 20 minutos, y 15 más son las 11:15.</p>
+</div></div>
+<p class="peq" style="margin-top:3mm">Para cerrar: «¿cómo te has dado cuenta?». Vale hacer la cuenta otra vez, hacerla al revés (la prueba) o ver que el número no puede ser. Cada trampa resuelta entre todos suma 5 bombillas de toda la clase en el cartel, si lo usáis.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 3 de 4 · La trampa del día</span><span>Hoja 4 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 3.º, segundo trimestre</span></div>
+
+<h1>Rutina 4 · Siempre, a veces o nunca</h1>
+<p class="entradilla"><b>Una frase en la pizarra y tres minutos para buscar ejemplos.</b> Cada pareja prueba con tres o cuatro números en el cuaderno y decide: ¿pasa siempre, a veces o nunca? Para decir «a veces» hacen falta dos ejemplos: uno en el que sí y otro en el que no. Para decir «siempre» o «nunca» hay que intentar explicar por qué. Lo que se valora es el ejemplo y la explicación, no acertar el veredicto a la primera.</p>
+<table class="san">
+<tr><th style="width:7mm">N.º</th><th style="width:52mm">Frase para la pizarra</th><th style="width:17mm">Veredicto</th><th>Ejemplos que lo enseñan</th><th style="width:44mm">Para apretar un poco más</th></tr>
+<tr><td class="c"><b>1</b></td><td class="fr">«Si sumo dos números impares, sale un número par.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="3+5=8;7+9=16;11+1=12">3 + 5 = 8; 7 + 9 = 16; 11 + 1 = 12.</td><td>¿Y si sumo tres impares?</td></tr><tr><td class="c"><b>2</b></td><td class="fr">«Si multiplico un número por 5, el resultado acaba en 5.»</td><td class="c"><b>A veces</b></td><td data-cuenta="3*5=15;4*5=20">Sí: 3 × 5 = 15. No: 4 × 5 = 20.</td><td>¿Con qué números acaba en 5 y con cuáles en 0?</td></tr><tr><td class="c"><b>3</b></td><td class="fr">«Los números de la tabla del 4 son pares.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="4*1=4;4*2=8;4*3=12;4*4=16;4*5=20">4, 8, 12, 16, 20… Todos acaban en 0, 2, 4, 6 u 8.</td><td>¿Pasa lo mismo con la tabla del 6? ¿Y con la del 3?</td></tr><tr><td class="c"><b>4</b></td><td class="fr">«Los números de la tabla del 3 son impares.»</td><td class="c"><b>A veces</b></td><td data-cuenta="3*3=9;3*4=12">Sí: 3 × 3 = 9. No: 3 × 4 = 12.</td><td>¿Cuándo sale par?</td></tr><tr><td class="c"><b>5</b></td><td class="fr">«Si multiplico dos números, el resultado es mayor que los dos.»</td><td class="c"><b>A veces</b></td><td data-cuenta="3*4=12;5*1=5;7*0=0">Sí: 3 × 4 = 12. No: 5 × 1 = 5 y 7 × 0 = 0.</td><td>¿Qué números «estropean» la frase?</td></tr><tr><td class="c"><b>6</b></td><td class="fr">«Los números de la tabla del 6 se pueden repartir en 3 montones iguales sin que sobre nada.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="12=4*3;18=6*3;30=10*3;60=20*3">12 son 3 montones de 4; 18, de 6; 30, de 10; 60, de 20.</td><td>¿Y en 2 montones? ¿Y en 4?</td></tr><tr><td class="c"><b>7</b></td><td class="fr">«Al repartir en bolsas de 5, pueden sobrar 5.»</td><td class="c"><b>Nunca</b></td><td data-cuenta="20=5*4+0;23=5*4+3;24=5*4+4;25=5*5+0">Si sobran 5, se llena otra bolsa: 20 en bolsas de 5 son 4 bolsas y sobran 0. Pueden sobrar 0, 1, 2, 3 o 4.</td><td>¿Cuánto puede sobrar como mucho en bolsas de 8?</td></tr><tr><td class="c"><b>8</b></td><td class="fr">«Si multiplico un número por 10, el resultado acaba en 0.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="7*10=70;23*10=230;105*10=1050">7 × 10 = 70; 23 × 10 = 230; 105 × 10 = 1 050.</td><td>¿Y si multiplico por 100?</td></tr><tr><td class="c"><b>9</b></td><td class="fr">«La mitad de un número par es un número par.»</td><td class="c"><b>A veces</b></td><td data-cuenta="8/2=4;6/2=3">Sí: la mitad de 8 es 4. No: la mitad de 6 es 3.</td><td>¿Qué tienen los pares cuya mitad es par?</td></tr><tr><td class="c"><b>10</b></td><td class="fr">«Si sumo un número par y un número impar, sale un número par.»</td><td class="c"><b>Nunca</b></td><td data-cuenta="2+3=5;10+7=17;6+1=7">2 + 3 = 5; 10 + 7 = 17; 6 + 1 = 7. Siempre sale impar.</td><td>¿Y si sumo dos pares?</td></tr>
+</table>
+<div class="caja gris" style="margin-top:3mm">
+<h3>Cómo se ha comprobado cada veredicto</h3>
+<p style="margin:0">Las diez frases se han probado con un programa en todos los números naturales de un tramo amplio (hasta el 99 o más, según la frase), no solo con los ejemplos de la tabla. «Número» quiere decir aquí número natural: 0, 1, 2, 3… Cada tabla va del × 1 al × 10. En 3.º no hay negativos ni decimales.</p>
+</div>
+<div class="caja" style="margin-top:3mm">
+<h3>Qué mirar (es lo que no puede ver ninguna pantalla)</h3>
+<ul style="margin-bottom:0">
+<li>¿Busca ejemplos por su cuenta o espera a que los dé otro?</li>
+<li>¿Prueba también con números «raros» (el 0, el 1, uno grande)?</li>
+<li>¿Explica con sus palabras por qué pasa, aunque le falte vocabulario?</li>
+</ul>
+</div>
+<p class="peq" style="margin-top:2.5mm">Esta rutina da ocasión para el criterio <span class="codigo">3.1</span> (conjeturas) y para el saber <span class="codigo">A.3.8</span>. El juego no la corrige: la valoras tú. Cada frase decidida entre todos suma 5 bombillas de toda la clase en el cartel, si lo usáis.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4 de 4 · Siempre, a veces o nunca</span><span>Hoja 5 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 4.º, primer y segundo trimestre</span></div>
+
+<h1>Rutina 1 · El parte de Reme · 4.º</h1>
+<p class="entradilla"><b>Cinco preguntas de cálculo de cabeza,</b> como en 3.º: las lees tú, dos veces; la clase responde en la pizarrita y la levanta a la de tres. Sin reloj y sin apuntar quién falla. Diez partes con lo de la lista de 4.º de la primera calle: tablas del 7, del 8 y del 9, por 10, por 100 y por 1 000, sumar 99, redondear, multiplicar y dividir. La respuesta va a la derecha.</p>
+<div class="dos" style="gap:2.2mm 3mm">
+<div class="caja parte">
+<h3>Parte n.º 1 · Tabla del 7</h3>
+<ol><li data-cuenta="7*6=42"><div class="f"><span class="pre">La obra dura 6 semanas. ¿Cuántos días son?</span><span class="sol">42</span></div></li><li data-cuenta="49/7=7"><div class="f"><span class="pre">49 días. ¿Cuántas semanas son?</span><span class="sol">7</span></div></li><li data-cuenta="7*8=56"><div class="f"><span class="pre">7 × 8</span><span class="sol">56</span></div></li><li data-cuenta="350+650=1000"><div class="f"><span class="pre">¿Cuánto le falta a 350 para llegar a 1 000?</span><span class="sol">650</span></div></li><li data-cuenta="70*2=140"><div class="f"><span class="pre">El doble de 70.</span><span class="sol">140</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 2 · Tabla del 8</h3>
+<ol><li data-cuenta="8*7=56"><div class="f"><span class="pre">8 × 7</span><span class="sol">56</span></div></li><li data-cuenta="64/8=8"><div class="f"><span class="pre">64 cuadernos y 8 en cada estante. ¿Cuántos estantes?</span><span class="sol">8</span></div></li><li data-cuenta="8*9=72"><div class="f"><span class="pre">8 × 9</span><span class="sol">72</span></div></li><li data-cuenta="300+450=750"><div class="f"><span class="pre">300 + 450</span><span class="sol">750</span></div></li><li data-cuenta="160/2=80"><div class="f"><span class="pre">La mitad de 160.</span><span class="sol">80</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 3 · Tabla del 9</h3>
+<ol><li data-cuenta="9*6=54"><div class="f"><span class="pre">9 × 6</span><span class="sol">54</span></div></li><li data-cuenta="81/9=9"><div class="f"><span class="pre">81 azulejos en filas de 9. ¿Cuántas filas?</span><span class="sol">9</span></div></li><li data-cuenta="9*7=63"><div class="f"><span class="pre">9 × 7</span><span class="sol">63</span></div></li><li data-cuenta="2450+550=3000"><div class="f"><span class="pre">¿Cuánto le falta a 2 450 para llegar a 3 000?</span><span class="sol">550</span></div></li><li data-cuenta="9*50=450"><div class="f"><span class="pre">9 sacos de 50 ladrillos. ¿Cuántos ladrillos?</span><span class="sol">450</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 4 · Por 10, por 100 y por 1 000</h3>
+<ol><li data-cuenta="37*10=370"><div class="f"><span class="pre">37 paquetes de 10 lápices. ¿Cuántos lápices?</span><span class="sol">370</span></div></li><li data-cuenta="24*100=2400"><div class="f"><span class="pre">24 paquetes de 100 folios. ¿Cuántos folios?</span><span class="sol">2 400</span></div></li><li data-cuenta="6*1000=6000"><div class="f"><span class="pre">6 cajas de 1 000 folios. ¿Cuántos folios?</span><span class="sol">6 000</span></div></li><li data-cuenta="6*70=420"><div class="f"><span class="pre">6 cajas de 70 cuadernos. ¿Cuántos cuadernos?</span><span class="sol">420</span></div></li><li data-cuenta="4*300=1200"><div class="f"><span class="pre">4 × 300</span><span class="sol">1 200</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 5 · Sumar y restar 9, 19 y 99</h3>
+<ol><li data-cuenta="47+9=56"><div class="f"><span class="pre">47 + 9</span><span class="sol">56</span></div></li><li data-cuenta="230-19=211"><div class="f"><span class="pre">230 − 19</span><span class="sol">211</span></div></li><li data-cuenta="456+99=555"><div class="f"><span class="pre">456 + 99</span><span class="sol">555</span></div></li><li data-cuenta="820-99=721"><div class="f"><span class="pre">820 − 99</span><span class="sol">721</span></div></li><li data-cuenta="65+19=84"><div class="f"><span class="pre">65 + 19</span><span class="sol">84</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 6 · Redondear</h3>
+<ol><li data-cuenta="50-48=2;48-40=8;2<8"><div class="f"><span class="pre">Redondea 48 a la decena.</span><span class="sol">50</span></div></li><li data-cuenta="400-372=28;372-300=72;28<72"><div class="f"><span class="pre">Redondea 372 a la centena.</span><span class="sol">400</span></div></li><li data-cuenta="5000-4620=380;4620-4000=620;380<620"><div class="f"><span class="pre">Redondea 4 620 al millar.</span><span class="sol">5 000</span></div></li><li data-cuenta="1500-1450=50;1450-1400=50"><div class="f"><span class="pre">Redondea 1 450 a la centena (el 5 sube).</span><span class="sol">1 500</span></div></li><li data-cuenta="2380-2000=380;3000-2380=620;380<620"><div class="f"><span class="pre">¿2 380 está más cerca de 2 000 o de 3 000?</span><span class="sol">2 000</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 7 · Multiplicar de cabeza</h3>
+<ol><li data-cuenta="23*3=69"><div class="f"><span class="pre">23 × 3</span><span class="sol">69</span></div></li><li data-cuenta="42*2=84"><div class="f"><span class="pre">42 × 2</span><span class="sol">84</span></div></li><li data-cuenta="15*4=60"><div class="f"><span class="pre">15 × 4</span><span class="sol">60</span></div></li><li data-cuenta="25*4=100"><div class="f"><span class="pre">4 cajas de 25 rotuladores. ¿Cuántos rotuladores?</span><span class="sol">100</span></div></li><li data-cuenta="12*6=72"><div class="f"><span class="pre">6 docenas de huevos. ¿Cuántos huevos?</span><span class="sol">72</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 8 · Dividir de cabeza</h3>
+<ol><li data-cuenta="84/4=21"><div class="f"><span class="pre">84 molletes en 4 cestas iguales. ¿Cuántos en cada una?</span><span class="sol">21</span></div></li><li data-cuenta="96/3=32"><div class="f"><span class="pre">96 : 3</span><span class="sol">32</span></div></li><li data-cuenta="60/5=12"><div class="f"><span class="pre">60 : 5</span><span class="sol">12</span></div></li><li data-cuenta="72/6=12"><div class="f"><span class="pre">72 huevos en hueveras de 6. ¿Cuántas hueveras?</span><span class="sol">12</span></div></li><li data-cuenta="90/9=10"><div class="f"><span class="pre">90 : 9</span><span class="sol">10</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 9 · Repartos en los que sobra</h3>
+<ol><li data-cuenta="50=6*8+2;2<6"><div class="f"><span class="pre">50 picos en bolsas de 6. ¿Cuántas bolsas llenas?</span><span class="sol">8</span></div></li><li data-cuenta="50-6*8=2"><div class="f"><span class="pre">¿Y cuántos picos sobran?</span><span class="sol">2</span></div></li><li data-cuenta="47=5*9+2;2<5"><div class="f"><span class="pre">47 lápices en botes de 5. ¿Cuántos botes llenos?</span><span class="sol">9</span></div></li><li data-cuenta="47-5*9=2"><div class="f"><span class="pre">¿Y cuántos lápices sobran?</span><span class="sol">2</span></div></li><li data-cuenta="55=20*2+15;15<20;2+1=3"><div class="f"><span class="pre">55 alumnos y microbuses de 20. ¿Cuántos microbuses hacen falta para que vayan todos?</span><span class="sol">3</span></div></li></ol>
+</div>
+<div class="caja parte">
+<h3>Parte n.º 10 · Todo mezclado</h3>
+<ol><li data-cuenta="7*9=63"><div class="f"><span class="pre">7 × 9</span><span class="sol">63</span></div></li><li data-cuenta="56/8=7"><div class="f"><span class="pre">56 : 8</span><span class="sol">7</span></div></li><li data-cuenta="375+625=1000"><div class="f"><span class="pre">¿Cuánto le falta a 375 para llegar a 1 000?</span><span class="sol">625</span></div></li><li data-cuenta="5*200=1000"><div class="f"><span class="pre">5 × 200</span><span class="sol">1 000</span></div></li><li data-cuenta="25*3=75"><div class="f"><span class="pre">El triple de 25.</span><span class="sol">75</span></div></li></ol>
+</div>
+</div>
+<p class="peq" style="margin-top:2mm">Para alargar un parte: pide que alguien cuente cómo lo ha pensado («456 + 99: he sumado 100 y he quitado 1»). Cada parte terminado suma 5 bombillas de toda la clase en el cartel, si lo usáis.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4.º · 1 de 4 · El parte de Reme</span><span>Hoja 6 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 4.º, primer y segundo trimestre</span></div>
+
+<h1>Rutina 2 · El problema del día · 4.º</h1>
+<p class="entradilla"><b>Igual que en 3.º:</b> qué sabemos, qué nos preguntan, las barras, la cuenta y la respuesta con su unidad. No se dice qué operación es. En 4.º hay más problemas de dos pasos y del dato escondido, mezclados con los de un paso. <b>Una vez por semana, por equipos de cuatro.</b></p>
+<div class="caja prob">
+<div class="izq">
+<div class="num">1</div>
+<p class="enun">En la biblioteca del cole había 340 libros. Se prestan 125 y se devuelven 60.</p>
+<p class="preg">¿Cuántos libros hay ahora?</p>
+<p class="peq clase">Tipo: Dos pasos: quitar y después juntar.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Había</span><span class="b" style="width:49.3mm">215</span><span class="b g" style="width:28.7mm">125 prestados</span></div><div class="fila"><span class="et">Ahora</span><span class="b" style="width:49.3mm">215</span><span class="b g" style="width:13.8mm">60</span><span class="tot tq">¿?</span></div></div>
+<p class="linea" data-cuenta="340-125=215;215+60=275"><b>Cuenta:</b> 340 − 125 = 215; 215 + 60 = 275. <b>Respuesta:</b> 275 libros.</p>
+<p class="linea peq" data-cuenta="125-60=65">Para tirar del hilo: ¿Cuántos libros faltan por devolver? (125 − 60 = 65 libros).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">2</div>
+<p class="enun">La clase ha ganado 85 € con el teatro. Ahora tiene 240 €.</p>
+<p class="preg">¿Cuánto dinero tenía antes?</p>
+<p class="peq clase">Tipo: Dato escondido: se sabe el cambio y cómo acaba.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Ahora</span><span class="b q" style="width:42.6mm">¿? antes</span><span class="b g" style="width:23.4mm">85 ganados</span><span class="tot" style="white-space:nowrap">= 240 €</span></div></div>
+<p class="linea" data-cuenta="240-85=155;155+85=240"><b>Cuenta:</b> 240 − 85 = 155. <b>Respuesta:</b> 155 €.</p>
+<p class="linea peq" data-cuenta="240-100=140">Para tirar del hilo: ¿Y si hubieran ganado 100 €? (240 − 100 = 140 €).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">3</div>
+<p class="enun">Yoli prepara 12 paquetes de 250 folios para el cole.</p>
+<p class="preg">¿Cuántos folios son?</p>
+<p class="peq clase">Tipo: Grupos iguales: multiplicar por dos cifras.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">1 paquete</span><span class="b" style="width:19.5mm">250</span></div><div class="fila"><span class="et">Los 12</span><span class="b q" style="width:78mm">¿? folios</span></div></div>
+<p class="linea" data-cuenta="250*12=3000;250*10+250*2=3000"><b>Cuenta:</b> 250 × 12 = 2 500 + 500 = 3 000. <b>Respuesta:</b> 3 000 folios.</p>
+<p class="linea peq" data-cuenta="5000/250=20">Para tirar del hilo: ¿Cuántos paquetes harían falta para 5 000 folios? (5 000 : 250 = 20).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">4</div>
+<p class="enun">Van de excursión 56 alumnos y 5 maestras. Los microbuses tienen 20 plazas.</p>
+<p class="preg">¿Cuántos microbuses hacen falta para que vayan todos?</p>
+<p class="peq clase">Tipo: Dos pasos: juntar y hacer grupos, con resto.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todos</span><span class="b" style="width:52.4mm">56 alumnos</span><span class="b g" style="width:4.7mm">5</span></div><div class="fila"><span class="et">De 20 en 20</span><span class="b" style="width:19mm">20</span><span class="b" style="width:19mm">20</span><span class="b" style="width:19mm">20</span><span class="tot" style="white-space:nowrap">y sobra 1</span></div></div>
+<p class="linea" data-cuenta="56+5=61;61=20*3+1;1<20;3+1=4"><b>Cuenta:</b> 56 + 5 = 61; 61 : 20 = 3 y sobra 1 → hace falta otro. <b>Respuesta:</b> 4 microbuses.</p>
+<p class="linea peq" data-cuenta="4*20-61=19">Para tirar del hilo: ¿Cuántas plazas quedan libres? (4 × 20 − 61 = 19).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">5</div>
+<p class="enun">Hoy Rafa ha vendido 85 molletes. Son 30 más que ayer.</p>
+<p class="preg">¿Cuántos vendió ayer?</p>
+<p class="peq clase">Tipo: Comparar, con el dato escondido.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Ayer</span><span class="b q" style="width:42.7mm">¿?</span></div><div class="fila"><span class="et">Hoy</span><span class="b" style="width:42.7mm">lo mismo</span><span class="b g" style="width:23.3mm">30 más</span><span class="tot" style="white-space:nowrap">= 85</span></div></div>
+<p class="linea" data-cuenta="85-30=55;55+30=85"><b>Cuenta:</b> 85 − 30 = 55. <b>Respuesta:</b> 55 molletes.</p>
+<p class="linea peq" data-cuenta="85+55=140">Para tirar del hilo: ¿Qué día vendió más? ¿Cuál es la barra larga? (hoy; entre los dos, 85 + 55 = 140).</p>
+</div>
+</div>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4.º · 2 de 4 · El problema del día</span><span>Hoja 7 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 4.º, primer y segundo trimestre</span></div>
+<h2 style="margin-top:0">Rutina 2 · El problema del día · 4.º (sigue)</h2>
+<div class="caja prob">
+<div class="izq">
+<div class="num">6</div>
+<p class="enun">Reme reparte 824 picos en 4 sacos iguales.</p>
+<p class="preg">¿Cuántos picos van en cada saco?</p>
+<p class="peq clase">Tipo: Repartir a partes iguales, con un cero en el resultado.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:78mm">824 picos</span></div><div class="fila"><span class="et">4 partes</span><span class="b q suelta" style="width:18.6mm">¿?</span><span class="b q suelta" style="width:18.6mm;margin-left:1mm">¿?</span><span class="b q suelta" style="width:18.6mm;margin-left:1mm">¿?</span><span class="b q suelta" style="width:18.6mm;margin-left:1mm">¿?</span></div></div>
+<p class="linea" data-cuenta="824/4=206;206*4=824"><b>Cuenta:</b> 824 : 4 = 206. <b>Respuesta:</b> 206 picos.</p>
+<p class="linea peq" data-cuenta="824/8=103">Para tirar del hilo: ¿Y en 8 sacos? (824 : 8 = 103 picos).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">7</div>
+<p class="enun">Un cuaderno cuesta 3 € y un rotulador, 2 €. El cole compra 15 cuadernos y 15 rotuladores.</p>
+<p class="preg">¿Cuánto paga?</p>
+<p class="peq clase">Tipo: Dos pasos, con dinero.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">1 lote</span><span class="b" style="width:15.6mm">3 €</span><span class="b g" style="width:10.4mm">2 €</span></div><div class="fila"><span class="et">15 lotes</span><span class="b q" style="width:78mm">¿? €</span></div></div>
+<p class="linea" data-cuenta="3+2=5;15*5=75"><b>Cuenta:</b> 3 + 2 = 5; 15 × 5 = 75. <b>Respuesta:</b> 75 €.</p>
+<p class="linea peq" data-cuenta="15*3+15*2=75;15*3=45;15*2=30">Para tirar del hilo: ¿Sale lo mismo de otra forma? (15 × 3 + 15 × 2 = 45 + 30 = 75 €).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">8</div>
+<p class="enun">En el almacén había 6 000 folios. En 8 semanas se han gastado 2 475.</p>
+<p class="preg">¿Cuántos folios quedan?</p>
+<p class="peq clase">Tipo: Quitar, con ceros, y un dato que sobra.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Todo</span><span class="b" style="width:78mm">6 000 folios</span></div><div class="fila"><span class="et">Partes</span><span class="b antes" style="width:32.2mm">2 475</span><span class="b q suelta" style="width:45.8mm">¿?</span></div></div>
+<p class="linea" data-cuenta="6000-2475=3525;3525+2475=6000"><b>Cuenta:</b> 6 000 − 2 475 = 3 525. <b>Respuesta:</b> 3 525 folios.</p>
+<p class="linea peq">Para tirar del hilo: ¿Qué dato no hacía falta? (las 8 semanas).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">9</div>
+<p class="enun">Quique ha dado 72 saltos. Son el triple de los que ha dado Céntimo.</p>
+<p class="preg">¿Cuántos saltos ha dado Céntimo?</p>
+<p class="peq clase">Tipo: Tantas veces, al revés: se sabe el triple.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Quique</span><span class="b" style="width:20mm">24</span><span class="b" style="width:20mm">24</span><span class="b" style="width:20mm">24</span><span class="tot" style="white-space:nowrap">= 72</span></div><div class="fila"><span class="et">Céntimo</span><span class="b q" style="width:20mm">¿?</span></div></div>
+<p class="linea" data-cuenta="72/3=24;24*3=72"><b>Cuenta:</b> 72 : 3 = 24. <b>Respuesta:</b> 24 saltos.</p>
+<p class="linea peq" data-cuenta="72+24=96">Para tirar del hilo: ¿Cuántos saltos entre los dos? (72 + 24 = 96).</p>
+</div>
+</div>
+<div class="caja prob">
+<div class="izq">
+<div class="num">10</div>
+<p class="enun">El mes pasado la fuente del cole gastó 1 250 litros de agua. Este mes ha gastado 875.</p>
+<p class="preg">¿Cuántos litros menos ha gastado este mes?</p>
+<p class="peq clase">Tipo: Comparar: cuánto menos.</p>
+</div>
+<div class="der">
+<div class="barras"><div class="fila"><span class="et">Pasado</span><span class="b" style="width:78mm">1 250 litros</span></div><div class="fila"><span class="et">Este mes</span><span class="b" style="width:54.6mm">875</span><span class="b q" style="width:23.4mm">¿?</span></div></div>
+<p class="linea" data-cuenta="1250-875=375;875+375=1250"><b>Cuenta:</b> 1 250 − 875 = 375. <b>Respuesta:</b> 375 litros menos.</p>
+<p class="linea peq" data-cuenta="875-100=775">Para tirar del hilo: ¿Y si el mes que viene gasta 100 litros menos que este? (875 − 100 = 775 litros).</p>
+</div>
+</div>
+<p class="peq" style="margin-top:2mm">Todos los enunciados tienen tres frases como mucho y menos de 30 palabras, con la pregunta aparte. Lo que se busca va en un recuadro de trazos con «¿?».</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4.º · 2 de 4 · El problema del día</span><span>Hoja 8 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 4.º, primer y segundo trimestre</span></div>
+
+<h1>Rutina 3 · La trampa del día · 4.º</h1>
+<p class="entradilla"><b>Un papel que puede llevar un error.</b> «¿Cuela?»: quien diga que no, tiene que dar el número bueno. <b>Tres de los diez están bien</b> (el 2, el 6 y el 9), para que nadie aprenda que nunca cuela: no lo avises. En 4.º se comprueba también con la prueba de la división y estimando.</p>
+<div class="dos" style="gap:3.5mm 3mm">
+<div class="caja tr">
+<div class="tit"><b>1.</b> Tique de la papelería</div>
+<div class="papel"><div>4 cuadernos a 3 € ...... 12 €</div><div>3 rotuladores a 2 € ..... 5 €</div><div>TOTAL .................. 17 €</div></div>
+<p class="solu" data-cuenta="4*3=12;3*2=6;12+6=18;12+5=17">No cuela. 3 × 2 = 6, no 5. El total bueno es 12 + 6 = 18 €.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>2.</b> Nota de Yoli</div>
+<div class="papel"><div>Han llegado 4 620 folios.</div><div>Redondeado al millar:</div><div>unos 5 000 folios.</div></div>
+<p class="solu" data-cuenta="5000-4620=380;4620-4000=620;380<620">Cuela: 4 620 está más cerca de 5 000 que de 4 000.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>3.</b> Cartel de don Próspero Tachón</div>
+<div class="papel"><div>¡OFERTA!</div><div>8 sacos de 250 ladrillos:</div><div>¡1 750 ladrillos!</div></div>
+<p class="solu" data-cuenta="8*250=2000;8*250!=1750">No cuela. 8 × 250 = 2 000 ladrillos.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>4.</b> Carta de don Próspero Tachón</div>
+<div class="papel"><div>50 picos entre 6 bolsas:</div><div>8 en cada bolsa</div><div>y sobran 4.</div></div>
+<p class="solu" data-cuenta="8*6+2=50;8*6+4=52;2<6">No cuela. 8 × 6 + 4 = 52. Sobran 2: 8 × 6 + 2 = 50.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>5.</b> Pizarra de Reme</div>
+<div class="papel"><div>456 + 99 = 545</div></div>
+<p class="solu" data-cuenta="456+99=555;456+100-1=555">No cuela. 456 + 100 − 1 = 555.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>6.</b> Cuaderno de cuentas de un vecino</div>
+<div class="papel"><div>6 000 − 2 475 = 3 525</div><div>Lo compruebo:</div><div>3 525 + 2 475 = 6 000</div></div>
+<p class="solu" data-cuenta="6000-2475=3525;3525+2475=6000">Cuela: la prueba da 6 000. Está bien.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>7.</b> Nota del comedor</div>
+<div class="papel"><div>Somos 61.</div><div>En cada mesa caben 8.</div><div>Con 7 mesas nos sentamos todos.</div></div>
+<p class="solu" data-cuenta="7*8=56;61-56=5;8*8=64;64>=61">No cuela. 7 × 8 = 56: se quedan 5 de pie. Hacen falta 8 mesas.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>8.</b> Horario de la excursión</div>
+<div class="papel"><div>Salimos a las 9:45.</div><div>Dura 1 hora y 25 minutos.</div><div>Llegamos a las 11:00.</div></div>
+<p class="solu" data-cuenta="9*60+45+85=11*60+10">No cuela. De 9:45 a 10:45 va una hora, y 25 minutos más son las 11:10.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>9.</b> Tique estimado de la caseta</div>
+<div class="papel"><div>195 + 310 + 498</div><div>es más o menos 1 000.</div></div>
+<p class="solu" data-cuenta="200+300+500=1000;195+310+498=1003">Cuela: 200 + 300 + 500 = 1 000, y la cuenta exacta da 1 003.</p>
+</div>
+<div class="caja tr">
+<div class="tit"><b>10.</b> Folleto de don Próspero Tachón</div>
+<div class="papel"><div>El aparcamiento dará</div><div>1 500 € cada semana.</div><div>¡En 4 semanas, 5 000 €!</div></div>
+<p class="solu" data-cuenta="4*1500=6000;4*1500!=5000">No cuela. 4 × 1 500 = 6 000 €. Y lo hace a sabiendas: ¡se queda con 1 000!</p>
+</div>
+</div>
+<p class="peq" style="margin-top:3mm">Para cerrar: «¿cómo te has dado cuenta?». Vale hacer la cuenta otra vez, hacerla al revés (la prueba), estimar o ver que el número no puede ser. Da ocasión para el criterio <span class="codigo">2.3</span> de 4.º (comprobar la solución), que el juego solo ve a medias.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4.º · 3 de 4 · La trampa del día</span><span>Hoja 9 de 10</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · 4.º, primer y segundo trimestre</span></div>
+
+<h1>Rutina 4 · Siempre, a veces o nunca · 4.º</h1>
+<p class="entradilla"><b>Una frase en la pizarra y tres minutos para buscar ejemplos.</b> Cada pareja prueba con tres o cuatro números y decide. Para decir «a veces» hacen falta dos ejemplos: uno en el que sí y otro en el que no. Para «siempre» o «nunca» hay que intentar explicar por qué. En 4.º se pide además la explicación por escrito, con una frase.</p>
+<table class="san">
+<tr><th style="width:7mm">N.º</th><th style="width:52mm">Frase para la pizarra</th><th style="width:17mm">Veredicto</th><th>Ejemplos que lo enseñan</th><th style="width:44mm">Para apretar un poco más</th></tr>
+<tr><td class="c"><b>1</b></td><td class="fr">«Si sumo dos números pares, sale un número par.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="2+4=6;10+8=18;14+6=20">2 + 4 = 6; 10 + 8 = 18; 14 + 6 = 20.</td><td>¿Y si sumo tres pares?</td></tr><tr><td class="c"><b>2</b></td><td class="fr">«Si multiplico dos números impares, sale un número impar.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="3*5=15;7*9=63;11*3=33">3 × 5 = 15; 7 × 9 = 63; 11 × 3 = 33.</td><td>¿Y si uno de los dos es par?</td></tr><tr><td class="c"><b>3</b></td><td class="fr">«Al repartir en grupos de 4, pueden sobrar 4.»</td><td class="c"><b>Nunca</b></td><td data-cuenta="24=4*6+0;27=4*6+3;28=4*7+0">Si sobran 4, se hace otro grupo: 28 son 7 grupos y sobran 0. Pueden sobrar 0, 1, 2 o 3.</td><td>¿Cuánto puede sobrar como mucho en grupos de 9?</td></tr><tr><td class="c"><b>4</b></td><td class="fr">«Un número que acaba en 0 se puede repartir en 5 montones iguales sin que sobre nada.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="30=5*6;70=5*14;250=5*50">30 son 5 montones de 6; 70, de 14; 250, de 50.</td><td>¿Y un número que acaba en 5?</td></tr><tr><td class="c"><b>5</b></td><td class="fr">«Si sumo 99 a un número, la cifra de las unidades baja 1.»</td><td class="c"><b>A veces</b></td><td data-cuenta="456+99=555;450+99=549">Sí: 456 + 99 = 555. No: 450 + 99 = 549.</td><td>¿Con qué números no pasa?</td></tr><tr><td class="c"><b>6</b></td><td class="fr">«Al redondear a la centena, el número se hace más grande.»</td><td class="c"><b>A veces</b></td><td data-cuenta="400-372=28;372-300=72;340-300=40">Sí: 372 → 400. No: 340 → 300, y 300 se queda en 300.</td><td>¿Cuándo baja y cuándo se queda igual?</td></tr><tr><td class="c"><b>7</b></td><td class="fr">«Un número de cuatro cifras es mayor que uno de tres cifras.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="1000>999;1000-999=1">El más pequeño de cuatro cifras, 1 000, es mayor que el mayor de tres, 999.</td><td>¿Y uno de tres cifras es mayor que uno de dos?</td></tr><tr><td class="c"><b>8</b></td><td class="fr">«Si multiplico dos números de dos cifras, sale un número de cuatro cifras.»</td><td class="c"><b>A veces</b></td><td data-cuenta="10*10=100;50*50=2500">No: 10 × 10 = 100. Sí: 50 × 50 = 2 500.</td><td>¿Cuál es el resultado más grande que puede salir?</td></tr><tr><td class="c"><b>9</b></td><td class="fr">«Las cifras de los números de la tabla del 9 suman 9.»</td><td class="c"><b>Siempre</b></td><td data-cuenta="9*2=18;1+8=9;9*7=63;6+3=9;9*10=90">18: 1 + 8 = 9; 63: 6 + 3 = 9; 90: 9 + 0 = 9.</td><td>¿Y en la tabla del 3, las cifras qué suman?</td></tr><tr><td class="c"><b>10</b></td><td class="fr">«Si a un número le quito otro, el resultado es más pequeño que el primero.»</td><td class="c"><b>A veces</b></td><td data-cuenta="50-20=30;30<50;50-0=50">Sí: 50 − 20 = 30. No: 50 − 0 = 50.</td><td>¿Qué número «estropea» la frase?</td></tr>
+</table>
+<div class="caja gris" style="margin-top:3mm">
+<h3>Cómo se ha comprobado cada veredicto</h3>
+<p style="margin:0">Las diez frases se han probado con un programa en todos los números naturales del 0 al 999 (los de dos cifras, todas las parejas del 10 al 99; la tabla del 9, del × 1 al × 10). «Número» quiere decir número natural: 0, 1, 2, 3… En 4.º tampoco hay negativos ni decimales.</p>
+</div>
+<p class="peq" style="margin-top:2.5mm">Da ocasión para el criterio <span class="codigo">3.1</span> (conjeturas, «argumentando conclusiones» en 4.º) y para el saber <span class="codigo">A.3.8</span>. El juego no la corrige: la valoras tú.</p>
+</div>
+<div class="pie"><span>Rutinas de pizarra · 4.º · 4 de 4 · Siempre, a veces o nunca</span><span>Hoja 10 de 10</span></div>
+</section>
+</body>
+</html>

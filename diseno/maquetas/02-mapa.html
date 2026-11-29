@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 02 · El mapa de la calle en plena jornada · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Jornada de Vera («Lince 7»), minuto 2: acaba de comprar el Huerto. Le quedan 40 ladrillos. -->
+<main class="pantalla mapa">
+
+  <!-- BARRA DE ARRIBA -->
+  <header class="barra">
+    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="titulo">Lince 7</span></div>
+    <div class="contador"><span class="rotulo">Ladrillos</span><span class="valor"><i class="ico ladrillo"></i>40</span></div>
+    <div class="contador"><span class="rotulo">Chispas</span><span class="valor"><i class="ico chispa"></i>0 de 6</span></div>
+    <div class="contador"><span class="rotulo">Estrellas</span><span class="valor"><i class="ico estrella"></i>4</span></div>
+    <div class="contador campana">
+      <span class="rotulo">Campana de la jornada</span>
+      <div class="barra-obra" role="img" aria-label="La campana de la jornada acaba de empezar a llenarse"><i style="width:8%"></i></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+    <a class="boton" href="09-talleres.html">Talleres <kbd>T</kbd></a>
+    <a class="boton" href="11-libreta.html">Mi libreta <kbd>L</kbd></a>
+  </header>
+
+  <!-- CENTRO: EL MAPA. Una lámina en tres cuartos con los solares fijos, que son rombos
+       como la base de cada edificio (arte/GUIA-DE-ESTILO.md). Encima de cada lugar, una sola
+       placa: su nombre, su estado con palabra y un dato (precio, reloj o vecinos). Lo demás va
+       en el panel del lugar pulsado. Dónde cae cada solar lo fija la lámina de verdad. -->
+  <section class="mapa-zona" aria-label="La calle del Colegio">
+
+    <!-- Fila del fondo: el cole y lo suyo -->
+    <a class="solar abierto atras s1" href="09-talleres.html">
+      <span class="placa"><span class="nombre">Talleres de tarde</span><span class="linea"><span class="chip lleno">ABIERTO</span></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>edificio</span></span><i class="rombo"></i></span>
+    </a>
+    <a class="solar con-llave atras s3" href="?estado=2" data-elegido="2">
+      <span class="placa"><span class="nombre">Aula</span><span class="linea"><span class="chip">CON LLAVE</span></span><span class="linea"><i class="ico ladrillo"></i><b>100</b></span><span class="linea">Te faltan 60</span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>puesto: toldo y mesa</span></span><i class="rombo"></i></span>
+      <span class="aqui" data-estados="2">Lince 7</span>
+    </a>
+    <div class="solar abierto doble cole atras s5">
+      <span class="placa"><span class="nombre">Colegio La Llave Maestra</span><span class="linea"><span class="chip lleno">NIVEL 1</span> Placa: <b>10 vecinos</b></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>el cole, a color (nivel 1)</span></span><i class="rombo"></i></span>
+    </div>
+    <a class="solar abierto atras s9" href="?estado=1">
+      <span class="placa"><span class="nombre">Conserjería de Reme</span><span class="linea"><span class="chip lleno">ABIERTO</span></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>Reme</span></span><i class="rombo"></i></span>
+    </a>
+    <a class="solar en-obras atras s11" href="?estado=1" data-elegido="1">
+      <span class="placa"><span class="nombre">Huerto</span><span class="linea"><span class="chip acento">EN OBRAS</span> <b>24 min</b></span><span class="barra-obra"><i style="width:0%"></i></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>andamio</span></span><i class="rombo"></i><span class="ilus fig chica gato-obra" title="Céntimo, dormido en la obra que más prisa corre"></span></span>
+      <span class="aqui" data-estados="1">Lince 7</span>
+    </a>
+
+    <!-- La calle: el farol, los arreglos del cole con su precio, los vecinos, el gato y el buzón -->
+    <div class="calle">
+      <div class="pieza farol">
+        <span class="negrita">Farol de Reme</span>
+        <span class="fila"><i class="ico chispa hueca"></i><i class="ico chispa hueca"></i><i class="ico chispa hueca"></i><i class="ico chispa hueca"></i><i class="ico chispa hueca"></i><i class="ico chispa hueca"></i></span>
+        <span>0 de 6</span>
+      </div>
+      <div class="pieza arreglos">
+        <span class="fila centro"><span class="negrita">Arreglos del cole</span><span class="chip">CON LLAVE</span></span>
+        <span class="fila">
+          <a class="boton arreglo" href="?estado=1"><span>Fuente</span><span><i class="ico ladrillo"></i>40</span></a>
+          <a class="boton arreglo" href="?estado=1"><span>Porche</span><span><i class="ico ladrillo"></i>50</span></a>
+          <a class="boton arreglo" href="?estado=1"><span>Albero</span><span><i class="ico ladrillo"></i>80</span></a>
+          <a class="boton arreglo" href="?estado=1"><span>Naranjos</span><span><i class="ico ladrillo"></i>100</span></a>
+        </span>
+      </div>
+      <div class="pieza crece vecinos"><span class="ilus tira"><span>vecinos</span></span></div>
+      <a class="pieza" href="?estado=1"><span class="negrita">Buzón</span><span>Sin cartas</span></a>
+    </div>
+
+    <!-- Fila de delante, medio solar corrida: las tiendas y la plaza -->
+    <a class="solar abierto delante s2" href="?estado=3" data-elegido="3">
+      <span class="placa"><span class="nombre">Panadería</span><span class="linea"><span class="chip lleno">ABIERTO</span></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>Rafa</span></span><i class="rombo"></i></span>
+      <span class="aqui" data-estados="3">Lince 7</span>
+    </a>
+    <a class="solar abierto delante s4" href="?estado=1">
+      <span class="placa"><span class="nombre">Papelería</span><span class="linea"><span class="chip lleno">ABIERTO</span></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>Yoli</span></span><i class="rombo"></i></span>
+    </a>
+    <a class="solar abierto delante s6" href="05-pedido-tablon.html">
+      <span class="placa"><span class="nombre">Tablón de la plaza</span><span class="linea"><b>3 pedidos</b></span></span>
+      <span class="escena-solar"><span class="ilus casa"><span>tablón</span></span><i class="rombo"></i></span>
+    </a>
+    <a class="solar dormido delante s8" href="?estado=4" data-elegido="4">
+      <span class="placa"><span class="nombre">Solar libre de la plaza</span><span class="linea"><span class="chip raya">DORMIDO</span></span></span>
+      <span class="escena-solar"><span class="ilus casa dormida"><span>solar vacío</span></span><i class="rombo"></i></span>
+      <span class="aqui" data-estados="4">Lince 7</span>
+    </a>
+    <div class="solar dormido delante s10">
+      <span class="placa"><span class="nombre">Frutería</span><span class="linea"><span class="chip raya">DORMIDO</span></span><span class="linea">Plaza del Mercado</span></span>
+      <span class="escena-solar"><span class="ilus casa dormida"><span>persiana bajada</span></span><i class="rombo"></i></span>
+    </div>
+
+    <!-- Quien tiene algo que ofrecer lleva un bocadillo, y se pulsa -->
+    <a class="bocadillo pulsable sobre-celda" href="03-turno-bandejas.html"><span class="quien">Rafa</span>¿Me echas una mano?</a>
+  </section>
+
+  <!-- COLUMNA DERECHA: «LO SIGUIENTE» Y EL PANEL DEL LUGAR PULSADO -->
+  <aside class="columna">
+    <section class="caja siguiente pila">
+      <h2>Lo siguiente</h2>
+      <a class="boton ancho izquierda" href="03-turno-bandejas.html"><span>Échale una mano a Rafa<small>Panadería · turno de 5 clientes</small></span><kbd>1</kbd></a>
+      <a class="boton ancho izquierda" href="05-pedido-tablon.html"><span>Mira el tablón de la plaza<small>3 pedidos, con su premio</small></span><kbd>2</kbd></a>
+      <a class="boton ancho izquierda" href="06-ronda-obra.html"><span>Échale una mano a Reme<small>Ronda de obra para el Huerto</small></span><kbd>3</kbd></a>
+    </section>
+
+    <!-- Estado 1: el Huerto, recién comprado y en obras -->
+    <section class="caja blanca fuerte panel" data-estados="1">
+      <div class="fila entre"><h2>Huerto</h2><a class="boton" href="?estado=1">Cerrar <kbd>Esc</kbd></a></div>
+      <p class="texto"><span class="chip acento">EN OBRAS</span> Quedan <b>24 minutos</b>.</p>
+      <div class="barra-obra"><i style="width:0%"></i></div>
+      <a class="boton ancho izquierda" href="?estado=1"><span>Lo calculo yo: las lechugas<small>Si aciertas: 2 minutos menos de obra</small></span><kbd>C</kbd></a>
+      <a class="boton ancho izquierda" href="06-ronda-obra.html"><span>Échale una mano a Reme<small>5 cuentas rápidas: 1 chispa cada una</small></span><kbd>R</kbd></a>
+    </section>
+
+    <!-- Estado 2: el Aula, con llave pero sin ladrillos bastantes -->
+    <section class="caja blanca fuerte panel" data-estados="2">
+      <div class="fila entre"><h2>Aula</h2><a class="boton" href="?estado=1">Cerrar <kbd>Esc</kbd></a></div>
+      <p class="texto"><span class="chip">CON LLAVE</span> En el puesto ya se despacha, a media caja.</p>
+      <span class="boton ancho izquierda no-se-puede" aria-disabled="true"><span>Construir · 100 ladrillos · 24 min<small>Te faltan 60 ladrillos. La cuadrilla está en el Huerto.</small></span></span>
+      <a class="boton ancho izquierda" href="10-tanda.html"><span>Echar una mano en el puesto<small>Turno del Aula: elige un cartel de la puerta</small></span><kbd>Intro</kbd></a>
+    </section>
+
+    <!-- Estado 3: la Panadería, abierta -->
+    <section class="caja blanca fuerte panel" data-estados="3">
+      <div class="fila entre"><h2>Panadería</h2><a class="boton" href="?estado=1">Cerrar <kbd>Esc</kbd></a></div>
+      <p class="texto"><span class="chip lleno">ABIERTO · NIVEL 1</span> Caja del turno: 50 ladrillos. Deja 10 cada noche.</p>
+      <a class="boton principal ancho" href="03-turno-bandejas.html">Echar una mano <kbd>Intro</kbd></a>
+      <span class="boton ancho izquierda no-se-puede" aria-disabled="true"><span>Mejorar: el horno nuevo · 300 ladrillos · 60 min<small>Su llave llega dentro de 3 semanas.</small></span></span>
+    </section>
+
+    <!-- Estado 4: un solar dormido -->
+    <section class="caja blanca fuerte panel" data-estados="4">
+      <div class="fila entre"><h2>Solar libre de la plaza</h2><a class="boton" href="?estado=1">Cerrar <kbd>Esc</kbd></a></div>
+      <p class="texto"><span class="chip raya">DORMIDO</span> Se abre con el cole en nivel 2. Cabrá una de tres cosas: quiosco, petanca o templete.</p>
+      <p class="texto">El nivel 2 pide 5 estrellas y 2 arreglos. Su llave llega la semana que viene.</p>
+      <p class="bocadillo"><span class="quien">Reme</span>Te faltan una estrella y un arreglo.</p>
+    </section>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 02 · El mapa de la calle en plena jornada. Esta tira no es parte del juego. Pulsa un solar para ver su panel. Los solares van donde los ponga la lámina de la calle: aquí, en dos filas y en sitios provisionales.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="01-portada.html">← Anterior</a>
+  <a href="03-turno-bandejas.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Huerto en obras</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Aula con llave</a>
+  <a data-e="3" href="?estado=3">Estado 3 · Panadería abierta</a>
+  <a data-e="4" href="?estado=4">Estado 4 · Solar dormido</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>
