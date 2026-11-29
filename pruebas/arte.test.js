@@ -386,43 +386,43 @@ describe('4 · Lo generado está al día', () => {
   });
 });
 
-describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
-  // Copia lo que usan las herramientas (catálogo, zona de arte y programas) y las ejecuta allí.
-  function copia() {
-    const dir = mkdtempSync(path.join(tmpdir(), 'matemopolis-arte-'));
-    for (const carpeta of ['datos', 'arte', 'herramientas']) cpSync(path.join(raiz, carpeta), path.join(dir, carpeta), { recursive: true });
-    // Las pruebas de este grupo parten del lote 0 recién escrito, sin subir, sin lanzar y sin ninguna imagen
-    // entregada, esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube, se lanza y se integra).
-    const ruta = path.join(dir, 'datos', 'arte.json');
-    const arte = JSON.parse(readFileSync(ruta, 'utf8'));
-    // Lo mismo con los lotes de la calle: en la copia vuelven a estar sin subir, sin lanzar y sin nada entregado.
-    for (const lote of Object.values(arte._lotes)) {
-      delete lote.subido;
-      lote.estado = 'listo para lanzar';
-      lote.issue = null;
-    }
-    for (const [id, e] of Object.entries(arte)) {
-      if (id.startsWith('_')) continue;
-      if (e.lote !== 0 && e.estado === 'pendiente-del-estilo') continue;
-      e.estado = 'lista-para-encargar';
-      for (const campo of ['ronda', 'medida', 'avisos', 'nota_revision', 'firmas_integradas']) delete e[campo];
-    }
-    writeFileSync(ruta, JSON.stringify(arte, null, 2) + '\n');
-    // Tampoco quedan en la copia las imágenes ya integradas ni lo que hubiera en la entrega o en las referencias.
-    const vaciar = (carpeta, quitar) => {
-      const donde = path.join(dir, 'arte', carpeta);
-      if (!existsSync(donde)) return;
-      for (const nombre of readdirSync(donde)) if (quitar(nombre)) rmSync(path.join(donde, nombre), { recursive: true, force: true });
-    };
-    vaciar('entrega', (n) => n !== 'LEEME.md');
-    vaciar('lote-0', (n) => n.endsWith('.webp'));
-    vaciar('.', (n) => n.endsWith('.webp'));
-    vaciar('referencias', (n) => ['aprobadas', 'para-editar', 'rechazadas'].includes(n));
-    // Al dejar de estar cerradas, las 16 muestras vuelven a montarse con las piezas de hoy.
-    const r = spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, '--recomponer'], { encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    return dir;
+// Copia lo que usan las herramientas (catálogo, zona de arte y programas) y las ejecuta allí.
+function copia() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'matemopolis-arte-'));
+  for (const carpeta of ['datos', 'arte', 'herramientas']) cpSync(path.join(raiz, carpeta), path.join(dir, carpeta), { recursive: true });
+  // Las pruebas de este grupo parten del lote 0 recién escrito, sin subir, sin lanzar y sin ninguna imagen
+  // entregada, esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube, se lanza y se integra).
+  const ruta = path.join(dir, 'datos', 'arte.json');
+  const arte = JSON.parse(readFileSync(ruta, 'utf8'));
+  // Lo mismo con los lotes de la calle: en la copia vuelven a estar sin subir, sin lanzar y sin nada entregado.
+  for (const lote of Object.values(arte._lotes)) {
+    delete lote.subido;
+    lote.estado = 'listo para lanzar';
+    lote.issue = null;
   }
+  for (const [id, e] of Object.entries(arte)) {
+    if (id.startsWith('_')) continue;
+    if (e.lote !== 0 && e.estado === 'pendiente-del-estilo') continue;
+    e.estado = 'lista-para-encargar';
+    for (const campo of ['ronda', 'medida', 'avisos', 'nota_revision', 'firmas_integradas']) delete e[campo];
+  }
+  writeFileSync(ruta, JSON.stringify(arte, null, 2) + '\n');
+  // Tampoco quedan en la copia las imágenes ya integradas ni lo que hubiera en la entrega o en las referencias.
+  const vaciar = (carpeta, quitar) => {
+    const donde = path.join(dir, 'arte', carpeta);
+    if (!existsSync(donde)) return;
+    for (const nombre of readdirSync(donde)) if (quitar(nombre)) rmSync(path.join(donde, nombre), { recursive: true, force: true });
+  };
+  vaciar('entrega', (n) => n !== 'LEEME.md');
+  vaciar('lote-0', (n) => n.endsWith('.webp'));
+  vaciar('.', (n) => n.endsWith('.webp'));
+  vaciar('referencias', (n) => ['aprobadas', 'para-editar', 'rechazadas'].includes(n));
+  // Al dejar de estar cerradas, las 16 muestras vuelven a montarse con las piezas de hoy.
+  const r = spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, '--recomponer'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  return dir;
+}
+describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
   const encargoArte = (dir, ...args) => spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, ...args], { encoding: 'utf8' });
   const catalogo = (dir) => JSON.parse(readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8'));
 
@@ -790,8 +790,12 @@ archivos = [
 describe('6 · El lote 1, listo para subir', () => {
   const lote1 = delLote(1);
   const datos = arte._lotes['1'];
-  const encargo = leer('arte', 'lote-1', 'ENCARGO.md');
-  const issue = leer('arte', 'lote-1', 'ISSUE.md');
+  // El encargo y el issue se leen de una copia sin lanzar: en el repositorio de verdad, en cuanto llegan entregas,
+  // esos dos archivos pasan a pedir solo lo que falta.
+  const sinLanzar = copia();
+  const leerSinLanzar = (...trozos) => readFileSync(path.join(sinLanzar, ...trozos), 'utf8');
+  const encargo = leerSinLanzar('arte', 'lote-1', 'ENCARGO.md');
+  const issue = leerSinLanzar('arte', 'lote-1', 'ISSUE.md');
   const pngDe = (...trozos) => {
     const png = readFileSync(path.join(raiz, ...trozos));
     assert.equal(png.toString('latin1', 1, 4), 'PNG');
@@ -834,7 +838,7 @@ describe('6 · El lote 1, listo para subir', () => {
     assert.doesNotMatch(encargo, /rama de Claude/);
     assert.doesNotMatch(encargo, /El nivel 2 de un edificio se edita/, 'en el lote 1 no hay niveles 2');
     assert.match(encargo, /\*\*Hojas:\*\*/, 'en el lote 1 sí hay hojas');
-    assert.match(leer('arte', 'lote-2', 'ENCARGO.md'), /El nivel 2 de un edificio se edita/, 'en el lote 2 sí hay niveles 2');
+    assert.match(leerSinLanzar('arte', 'lote-2', 'ENCARGO.md'), /El nivel 2 de un edificio se edita/, 'en el lote 2 sí hay niveles 2');
   });
 
   it('ningún texto del lote 1 empuja a lo infantil ni nombra lo que no se debe escribir', () => {
