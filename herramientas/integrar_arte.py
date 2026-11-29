@@ -4,8 +4,15 @@
 Uso (desde la raíz del repositorio; necesita Pillow):
 
   python3 herramientas/integrar_arte.py [--borrar]
-      Comprueba cada imagen de arte/entrega/, la convierte a .webp y la marca como «entregada».
-      Con --borrar elimina de arte/entrega/ los originales ya integrados.
+      Comprueba cada imagen de arte/entrega/, la ajusta de sitio y de tamaño (personajes y edificios), la convierte
+      a .webp y la marca como «entregada». Con --borrar elimina de arte/entrega/ los originales ya integrados.
+
+  python3 herramientas/integrar_arte.py --reajustar <carpeta con los PNG originales>
+      Vuelve a ajustar imágenes YA integradas a partir de sus PNG originales (los que se entregaron), sin cambiar
+      su estado, su ronda, su nota ni sus firmas: valen aprobadas o con corrección pedida. Solo toca personajes,
+      edificios con base, hojas (que vuelve a recortar) y el icono (del que vuelve a sacar el recorte de la
+      pestaña), y solo si el PNG es, byte a byte, el que está integrado.
+      Sirve cuando cambia el ajuste o el corte, o cuando llega el primer gesto de un personaje después que los otros.
 
   python3 herramientas/integrar_arte.py --veredicto <id> <aprobada|editar|repetir|descartada> ["nota"] [--referencia]
       Apunta lo que ha decidido Pablo sobre una imagen. «editar» y «repetir» piden una nota (qué cambiar y qué
@@ -27,29 +34,43 @@ Qué hace con cada imagen (igual que en La Lupa, con más comprobaciones antes d
   integrar: se salta y se dice. Así una entrega vieja no pasa por corrección ni borra la nota de Pablo.
 - Transparentes (edificios, personajes, hojas): canal alfa de verdad, esquinas transparentes, fondo suficiente,
   poco halo y margen libre. Si llegan sobre magenta liso (#FF00FF), se les quita el fondo y se avisa.
-- Personajes: se mide dónde pisan los pies y cuánto ocupa la figura, y se avisa si no deja el sitio que pide la
-  guía (el cuerpo, tres cuartos del alto; los pies, a una octava parte del borde de abajo).
-- Edificios: se mide dónde cae la punta delantera de la base, cuánto mide de ancho y qué proporción tiene el rombo,
-  y se compara con la plantilla y con el edificio de «comparar_con» (el nivel 1 del mismo lugar, o el edificio de
-  referencia). La comparación se hace dos veces: tal cual y después de alinear punta y ancho, para separar «está
-  movida o es más pequeña» (se arregla por programa) de «es otra cámara» (no se arregla).
+- EL AJUSTE (herramientas/ajuste_arte.py): mueve la imagen entera y la cambia de tamaño, con la misma escala a lo
+  ancho y a lo alto. Nunca la agranda y nunca la deforma. Lo que hace a cada imagen queda apuntado junto a ella
+  («medida.ajuste»; los campos, en arte/README.md).
+  · Personajes: el primer gesto de cada personaje (los que solo cambian en la última palabra del nombre: reme-jarras,
+    reme-lapiz…; el de menor «orden») queda con el cuerpo a tres cuartos del alto y los pies al 87,5 %. Los demás
+    gestos se igualan a él en tamaño de cuerpo. Si el primer gesto se integró en otra tanda, se igualan al .webp que
+    ya hay, sin tocarlo.
+  · Edificios: la base, al ancho de su plantilla, y su punta delantera, en la de la plantilla (_base, o _base_doble
+    si la imagen es apaisada). Un edificio con «base_propia» en el catálogo (el colegio) se coloca con la suya. Lo
+    que quede sin casar después es de forma (otra cámara, otra base): se avisa y se apunta.
+  · Dos edificios con «comparar_con» (el nivel 2 con su nivel 1) se comparan ya ajustados. Con un edificio integrado
+    antes de que existiera el ajuste (las muestras del lote 0) ya no se compara: manda la plantilla.
+- «medida» describe la imagen tal como queda en arte/ (ya ajustada); cómo llegó está en «medida.ajuste.llego».
 - Hojas: se recortan sus elementos uno a uno (<id>-1.webp, <id>-2.webp…) si salen tantos como dice el catálogo.
+  El corte va POR LA SILUETA de cada elemento (una mancha de píxeles que se tocan), no por un rectángulo: en el
+  recorte de uno no entra nada del vecino, aunque estén tan juntos que sus cajas se pisen.
+  No se ajustan; tampoco el andamio (no lleva base), el cartel de la portada ni las imágenes opacas.
+- El icono lleva en el catálogo el campo «pestana»: de él se saca, junto al .webp, el recorte pequeño en PNG que
+  usa la pestaña del navegador.
 - Salida: arte/<id>.webp (o arte/lote-N/<id>.webp si el lote es de muestras), al tamaño de «final».
 - Un RECHAZO deja la imagen sin integrar; un AVISO la integra y lo apunta para la revisión de Pablo.
 Lo que ningún programa ve (letras coladas, parecido de estilo, que haga gracia) se revisa mirando: arte/revision.html.
 """
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import ajuste_arte as aj
 import encargo_arte as ea
 
 EXTENSIONES = (".png", ".jpg", ".jpeg", ".webp")
-ALFA_OPACO, ALFA_VACIO = 235, 8      # como en La Lupa: algunas IA entregan el motivo al 99 % de opacidad
+ALFA_OPACO, ALFA_VACIO = aj.ALFA_OPACO, aj.ALFA_VACIO   # como en La Lupa: algunas IA entregan el motivo al 99 % de opacidad
 MIN_FONDO = 0.15                     # parte mínima de píxeles transparentes en una imagen con fondo transparente
 MAX_HALO = 0.05                      # parte máxima de píxeles a medio transparentar (en La Lupa, del 0,7 al 1,8 %)
 MIN_MARGEN = 0.03                    # margen libre mínimo por cada lado
@@ -64,6 +85,9 @@ PIES, CUERPO, TOLERANCIA_PIES = 0.875, 0.75, 0.04   # personajes: por defecto, l
 PROPORCION_BASE, TOLERANCIA_PROPORCION = 2.0, 0.10   # el rombo es el doble de ancho que de alto; otra cámara lo cambia
 MIN_PARECIDO = 0.9                   # coincidencia mínima entre las bases de dos edificios
 MAX_RONDAS = 3                       # la entrega y dos rondas de corrección
+MANCHA_GRANDE = 0.002                # hojas: un elemento ocupa al menos esta parte de la hoja; lo menor es una mota
+MARGEN_DE_RECORTE = 8                # hojas: píxeles vacíos que se dejan alrededor de cada recorte
+FILO_DE_RECORTE = 3                  # hojas: píxeles de filo que se devuelven a una mancha contada solo por lo opaco
 
 
 def firma(ruta):
@@ -146,11 +170,7 @@ def quitar_magenta(img):
     return salida
 
 
-def limpiar_alfa(img):
-    img = img.convert("RGBA")
-    alfa = img.getchannel("A").point(lambda a: 255 if a >= ALFA_OPACO else (0 if a <= ALFA_VACIO else a))
-    img.putalpha(alfa)
-    return img
+limpiar_alfa = aj.limpiar_alfa
 
 
 def medir_alfa(img):
@@ -227,44 +247,102 @@ def parecido_alineado(a, b):
     return coincidencia(movida, mb, base_b["ancla"][1] - 225 / 1024), desplazamiento, round(1 / k, 3)
 
 
-def islas(img):
-    """Cajas de los elementos sueltos de una hoja, de izquierda a derecha y de arriba abajo."""
+def manchas(silueta):
+    """Las manchas de una silueta (imagen «L»: 255 lo que cuenta y 0 lo demás): grupos de píxeles que se tocan, también
+    en diagonal. De cada una, sus píxeles, su caja y sus tramos (fila, desde, hasta). Va fila a fila y por tramos, no
+    píxel a píxel: una hoja de 1536 × 1024 sale en centésimas de segundo, sin más que Pillow."""
+    w, h = silueta.size
+    datos = silueta.tobytes()
+    padre, tramos, fila_de_antes = [], [], []
+
+    def raiz(n):
+        while padre[n] != n:
+            padre[n] = padre[padre[n]]
+            n = padre[n]
+        return n
+
+    lleno = re.compile(rb"\xff+")
+    for y in range(h):
+        fila, k = [], 0
+        for tramo in lleno.finditer(datos, y * w, (y + 1) * w):
+            x1, x2, n = tramo.start() - y * w, tramo.end() - y * w, len(padre)
+            padre.append(n)
+            while k < len(fila_de_antes) and fila_de_antes[k][1] < x1:
+                k += 1
+            j = k
+            while j < len(fila_de_antes) and fila_de_antes[j][0] <= x2:   # se tocan, aunque sea por una esquina
+                a, b = raiz(fila_de_antes[j][2]), raiz(n)
+                if a != b:
+                    padre[b] = a
+                j += 1
+            fila.append((x1, x2, n))
+            tramos.append((y, x1, x2, n))
+        fila_de_antes = fila
+    juntas = {}
+    for y, x1, x2, n in tramos:
+        m = juntas.setdefault(raiz(n), {"pixeles": 0, "caja": [w, h, 0, 0], "tramos": []})
+        m["pixeles"] += x2 - x1
+        c = m["caja"]
+        m["caja"] = [min(c[0], x1), min(c[1], y), max(c[2], x2), max(c[3], y + 1)]
+        m["tramos"].append((y, x1, x2))
+    return list(juntas.values())
+
+
+def islas(img, cuantas=None):
+    """Los elementos sueltos de una hoja, de izquierda a derecha y de arriba abajo, cortados POR SU SILUETA: cada
+    elemento es una mancha grande de píxeles que se tocan, y en su recorte no entra nada de la mancha vecina aunque
+    las cajas de las dos se pisen. Devuelve una lista de (caja en la hoja, recorte), con un margen vacío alrededor.
+
+    Una mota suelta se va con la mancha grande que tenga más cerca; si no tiene ninguna cerca, se tira. Si dos
+    elementos se tocan por un filo a medio transparentar y por eso salen menos manchas que «cuantas», se prueba otra
+    vez contando solo lo bien opaco, y a cada una se le devuelve después su filo."""
     w, h = img.size
-    pw = 192
-    ph = max(1, round(h * pw / w))
-    mini = img.getchannel("A").resize((pw, ph), Image.BOX).point(lambda a: 255 if a > 24 else 0)
-    px = mini.load()
-    visto = [[False] * pw for _ in range(ph)]
-    cajas = []
-    for y0 in range(ph):
-        for x0 in range(pw):
-            if visto[y0][x0] or not px[x0, y0]:
-                continue
-            pila, x1, y1, x2, y2, area = [(x0, y0)], x0, y0, x0, y0, 0
-            visto[y0][x0] = True
-            while pila:
-                x, y = pila.pop()
-                area += 1
-                x1, y1, x2, y2 = min(x1, x), min(y1, y), max(x2, x), max(y2, y)
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
-                        nx, ny = x + dx, y + dy
-                        if 0 <= nx < pw and 0 <= ny < ph and not visto[ny][nx] and px[nx, ny]:
-                            visto[ny][nx] = True
-                            pila.append((nx, ny))
-            if area >= pw * ph * 0.002:                           # las motas sueltas no cuentan
-                cajas.append((x1, y1, x2 + 1, y2 + 1))
+    alfa = img.getchannel("A")
+    grandes, motas, filo = [], [], 0
+    for umbral, filo in ((ALFA_VACIO, 0), (127, FILO_DE_RECORTE)):
+        todas = manchas(alfa.point(lambda a: 255 if a > umbral else 0))
+        grandes = [m for m in todas if m["pixeles"] >= w * h * MANCHA_GRANDE]
+        motas = [m for m in todas if m["pixeles"] < w * h * MANCHA_GRANDE]
+        if cuantas is None or len(grandes) >= cuantas:
+            break
+
+    def mascara_de(m):
+        capa = Image.new("L", (w, h), 0)
+        dibujo = ImageDraw.Draw(capa)
+        for y, x1, x2 in m["tramos"]:
+            dibujo.line([(x1, y), (x2 - 1, y)], fill=255)
+        return capa
+
+    mascaras = [mascara_de(m) for m in grandes]
+    for mota in motas:
+        x1, y1, x2, y2 = mota["caja"]
+        for cerca in (4, 8, 16, 32):                              # se busca alrededor, cada vez un poco más lejos
+            zona = (max(0, x1 - cerca), max(0, y1 - cerca), min(w, x2 + cerca), min(h, y2 + cerca))
+            toca = [mascara.crop(zona).histogram()[255] for mascara in mascaras]
+            if any(toca):
+                k = toca.index(max(toca))
+                mascaras[k] = ImageChops.lighter(mascaras[k], mascara_de(mota))
+                c = grandes[k]["caja"]
+                grandes[k]["caja"] = [min(c[0], x1), min(c[1], y1), max(c[2], x2), max(c[3], y2)]
+                break
+
     filas = []
-    for c in sorted(cajas, key=lambda c: (c[1] + c[3]) / 2):
-        centro = (c[1] + c[3]) / 2
-        if filas and centro < max(o[3] for o in filas[-1]):
-            filas[-1].append(c)
+    for k in sorted(range(len(grandes)), key=lambda k: grandes[k]["caja"][1] + grandes[k]["caja"][3]):
+        c = grandes[k]["caja"]
+        if filas and (c[1] + c[3]) / 2 < max(grandes[o]["caja"][3] for o in filas[-1]):
+            filas[-1].append(k)
         else:
-            filas.append([c])
-    escala = w / pw
-    ordenadas = [c for fila in filas for c in sorted(fila)]
-    return [(max(0, int((c[0] - 1) * escala)), max(0, int((c[1] - 1) * escala)),
-             min(w, int((c[2] + 1) * escala)), min(h, int((c[3] + 1) * escala))) for c in ordenadas]
+            filas.append([k])
+    recortes = []
+    for k in (k for fila in filas for k in sorted(fila, key=lambda k: grandes[k]["caja"][0])):
+        mascara = mascaras[k].filter(ImageFilter.MaxFilter(2 * filo + 1)) if filo else mascaras[k]
+        suelto = img.copy()
+        suelto.putalpha(ImageChops.darker(alfa, mascara))         # lo que no es de esta mancha, transparente
+        x1, y1, x2, y2 = suelto.getchannel("A").getbbox()
+        recorte = Image.new("RGBA", (x2 - x1 + 2 * MARGEN_DE_RECORTE, y2 - y1 + 2 * MARGEN_DE_RECORTE), (0, 0, 0, 0))
+        recorte.paste(suelto.crop((x1, y1, x2, y2)), (MARGEN_DE_RECORTE, MARGEN_DE_RECORTE))
+        recortes.append(((x1, y1, x2, y2), recorte))
+    return recortes
 
 
 def recortar_al_formato(img, final):
@@ -287,12 +365,14 @@ def destino_de(arte, raiz, id_, e):
     return carpeta / f"{id_}.webp"
 
 
-def revisar(arte, id_, e, ruta, firmas, tamanos=None):
-    """Comprueba una entrega. Devuelve (imagen preparada o None, rechazos, avisos, medida)."""
+def revisar(arte, id_, e, ruta, firmas, tamanos=None, ya_integrada=False):
+    """Comprueba una entrega tal como llega. Devuelve (imagen preparada o None, rechazos, avisos, medida).
+    La imagen preparada de una transparente es el original con el fondo limpio, a su tamaño: el ajuste viene después.
+    Con ya_integrada (al reajustar) no se mira el estado: la imagen ya pasó por aquí."""
     rechazos, avisos, medida = [], [], {}
-    if e["estado"] == "pendiente-del-estilo":
+    if e["estado"] == "pendiente-del-estilo" and not ya_integrada:
         return None, ["esta imagen todavía no se ha encargado (está pendiente del estilo)"], avisos, medida
-    if e["estado"] == "aprobada":
+    if e["estado"] == "aprobada" and not ya_integrada:
         return None, ["ya está aprobada: si hay que sustituirla, apunta antes un veredicto «repetir»"], avisos, medida
     if firmas is not None:
         if ruta.name not in firmas:
@@ -349,23 +429,131 @@ def revisar(arte, id_, e, ruta, firmas, tamanos=None):
     margen = min(caja[0] / w, caja[1] / h, (w - caja[2]) / w, (h - caja[3]) / h)
     if margen < MIN_MARGEN:
         avisos.append(f"el motivo queda a menos del {MIN_MARGEN:.0%} de un borde: puede estar cortado")
+    return rgba, rechazos, avisos, medida
+
+
+def ajustable(e):
+    """Lo que el programa recoloca: los personajes y los edificios con base."""
+    return bool(e["transparente"]) and (e["tipo"] == "personaje" or (e["tipo"] == "edificio" and not e.get("sin_base")))
+
+
+def gestos_de(arte, id_):
+    """Los gestos de un mismo personaje, por su «orden»: las imágenes de tipo personaje del mismo lote cuyo nombre
+    solo cambia en la última palabra (reme-jarras, reme-lapiz, reme-farol). El primero es la referencia de los demás."""
+    tronco = id_.rsplit("-", 1)[0]
+    return [i for i, x in ea.imagenes(arte, arte[id_]["lote"]) if x["tipo"] == "personaje" and i.rsplit("-", 1)[0] == tronco]
+
+
+def plantilla_de(arte, e):
+    """Los vértices de la base que le toca a un edificio, en píxeles de su imagen final, y su base propia si la tiene
+    (la suya o la del edificio de «comparar_con»: el nivel 2 del colegio hereda la del nivel 1)."""
+    base = arte.get("_base_doble" if e["tamano"][0] != e["tamano"][1] else "_base")
+    if not base or "vertices" not in base:
+        return None, None
+    k = e["final"][0] / base["lienzo"][0]
+    vertices = {n: [v[0] * k, v[1] * k] for n, v in base["vertices"].items()}
+    propia = e.get("base_propia") or (arte.get(e.get("comparar_con") or "") or {}).get("base_propia")
+    return vertices, propia
+
+
+def encajada(img, final):
+    copia = img.copy()
+    copia.thumbnail(tuple(final), Image.LANCZOS)
+    return copia
+
+
+def ajustar_tanda(arte, raiz, preparadas):
+    """Ajusta de sitio y de tamaño las imágenes preparadas de una tanda. Devuelve {id: (imagen final, lo que ha hecho
+    el ajuste o None, avisos)}. Lo que no se ajusta (hojas, andamio, portada) solo se reduce a su tamaño final."""
+    finales = {}
+    for id_, img in preparadas.items():
+        if id_ in finales:
+            continue
+        e = arte[id_]
+        final = tuple(e["final"])
+        if not e["transparente"]:
+            finales[id_] = (img, None, [])
+        elif e["tipo"] == "personaje":
+            gestos = gestos_de(arte, id_)
+            tanda = {i: preparadas[i] for i in gestos if i in preparadas}
+            primero, fija, extra = gestos[0], None, []
+            if primero not in tanda:
+                ruta = destino_de(arte, raiz, primero, arte[primero])
+                if ruta.exists() and (arte[primero].get("medida") or {}).get("ajuste"):
+                    # El primer gesto, tal como quedó: no se toca.
+                    fija = (primero, limpiar_alfa(Image.open(ruta)), arte[primero]["medida"]["ajuste"])
+                else:
+                    extra = [f"su primer gesto ({primero}) todavía no está integrado y ajustado: se ha colocado sin él. "
+                             "Cuando esté, vuelve a ajustar el personaje entero con --reajustar"]
+            for i, (ajustada, datos, avisos) in aj.ajustar_personajes(tanda, final, arte.get("_personaje"), fija).items():
+                finales[i] = (ajustada, datos, avisos + extra)
+            if primero in tanda and finales[primero][1]:
+                # Llega (o se reajusta) el primer gesto y hay otros ya integrados que no vienen en esta tanda.
+                med = aj.medir_personaje(finales[primero][0])
+                for i in gestos[1:]:
+                    ruta = destino_de(arte, raiz, i, arte[i])
+                    if i in tanda or not ruta.exists():
+                        continue
+                    otro = limpiar_alfa(Image.open(ruta))
+                    med_otro = aj.medir_personaje(otro)
+                    if otro.size != finales[primero][0].size or not med_otro:
+                        continue
+                    cuanto = aj.tamano_relativo(finales[primero][0], med, otro, med_otro)["usada"]
+                    if abs(cuanto - 1) > 0.02:
+                        finales[primero][2].append(f"{i}, que ya estaba integrado, sale un {abs(cuanto - 1):.0%} "
+                                                   f"{'mayor' if cuanto > 1 else 'menor'} que este primer gesto: vuelve a "
+                                                   "ajustar el personaje entero con --reajustar")
+        elif ajustable(e):
+            vertices, propia = plantilla_de(arte, e)
+            ajustada, datos, avisos = aj.ajustar_edificio(img, vertices, final, propia) if vertices else (None, None, [])
+            finales[id_] = (ajustada if ajustada is not None else encajada(img, final), datos, avisos)
+        else:
+            finales[id_] = (encajada(img, final), None, [])
+    return finales
+
+
+def avisos_de_como_llego(arte, e, img, ajustada):
+    """Lo que se le dice a Pablo de cómo llegó un personaje: si no dejaba sitio arriba o pisaba fuera de su altura.
+    Si el programa ya lo ha recolocado, se dice así; si no ha podido, se avisa como antes."""
+    if e["tipo"] != "personaje":
+        return []
+    caja = img.getchannel("A").point(lambda a: 255 if a > ALFA_VACIO else 0).getbbox()
+    if not caja:
+        return []
+    h = img.height
+    guia = arte.get("_personaje") or {}
+    pies, cuerpo = guia.get("pies", PIES), guia.get("cuerpo", CUERPO)
+    abajo, alto_figura = round(caja[3] / h, 3), round((caja[3] - caja[1]) / h, 3)
+    tope = 1 - 2 * MIN_MARGEN
+    if alto_figura > (cuerpo + tope) / 2 and caja[1] / h < 1 - pies - TOLERANCIA_PIES:
+        return [f"la figura ocupa el {alto_figura:.0%} del alto y el cuerpo debería ocupar el {cuerpo:.0%}: "
+                + ("llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada" if ajustada
+                   else "no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa")]
+    if abs(abajo - pies) > TOLERANCIA_PIES:
+        return [f"llegó con los pies al {abajo:.0%} del alto y deberían caer al {pies:.1%}: el programa la ha recolocado" if ajustada
+                else f"los pies caen al {abajo:.0%} del alto y deberían caer al {pies:.1%}: se puede recolocar por "
+                     "programa, pero compara su tamaño con el de los otros gestos"]
+    return []
+
+
+def medir_final(e, final, ajuste):
+    """Mide la imagen transparente tal como queda en arte/ (ya ajustada). Devuelve (medida, avisos)."""
+    medida, avisos = {}, []
+    w, h = final.size
+    fondo, halo, caja = medir_alfa(final)
+    if caja is None:
+        return medida, avisos
+    margen = min(caja[0] / w, caja[1] / h, (w - caja[2]) / w, (h - caja[3]) / h)
     medida.update(fondo=round(fondo, 3), halo=round(halo, 3), margen=round(margen, 3))
     if e["tipo"] == "personaje":
         # Solo se ve la silueta: los pies son la fila opaca más baja, y lo más alto puede ser la cabeza o un brazo.
-        guia = arte.get("_personaje") or {}
-        pies, cuerpo = guia.get("pies", PIES), guia.get("cuerpo", CUERPO)
-        abajo, alto_figura = round(caja[3] / h, 3), round((caja[3] - caja[1]) / h, 3)
-        medida.update(pies=abajo, alto_de_la_figura=alto_figura)
-        tope = 1 - 2 * MIN_MARGEN
-        if alto_figura > (cuerpo + tope) / 2 and caja[1] / h < 1 - pies - TOLERANCIA_PIES:
-            avisos.append(f"la figura ocupa el {alto_figura:.0%} del alto y el cuerpo debería ocupar el {cuerpo:.0%}: no deja "
-                          "sitio arriba. Si no está cortada, se puede encoger y recolocar por programa")
-        elif abs(abajo - pies) > TOLERANCIA_PIES:
-            avisos.append(f"los pies caen al {abajo:.0%} del alto y deberían caer al {pies:.1%}: se puede recolocar por "
-                          "programa, pero compara su tamaño con el de los otros gestos")
+        medida.update(pies=round(caja[3] / h, 3), alto_de_la_figura=round((caja[3] - caja[1]) / h, 3))
+    pw, ph = e["tamano"]
     if e["tipo"] == "edificio" and pw == ph and not e.get("sin_base"):
-        base = medir_base(rgba)
+        base = medir_base(final)
         medida.update(base)
+        if (ajuste or {}).get("plantilla") == "propia":
+            return medida, avisos                             # no sigue la plantilla: no se le piden sus medidas
         baja = base["ancla"][1] - ANCLA[1]
         if abs(base["ancla"][0] - ANCLA[0]) > TOLERANCIA_ANCLA or baja < -TOLERANCIA_ANCLA or baja > TOLERANCIA_ANCLA + TOLERANCIA_CANTO:
             avisos.append(f"la punta delantera de la base cae en {base['ancla']} y debería caer en {list(ANCLA)}")
@@ -373,10 +561,91 @@ def revisar(arte, id_, e, ruta, firmas, tamanos=None):
             avisos.append(f"la silueta ocupa el {base['ancho']:.1%} del ancho y la base debería ocupar el {ANCHO_BASE:.1%}: "
                           "o la base no tiene su tamaño, o algo sobresale de ella por los lados")
         proporcion = base.get("proporcion")
-        if proporcion and abs(proporcion / PROPORCION_BASE - 1) > TOLERANCIA_PROPORCION:
+        if proporcion and abs(proporcion / PROPORCION_BASE - 1) > TOLERANCIA_PROPORCION and (ajuste or {}).get("forma") != "otra forma":
             avisos.append(f"el rombo de la base sale {proporcion}:1 de ancho por alto y el de la plantilla es 2:1: "
                           "puede ser otra cámara (mírala superpuesta a la plantilla)")
-    return rgba, rechazos, avisos, medida
+    return medida, avisos
+
+
+def guardar(arte, raiz, id_, e, img, final, ajuste, avisos_del_ajuste, avisos, medida):
+    """Escribe el .webp (y los recortes de una hoja) y completa la medida y los avisos. Devuelve la ruta."""
+    destino = destino_de(arte, raiz, id_, e)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if e["transparente"]:
+        avisos += avisos_de_como_llego(arte, e, img, bool(ajuste)) + avisos_del_ajuste
+        medida_final, avisos_finales = medir_final(e, final, ajuste)
+        medida.update(medida_final)
+        avisos += avisos_finales
+        if ajuste:
+            medida["ajuste"] = ajuste
+    final.save(destino, "WEBP", quality=80 if e["tipo"] == "lamina" else 85, method=6)
+    if e["tipo"] == "hoja":
+        recortes = islas(img, len(e["celdas"]))
+        if len(recortes) == len(e["celdas"]):
+            for n, (_, recorte) in enumerate(recortes, 1):
+                recorte.save(destino.with_name(f"{id_}-{n}.webp"), "WEBP", quality=85, method=6)
+            medida["recortes"] = len(recortes)
+            # Dónde estaba cada elemento en la hoja entregada (píxeles: izquierda, arriba, derecha, abajo).
+            medida["cajas_de_los_recortes"] = [list(caja) for caja, _ in recortes]
+        else:
+            avisos.append(f"en la hoja se distinguen {len(recortes)} elementos y el catálogo dice {len(e['celdas'])}: no se ha recortado")
+    guardar_pestana(destino, e, final)
+    medida["peso_kb"] = round(destino.stat().st_size / 1024)
+    return destino
+
+
+def guardar_pestana(destino, e, final):
+    """El icono de la pestaña del navegador: un recorte cuadrado de la imagen, en PNG y pequeño, junto a ella. Solo
+    para la imagen que lo pide en el catálogo (campo «pestana»: el recorte en tantos por ciento, el lado y el archivo)."""
+    pestana = e.get("pestana")
+    if not pestana:
+        return None
+    w, h = final.size
+    x1, y1, x2, y2 = pestana["recorte"]
+    recorte = final.convert("RGB").crop((round(x1 / 100 * w), round(y1 / 100 * h), round(x2 / 100 * w), round(y2 / 100 * h)))
+    ruta = destino.with_name(pestana["archivo"])
+    recorte.resize((pestana["lado"], pestana["lado"]), Image.LANCZOS).save(ruta, "PNG", optimize=True)
+    return ruta
+
+
+def comparar_parejas(arte, raiz, finales):
+    """Compara la base de cada edificio recién ajustado con la del edificio de «comparar_con» (el nivel 2 con su
+    nivel 1), las dos ya ajustadas. Si el otro se integró antes de que existiera el ajuste, no se compara: lo que
+    saliera sería de colocación, no de dibujo, y para eso ya está la plantilla."""
+    for id_, e in ea.imagenes(arte):
+        otro = e.get("comparar_con")
+        if id_ not in finales or not otro or e["tipo"] != "edificio" or e.get("sin_base"):
+            continue
+        ruta_otro = destino_de(arte, raiz, otro, arte[otro])
+        if otro in finales:
+            img_otro = finales[otro][0]
+        elif not ruta_otro.exists():
+            e["avisos"].append(f"no se ha podido comparar con {otro}: todavía no está integrada")
+            continue
+        elif not (arte[otro].get("medida") or {}).get("ajuste"):
+            continue
+        else:
+            img_otro = Image.open(ruta_otro).convert("RGBA")
+        mia = finales[id_][0]
+        parecido = parecido_de_base(mia, img_otro)
+        e["medida"]["parecido_de_base_con"] = {otro: parecido}
+        alineado = parecido_alineado(mia, img_otro)
+        if alineado is None:
+            if parecido < MIN_PARECIDO:
+                e["avisos"].append(f"su base coincide con la de {otro} solo en un {parecido:.0%} (se pide al menos un {MIN_PARECIDO:.0%})")
+            continue
+        junto, (dx, dy), escala = alineado
+        e["medida"]["base_alineada_con"] = {otro: {"parecido": junto, "desplazamiento": [dx, dy], "escala": escala}}
+        ancho_px, alto_px = e["final"]
+        donde = (f"movida {round(dx * ancho_px):+d} píxeles a lo ancho y {round(dy * alto_px):+d} a lo alto, y a escala "
+                 f"{escala:.2f}, respecto de la de {otro}")
+        if junto < MIN_PARECIDO:
+            e["avisos"].append(f"su base no tiene la forma de la de {otro}: puestas en el mismo sitio y al mismo ancho coinciden "
+                               f"solo en un {junto:.0%} (se pide al menos un {MIN_PARECIDO:.0%}); puede ser otra cámara, o algo que "
+                               f"sobresale de la base. Ya ajustadas, coinciden en un {parecido:.0%}")
+        elif parecido < MIN_PARECIDO:
+            e["avisos"].append(f"su base tiene la forma de la de {otro} (alineadas coinciden en un {junto:.0%}), pero ya ajustada "
+                               f"queda {donde}: coinciden solo en un {parecido:.0%}. Es posición o tamaño, no cámara")
 
 
 def integrar(raiz, borrar=False):
@@ -384,7 +653,7 @@ def integrar(raiz, borrar=False):
     entrega = raiz / "arte" / "entrega"
     firmas, notas, tamanos, declarado = leer_manifiesto(entrega)
     hechas, rechazadas, raras, repetidas, lotes = [], [], [], [], set()
-    preparadas = {}
+    preparadas, apuntes = {}, {}
     for f in sorted(entrega.iterdir()) if entrega.exists() else []:
         if f.suffix.lower() not in EXTENSIONES:
             continue
@@ -403,28 +672,20 @@ def integrar(raiz, borrar=False):
         if rechazos:
             rechazadas.append((f.name, rechazos))
             continue
-        destino = destino_de(arte, raiz, id_, e)
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        if e["transparente"]:
-            final = img.copy()
-            final.thumbnail(tuple(e["final"]), Image.LANCZOS)
-        else:
-            final = img
-        final.save(destino, "WEBP", quality=80 if e["tipo"] == "lamina" else 85, method=6)
-        if e["tipo"] == "hoja":
-            cajas = islas(img)
-            if len(cajas) == len(e["celdas"]):
-                for n, caja in enumerate(cajas, 1):
-                    img.crop(caja).save(destino.with_name(f"{id_}-{n}.webp"), "WEBP", quality=85, method=6)
-                medida["recortes"] = len(cajas)
-            else:
-                avisos.append(f"en la hoja se distinguen {len(cajas)} elementos y el catálogo dice {len(e['celdas'])}: no se ha recortado")
+        preparadas[id_] = img
+        apuntes[id_] = (f, sha, avisos, medida)
+
+    # El ajuste se hace con toda la tanda delante: los gestos de un personaje se igualan entre sí.
+    finales = ajustar_tanda(arte, raiz, preparadas)
+    for id_, (f, sha, avisos, medida) in apuntes.items():
+        e = arte[id_]
+        final, ajuste, avisos_del_ajuste = finales[id_]
+        destino = guardar(arte, raiz, id_, e, preparadas[id_], final, ajuste, avisos_del_ajuste, avisos, medida)
         if notas.get(f.name):
             medida["notas_del_ilustrador"] = notas[f.name]
         if declarado.get(f.name):
             medida["declarado"] = declarado[f.name]
             avisos += avisos_de_lo_declarado(e, declarado[f.name])
-        medida["peso_kb"] = round(destino.stat().st_size / 1024)
         medida["sha256"] = sha
         e["firmas_integradas"] = e.get("firmas_integradas", []) + [sha]
         if e["estado"] in ("editar", "repetir"):
@@ -433,41 +694,16 @@ def integrar(raiz, borrar=False):
             if para_editar.exists():
                 para_editar.unlink()                              # la corrección ya ha llegado: no hace falta
 
+        a_mano = [campo for campo in ("puerta", "toldos", "solares") if e.get(campo)]
+        if a_mano and len(e["firmas_integradas"]) > 1:
+            # Lo que Claude midió mirando la imagen anterior puede no valer para esta: una edición mueve cosas.
+            avisos.append("en el catálogo hay medidas tomadas sobre la entrega anterior (" + ", ".join(f"«{c}»" for c in a_mano)
+                          + "): compruébalas sobre esta imagen (arte/README.md, apartado 7)")
         e.update(estado="entregada", ronda=e.get("ronda", 1), medida=medida, avisos=avisos)
-        preparadas[id_] = img
         lotes.add(e["lote"])
         hechas.append((f, destino, avisos))
 
-    # Comparaciones entre edificios: el nivel 2 con su nivel 1, y el edificio generado aparte con el de referencia.
-    for id_, e in ea.imagenes(arte):
-        otro = e.get("comparar_con")
-        if id_ not in preparadas or not otro or e["tipo"] != "edificio" or e.get("sin_base"):
-            continue
-        ruta_otro = destino_de(arte, raiz, otro, arte[otro])
-        img_otro = preparadas.get(otro) or (Image.open(ruta_otro).convert("RGBA") if ruta_otro.exists() else None)
-        if img_otro is None:
-            e["avisos"].append(f"no se ha podido comparar con {otro}: todavía no está integrada")
-            continue
-        parecido = parecido_de_base(preparadas[id_], img_otro)
-        e["medida"]["parecido_de_base_con"] = {otro: parecido}
-        alineado = parecido_alineado(preparadas[id_], img_otro)
-        if alineado is None:
-            if parecido < MIN_PARECIDO:
-                e["avisos"].append(f"su base coincide con la de {otro} solo en un {parecido:.0%} (se pide al menos un {MIN_PARECIDO:.0%})")
-            continue
-        junto, (dx, dy), escala = alineado
-        e["medida"]["base_alineada_con"] = {otro: {"parecido": junto, "desplazamiento": [dx, dy], "escala": escala}}
-        ancho_px, alto_px = e["tamano"]
-        donde = (f"movida {round(dx * ancho_px):+d} píxeles a lo ancho y {round(dy * alto_px):+d} a lo alto, y a escala "
-                 f"{escala:.2f}, respecto de la de {otro}")
-        if junto < MIN_PARECIDO:
-            e["avisos"].append(f"su base no tiene la forma de la de {otro}: puestas en el mismo sitio y al mismo ancho coinciden "
-                               f"solo en un {junto:.0%} (se pide al menos un {MIN_PARECIDO:.0%}); puede ser otra cámara, o algo que "
-                               f"sobresale de la base. Tal como llega, coinciden en un {parecido:.0%}")
-        elif parecido < MIN_PARECIDO:
-            e["avisos"].append(f"su base tiene la forma de la de {otro} (alineadas coinciden en un {junto:.0%}), pero llega {donde}: "
-                               f"tal como llega coinciden solo en un {parecido:.0%}. Es posición o tamaño, no cámara: se puede "
-                               "corregir por programa")
+    comparar_parejas(arte, raiz, finales)
 
     for n, datos in arte["_lotes"].items():
         de_lote = [e for _, e in ea.imagenes(arte, int(n))]
@@ -515,6 +751,80 @@ def integrar(raiz, borrar=False):
     return 1 if rechazadas or raras else 0
 
 
+def reajustar(raiz, carpeta):
+    """Vuelve a ajustar imágenes ya integradas (y a recortar las hojas) a partir de sus PNG originales. No cambia el
+    estado, la ronda, la nota de Pablo ni las firmas de ninguna: solo el .webp, la medida y los avisos del programa."""
+    arte = ea.leer(raiz)
+    if not carpeta.is_dir():
+        print(f"«{carpeta}» no es una carpeta. No se ha tocado nada.")
+        return 2
+    firmas, notas, tamanos, declarado = leer_manifiesto(carpeta)
+    preparadas, apuntes, saltadas = {}, {}, []
+    for f in sorted(carpeta.iterdir()):
+        if f.suffix.lower() not in EXTENSIONES:
+            continue
+        id_ = f.stem
+        if id_.startswith("_") or id_ not in arte:
+            saltadas.append((f.name, "no está en arte.json"))
+            continue
+        e = arte[id_]
+        if not ajustable(e) and not (e["tipo"] == "hoja" and e["transparente"]) and not e.get("pestana"):
+            saltadas.append((f.name, "no se recoloca ni se recorta: no es un personaje, un edificio con base ni una hoja"))
+            continue
+        sha = firma(f)
+        if sha != (e.get("medida") or {}).get("sha256"):
+            saltadas.append((f.name, "no es el PNG que está integrado (su firma no es la apuntada): se deja como está"))
+            continue
+        img, rechazos, avisos, medida = revisar(arte, id_, e, f, firmas, tamanos, ya_integrada=True)
+        if rechazos:
+            saltadas.append((f.name, "; ".join(rechazos)))
+            continue
+        preparadas[id_] = img
+        apuntes[id_] = (f, sha, avisos, medida)
+
+    finales = ajustar_tanda(arte, raiz, preparadas)
+    hechas = []
+    for id_, (f, sha, avisos, medida) in apuntes.items():
+        e = arte[id_]
+        final, ajuste, avisos_del_ajuste = finales[id_]
+        destino = guardar(arte, raiz, id_, e, preparadas[id_], final, ajuste, avisos_del_ajuste, avisos, medida)
+        antes = e.get("medida") or {}
+        # Lo que dijo el manifiesto se conserva: el de la carpeta si lo trae y, si no, lo que ya estaba apuntado.
+        if notas.get(f.name) or antes.get("notas_del_ilustrador"):
+            medida["notas_del_ilustrador"] = notas.get(f.name) or antes["notas_del_ilustrador"]
+        dicho = declarado.get(f.name) or antes.get("declarado")
+        if dicho:
+            medida["declarado"] = dicho
+            avisos += avisos_de_lo_declarado(e, dicho)
+        medida["sha256"] = sha
+        e.update(medida=medida, avisos=avisos)                    # el estado, la ronda, la nota y las firmas no se tocan
+        hechas.append((f, destino, ajuste, avisos))
+    comparar_parejas(arte, raiz, finales)
+    # Se escribe sobre el catálogo tal como esté ahora, y solo la medida y los avisos de lo reajustado: si alguien ha
+    # apuntado un veredicto mientras esto trabajaba (convertir a .webp tarda), no se pisa.
+    al_dia = ea.leer(raiz)
+    for f, _, _, _ in hechas:
+        al_dia[f.stem].update(medida=arte[f.stem]["medida"], avisos=arte[f.stem]["avisos"])
+    arte = al_dia
+    ea.escribir(arte, raiz)
+    regenerar(raiz)
+
+    print(f"Reajustadas: {len(hechas)} (no cambia su estado, su ronda ni su nota)")
+    for f, destino, ajuste, avisos in hechas:
+        hecho = (f"factor {ajuste['factor']}, movida {ajuste['desplazamiento']}" if ajuste
+                 else f"vuelta a recortar: {arte[f.stem]['medida'].get('recortes', 0)} recortes" if arte[f.stem]["tipo"] == "hoja"
+                 else f"recorte para la pestaña: arte/{arte[f.stem]['pestana']['archivo']}" if arte[f.stem].get("pestana")
+                 else "sin ajustar")
+        print(f"   {f.name} → {destino.relative_to(raiz)} · {arte[f.stem]['estado']} · {hecho}")
+        for a in avisos:
+            print(f"      AVISO: {a}")
+    if saltadas:
+        print(f"Sin tocar: {len(saltadas)}")
+        for nombre, motivo in saltadas:
+            print(f"   {nombre}: {motivo}")
+    return 0
+
+
 def veredicto(raiz, id_, estado, nota, referencia):
     arte = ea.leer(raiz)
     if id_ not in arte or id_.startswith("_"):
@@ -548,6 +858,8 @@ def veredicto(raiz, id_, estado, nota, referencia):
                 sobra.unlink()
         if estado == "editar" and webp.exists():
             # La imagen que hay que editar se adjunta al encargo: en PNG y entera, porque ChatGPT no admite .webp.
+            # Sale del .webp, así que va ya ajustada: ChatGPT edita la imagen colocada en su sitio y a su tamaño, y
+            # lo que devuelva se vuelve a ajustar al integrarlo (si no la ha movido, el ajuste apenas la toca).
             para_editar = raiz / ea.ruta_para_editar(id_)
             para_editar.parent.mkdir(parents=True, exist_ok=True)
             Image.open(webp).save(para_editar, "PNG")
@@ -564,11 +876,11 @@ def veredicto(raiz, id_, estado, nota, referencia):
             # montarse con las piezas de hoy.
             e["encargo"] = ea.componer(arte, id_, e)
     else:
-        e["estado"] = estado
         if nota:
             e["nota_revision"] = nota
-        else:
-            e.pop("nota_revision", None)
+        elif e["estado"] != estado:
+            e.pop("nota_revision", None)                          # repetir el mismo veredicto sin nota (para guardar la referencia) conserva la que había
+        e["estado"] = estado
         if referencia and estado == "aprobada":
             webp = destino_de(arte, raiz, id_, e)
             carpeta = raiz / "arte" / "referencias" / "aprobadas"
@@ -576,7 +888,7 @@ def veredicto(raiz, id_, estado, nota, referencia):
             copia = Image.open(webp)
             copia.thumbnail((768, 768), Image.LANCZOS)
             copia.save(carpeta / f"{id_}.png", "PNG")       # en PNG: ChatGPT no admite .webp como imagen de entrada
-            print(f"Referencia guardada: arte/referencias/aprobadas/{id_}.png")
+            print(f"Referencia guardada: arte/referencias/aprobadas/{id_}.png (sale del .webp de arte/, tal como queda en el juego)")
     de_lote = [x for _, x in ea.imagenes(arte, e["lote"])]
     datos = arte["_lotes"][str(e["lote"])]
     if all(x["estado"] in ("aprobada", "descartada") for x in de_lote):
@@ -606,6 +918,12 @@ def principal(args):
             return 2
         raiz = Path(args[k + 1]).resolve()
         args = args[:k] + args[k + 2:]
+    if "--reajustar" in args:
+        k = args.index("--reajustar")
+        if len(args) != 2 or k != 0 or args[1].startswith("-"):
+            print("Orden no válida. Se escribe así: --reajustar <carpeta con los PNG originales>. No se ha tocado nada.")
+            return 2
+        return reajustar(raiz, Path(args[1]).resolve())
     desconocidas = [a for a in args if a.startswith("-") and a not in ("--borrar", "--veredicto", "--referencia")]
     resto = [a for a in args if not a.startswith("-")]
     if "--veredicto" in args:

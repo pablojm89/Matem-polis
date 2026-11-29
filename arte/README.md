@@ -21,7 +21,7 @@ Se encargan los edificios, las láminas, los personajes, las figuritas, los fond
 | 3. Lanzar | Claude; Pablo solo lo revisa | Claude sube el encargo a GitHub y ejecuta `encargo_arte.py --subido <lote>`, que escribe en `ISSUE.md` el repositorio, la rama y el commit. Sube ese cambio y crea el issue (o le da a Pablo el título y el cuerpo ya completos, para pegarlos tal cual). Después lo apunta con `encargo_arte.py --lanzado <lote> <n.º de issue>` | Un issue por lote |
 | 4. Generar | ChatGPT | Lee el encargo y dibuja las imágenes en el orden indicado, cada una con su texto, copiado tal cual | — |
 | 5. Entrega | ChatGPT (o Pablo, a mano) | Deja los PNG sueltos (sin subcarpetas), con su nombre exacto, y un `MANIFIESTO.json`. Puede entregar por tandas (un grupo cada vez, cada una con su manifiesto). No abre pull request: avisa con un comentario en el issue | `arte/entrega/`, en la rama `gpt/matemopolis-lote-<n>`, creada desde la rama que nombra el issue |
-| 6. Integración | Claude | Saca los PNG de esa rama sin fusionarla (`git fetch origin gpt/matemopolis-lote-<n> && git archive FETCH_HEAD arte/entrega \| tar -x`) y ejecuta `python3 herramientas/integrar_arte.py --borrar`. El programa comprueba, convierte a `.webp` y apunta los avisos. Después Claude mide sobre las imágenes lo que la página de revisión necesita y lo apunta en el catálogo: la puerta y los toldos de cada edificio y los solares de cada lámina (apartado 7) | `arte/<id>.webp` (las muestras del lote 0, en `arte/lote-0/`) |
+| 6. Integración | Claude | Saca los PNG de esa rama sin fusionarla (`git fetch origin gpt/matemopolis-lote-<n> && git archive FETCH_HEAD arte/entrega \| tar -x`) y ejecuta `python3 herramientas/integrar_arte.py --borrar`. El programa comprueba, **ajusta el sitio y el tamaño de personajes y edificios** (apartado 6), convierte a `.webp` y apunta los avisos. En las hojas corta cada elemento **por su silueta**. Después Claude mide sobre las imágenes lo que la página de revisión necesita y lo apunta en el catálogo: la puerta de cada edificio, cuáles llevan toldo y los solares de cada lámina (apartado 7) | `arte/<id>.webp` (las muestras del lote 0, en `arte/lote-0/`) |
 | 7. Revisión | Pablo, desde el móvil | Mira las imágenes en `arte/revision.html` o en las capturas que le enseña Claude, y decide una a una. Para el lote 0 estaba previsto enseñárselas además a tres o cuatro alumnos, con la hoja `arte/lote-0/REVISION.md`; Pablo decidió sin ese jurado | Sus veredictos, en el issue o dictados a Claude |
 | 8. Correcciones | Claude y ChatGPT | Claude apunta cada veredicto con `integrar_arte.py --veredicto …`. Lo que hay que editar o repetir vuelve a salir solo en el encargo, con un recuadro propio que ya lleva la nota de Pablo. Claude sube el encargo nuevo y `arte/referencias/para-editar/`, ejecuta `encargo_arte.py --subido <lote>`, sube ese cambio y publica **en el mismo issue** el comentario de correcciones que trae `ISSUE.md` al final (no se crea otro issue). ChatGPT lo rehace en la misma rama, dejando en `arte/entrega/` solo los PNG de esa ronda, y se vuelve al paso 6 | `datos/arte.json`, `ENCARGO.md`, `ISSUE.md` y, para editar, `arte/referencias/para-editar/` |
 | 9. Cierre | Claude | Cuando todo está aprobado o descartado, el lote queda «cerrado». Las imágenes que fijan el estilo se guardan en PNG como referencia. Al cerrar el lote 0, además, se fijaron el estilo y el tono de todo el juego (`--elegir-estilo` y `--elegir-tono`). El texto de encargo de una imagen aprobada o descartada ya no se vuelve a montar: queda como el texto con el que se dibujó | `arte/referencias/aprobadas/` |
@@ -51,7 +51,7 @@ Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
 ├── arte/
 │   ├── README.md                Esta página
 │   ├── GUIA-DE-ESTILO.md        Cámara, base con medidas, escala, paleta, estilos candidatos y lo que nunca debe aparecer
-│   ├── revision.html            Página para mirar un lote: gris, ola de color, toldos y montaje (arte/revision.html?lote=0)
+│   ├── revision.html            Página para mirar un lote: gris, ola de color, toldos teñidos, la calle montada y los recortes (arte/revision.html?lote=1)
 │   ├── lote-0/
 │   │   ├── ENCARGO.md           El encargo del lote, generado: un texto completo por imagen
 │   │   ├── ISSUE.md             El texto del issue de GitHub, generado
@@ -64,14 +64,15 @@ Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
 │   │   ├── plantilla-talleres.png La misma base, con el hueco y la caja del edificio de dos plantas, dibujada por programa
 │   │   ├── plantilla-colegio.png  La base doble del colegio, dibujada por programa
 │   │   ├── plantilla-calle.png  La lámina de la calle con cada solar en su sitio, dibujada por programa
-│   │   ├── aprobadas/           Las cinco imágenes del lote 0 que fijan el estilo: se adjuntan en los encargos del lote 1
-│   │   ├── a-tamano/            Reme y Rafa aprobados, pegados tal cual en una imagen más grande (cuerpo a tres cuartos): lo hace el programa
+│   │   ├── aprobadas/           Las imágenes aprobadas que se adjuntan en los encargos: cinco del lote 0 y diez del lote 1, estas ya ajustadas
+│   │   ├── a-tamano/            Reme y Rafa del lote 0, pegados en una imagen más grande. Solo para el lote 1; no se añade nada más aquí
 │   │   ├── para-editar/         Las entregas que Pablo manda editar, en PNG, para adjuntarlas (se vacía sola)
 │   │   └── rechazadas/          Ejemplos de «así no» (aparece con la primera)
-│   └── <id>.webp                Las imágenes del juego, integradas
+│   └── <id>.webp                Las imágenes del juego, integradas. Con ellas, los recortes de cada hoja (<id>-1.webp…) y el icono de la pestaña (icono-pestana.png)
 ├── herramientas/
 │   ├── encargo_arte.py          Catálogo → encargo e issue de un lote
-│   └── integrar_arte.py         Entrega → comprobaciones → .webp; y los veredictos
+│   ├── integrar_arte.py         Entrega → comprobaciones → ajuste → .webp; los veredictos y el reajuste
+│   └── ajuste_arte.py           El ajuste de sitio y tamaño de personajes y edificios (lo usa el integrador)
 └── pruebas/arte.test.js         Compara el inventario del concepto y las obras de economia.json con el catálogo, vigila los encargos y prueba las dos herramientas
 ```
 
@@ -86,8 +87,8 @@ Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
 - **Transparencia:** edificios, personajes, hojas y el cartel de la portada van con **fondo transparente de verdad**: sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Láminas, fondos de mostrador e icono van opacos y llenan todo el rectángulo.
 - **Si ChatGPT no consigue transparencia:** entrega sobre **magenta liso (#FF00FF)** y lo dice en el manifiesto. El integrador quita el magenta y avisa para que se miren los bordes. Un tablero de cuadros dibujado se rechaza.
 - **Margen:** el motivo entero, sin tocar ningún borde.
-- **Personajes:** el cuerpo, de la coronilla a las suelas, ocupa tres cuartos del alto, con los pies a una octava parte del borde de abajo (`_personaje` en el catálogo). Las imágenes aprobadas del lote 0 llenan la imagen; por eso lo que se adjunta en el lote 1 es su copia de `arte/referencias/a-tamano/`, colocada ya a ese tamaño por programa, que vale para reconocer al personaje y también para el tamaño.
-- **Hojas:** hasta seis elementos sueltos, bien separados y de una sola pieza cada uno. El integrador los recorta uno a uno (`<hoja>-1.webp`, `<hoja>-2.webp`…) si encuentra tantos como dice el catálogo. Un trocito suelto y muy pequeño (un llavero que flota, por ejemplo) no se recorta con su figura.
+- **Personajes:** el cuerpo, de la coronilla a las suelas, ocupa tres cuartos del alto, con los pies a una octava parte del borde de abajo (`_personaje` en el catálogo). Las imágenes aprobadas del lote 0 llenan la imagen; por eso lo que se adjuntó en el lote 1 fue su copia de `arte/referencias/a-tamano/`, colocada ya a ese tamaño por programa. Aun así llegaron del 76 al 87 % del alto: desde el lote 1 el integrador deja cada personaje a su tamaño (apartado 6), y las aprobadas del lote 1 que hay en `arte/referencias/aprobadas/` ya van así.
+- **Hojas:** hasta seis elementos sueltos, bien separados y de una sola pieza cada uno. El integrador los recorta uno a uno (`<hoja>-1.webp`, `<hoja>-2.webp`…) si encuentra tantos como dice el catálogo. **Corta por la silueta, no por un rectángulo:** cada elemento es una mancha grande de píxeles que se tocan, y en su recorte no entra nada del vecino aunque estén tan juntos que sus cajas se pisen (en la hoja de delegados, las dos filas quedan a 7 píxeles). Una mota suelta se va con el elemento que tenga a menos de 32 píxeles; si no tiene ninguno, se tira. Un trozo suelto grande cuenta como un elemento más: salen más de los que dice el catálogo y el programa avisa sin recortar.
 
 La tabla completa por tipo de imagen está en el apartado 10 de `GUIA-DE-ESTILO.md`.
 
@@ -127,13 +128,19 @@ Un **rechazo** deja la imagen sin integrar, en `arte/entrega/`. Un **aviso** la 
 | Transparentes: al menos el 15 % es fondo | Rechazo |
 | Transparentes: menos del 5 % está a medio transparentar (halo, brillo, sombra) | Aviso |
 | Transparentes: el motivo queda a más del 3 % de cada borde | Aviso: puede estar cortado |
-| Personajes: los pies caen al 87,5 % del alto (con un 4 % de margen) y la figura deja sitio arriba | Aviso: dice que se puede encoger o recolocar por programa si no está cortada |
-| Edificios: la punta delantera de la base cae en su sitio y la base tiene su ancho (con un 2 % y un 3 % de margen; la punta puede caer hasta un 3 % más abajo, por el canto) | Aviso. El andamio, que no lleva base, no pasa por estas comprobaciones |
-| Edificios: el rombo de la base es el doble de ancho que de alto (con un 10 % de margen) | Aviso: puede ser otra cámara |
-| Edificios con pareja (el nivel 2 con su nivel 1; la Papelería con la Panadería): las bases coinciden al menos en un 90 %. Se mide dos veces: tal como llegan y después de alinearlas (misma punta delantera y mismo ancho) | Aviso. Si alineadas coinciden, dice cuánto está movida y a qué escala: es posición o tamaño, y se puede corregir por programa. Si ni alineadas coinciden, puede ser otra cámara |
+| Personajes: llegó con los pies fuera del 87,5 % del alto (con un 4 % de margen) o sin sitio arriba | El programa lo recoloca y lo dice en un aviso |
+| Personajes: un gesto llegó más de un 3 % más grande o más pequeño que el primero | El programa lo iguala y lo dice en un aviso |
+| Personajes: para que quepa entero, el cuerpo no puede ir centrado, o no llega a tres cuartos del alto | Aviso, y queda apuntado el eje del cuerpo |
+| Edificios: la base llegó movida o a otro tamaño (coincidía con la plantilla en menos de un 95 %) | El programa la coloca y lo dice en un aviso, con la coincidencia de antes y la de después |
+| Edificios: la base llega más pequeña que la plantilla | Aviso: se lleva a su sitio, pero no se agranda |
+| Edificios: ya ajustada, otra punta de la base queda a más de un 2 % del ancho de la suya | Aviso: la base tiene otra forma (otra cámara u otra base). No se arregla por programa |
+| Edificios, ya ajustados: la punta delantera cae en su sitio y la silueta tiene el ancho de la base (con un 2 % y un 3 % de margen; la punta puede caer hasta un 3 % más abajo, por el canto) | Aviso: algo sobresale de la base, o el ajuste no ha podido medirla. El andamio, que no lleva base, no pasa por estas comprobaciones |
+| Edificios, ya ajustados: el rombo de la base es el doble de ancho que de alto (con un 10 % de margen) | Aviso: puede ser otra cámara |
+| Edificios con pareja (el nivel 2 con su nivel 1): las dos bases, ya ajustadas, coinciden al menos en un 90 % | Aviso. Con un edificio integrado antes de que existiera el ajuste (las muestras del lote 0) ya no se compara: manda la plantilla |
 | Manifiesto: lo que promete ha llegado y mide lo que dice | Aviso |
 | Manifiesto, si lo declara: el modo (nueva o edición) es el pedido y se adjuntaron las imágenes de entrada | Aviso |
-| Hojas: se distinguen tantos elementos como dice el catálogo | Aviso, y no se recorta |
+| Hojas: se distinguen tantos elementos (manchas grandes de píxeles que se tocan) como dice el catálogo | Aviso, y no se recorta |
+| Una imagen que vuelve corregida tenía medidas tomadas a mano (`puerta`, `toldos`, `solares`) | Aviso: hay que comprobarlas sobre la imagen nueva |
 | Opacas: no tienen zonas transparentes | Aviso, y se ponen sobre blanco |
 
 Los umbrales venían de lo medido en el arte de La Lupa, que no tenía bases. **Revisados con la entrega real del lote 0** (cinco edificios): el ancho (del 87,3 al 90 %, frente al 87,9 ± 3 %), la proporción del rombo (de 1,87 a 2,08, frente a 2 ± 10 %) y la coincidencia de bases (93 y 99 %, frente al 90 %) caben con holgura y **se quedan como estaban**. Solo se ha tocado uno: la punta delantera cayó entre 0,936 y 0,960 del alto y se pedía 0,94 ± 0,02, de modo que la Papelería, aprobada y con la misma base que la Panadería, daba aviso por estar justo en 0,96. Es el canto de la base, que queda por debajo del rombo de la plantilla: ahora la punta puede caer hasta 0,03 por debajo (y 0,02 por encima, como antes). Lo de los personajes es nuevo y sale de la misma entrega: los diez llenaban del 98 al 100 % del alto. Tres cosas que hay que saber al leer los avisos de la base:
@@ -141,6 +148,41 @@ Los umbrales venían de lo medido en el arte de La Lupa, que no tenía bases. **
 - La punta delantera se mide en la fila opaca más baja y el ancho, en toda la silueta: el programa no distingue la base de lo demás. Un **canto** de la base de 12 píxeles no da aviso (la punta cae en 0,95); uno de 24, sí, aunque el rombo esté en su sitio. Una maceta que sobresale 30 píxeles da aviso de ancho sin que la base haya cambiado.
 - La coincidencia «tal como llegan» es muy estricta: baja del 90 % con unos 11 píxeles de desplazamiento o un 5 % de escala (simulado con siluetas dibujadas por programa). Por eso se mide también alineada, que es la que dice si la **cámara** es la misma.
 - Todo esto son avisos, no rechazos: ninguna imagen se queda fuera por la base.
+
+### El ajuste de sitio y tamaño
+
+ChatGPT dibuja bien, pero no coloca con exactitud. En el lote 1 las nueve bases llegaron entre un 1 y un 22 % grandes, y el segundo y el tercer gesto de cada personaje, hasta un 12 % más grandes que el primero. El integrador lo arregla al integrar, sin volver a pedir la imagen (`herramientas/ajuste_arte.py`). Solo hace dos cosas, y siempre a la imagen entera: **moverla y cambiarla de tamaño**, con la misma escala a lo ancho y a lo alto. **Nunca la agranda** (el PNG original no se estira) **y nunca la deforma.**
+
+- **Personajes.** De la silueta quita lo fino (brazos, lápices, asas, faroles) y se queda con el cuerpo: de la coronilla a las suelas. El **primer gesto** de cada personaje queda con el cuerpo a tres cuartos del alto, los pies al 87,5 % y el cuerpo centrado. Los demás gestos se igualan a él. Cuánto más grande llegó cada uno se saca de tres medidas (el cuerpo, el tamaño de la cabeza y la distancia de la cara a las suelas) y se usa la de en medio: así un moño más alto no encoge al personaje entero. Si un gesto no cabe a lo ancho (un llavero con el brazo estirado), el cuerpo se corre lo justo a un lado y se apunta dónde queda su eje.
+- **Quién es el primer gesto.** Los gestos de un personaje son las imágenes de tipo personaje del mismo lote cuyo nombre solo cambia en la última palabra (`reme-jarras`, `reme-lapiz`, `reme-farol`). El primero es el de menor `orden`. Si llega en otra tanda, los demás se igualan al `.webp` que ya hay, sin tocarlo. Si todavía no ha llegado, se colocan sin él y el aviso pide reajustar cuando llegue.
+- **Edificios.** Mide la cara de arriba de la base (sus puntas izquierda, derecha y delantera, descontando el canto). Escala la imagen para que la base tenga el **ancho** de la plantilla y la mueve para que la **punta delantera** caiga en la de la plantilla (`_base`; `_base_doble` si la imagen es apaisada). Después, todos los edificios tienen la punta delantera en el mismo punto y el mismo ancho: el juego los coloca igual a todos.
+- **Lo que no arregla.** Si la base tiene otra forma (otra cámara, otra base), la punta y el ancho quedan en su sitio, pero las otras puntas no. Se avisa y se apunta. En el lote 1 le pasa al Huerto (rombo de 1,8 a 1 en vez de 2 a 1).
+- **El colegio tiene base propia.** La base de `colegio-n1` no sigue su plantilla y Pablo la aceptó así. Lleva en el catálogo el campo `base_propia`, con su punta delantera y su ancho medidos; el integrador la coloca con esas medidas (es decir, la deja como llegó) y no la fuerza contra la plantilla. `escala_en_la_calle` es la escala con la que tapa entero su solar doble. Un edificio que se compara con él (`comparar_con`, como hará `colegio-n2`) hereda su base propia.
+- **No se ajustan:** las hojas (se recortan por silueta, apartado 5), el andamio (no lleva base), el cartel de la portada y las imágenes opacas (láminas, fondos, icono).
+
+**`medida` describe la imagen tal como queda en `arte/`**, ya ajustada. Lo que hizo el ajuste está en `medida.ajuste`:
+
+| Campo | En | Qué dice |
+|---|---|---|
+| `factor` | Todos | Por cuánto se ha multiplicado el PNG original. Nunca pasa de 1 |
+| `escala` | Todos | Lo mismo, pero respecto de como habría quedado sin ajustar (el PNG entero dentro de su imagen final). 0,95 es «un 5 % más pequeña que como llegó» |
+| `desplazamiento` | Todos | `[x, y]`: dónde queda la esquina de arriba a la izquierda del original ya escalado, en píxeles de la imagen final |
+| `llego` | Todos | Cómo llegó. Personajes: `cuerpo` y `pies`, en tantos por uno del alto. Edificios: `punta` y `ancho` de la base en píxeles, y `pendientes` de sus dos lados delanteros (0,5 en la plantilla) |
+| `referencia` | Personajes | El gesto con el que se iguala (él mismo, si es el primero) |
+| `tamano_respecto_a_la_referencia` | Personajes | Las tres medidas (`cuerpo`, `cabeza`, `cara_a_suelas`), la `usada` y el `desacuerdo` entre ellas. 1,12 es «llegó un 12 % más grande que el primer gesto» |
+| `tamano_despues` | Personajes | La misma cuenta, repetida sobre lo que ha salido. Tiene que dar 1 |
+| `cuerpo` | Personajes | La parte del alto que ocupa el cuerpo después: 0,75 |
+| `eje_del_cuerpo` | Personajes | Dónde queda el eje del cuerpo, en tantos por uno del ancho: 0,5 si va centrado |
+| `corrido` | Personajes | Cuánto se ha corrido a un lado para que quepa, en tantos por uno del ancho (0 si no ha hecho falta) |
+| `plantilla` | Edificios | `comun` (la de `_base` o `_base_doble`) o `propia` (la de `base_propia`) |
+| `punta`, `ancho`, `canto` | Edificios | La punta delantera de la cara de arriba de la base, su ancho y el alto del canto, medidos después, en píxeles |
+| `coincidencia_con_la_plantilla` | Edificios | `antes` y `despues`: cuánto se solapa la cara de arriba de la base con el rombo de la plantilla, de 0 a 1 |
+| `resto`, `resto_maximo` | Edificios | A cuántos píxeles queda cada punta de la suya después de ajustar, y el mayor de todos |
+| `forma` | Edificios | `casa` (resto de menos de un 1 % del ancho), `resto pequeño` (hasta un 2 %), `otra forma` (más) o `propia` |
+
+**Volver a ajustar lo ya integrado.** `python3 herramientas/integrar_arte.py --reajustar <carpeta>` rehace el `.webp`, la medida y los avisos de las imágenes ya integradas a partir de sus PNG originales (los de la rama de ChatGPT). **No cambia el estado, la ronda, la nota de Pablo ni las firmas,** estén aprobadas o con corrección pedida. Solo toca personajes, edificios con base, hojas (las vuelve a recortar) y el icono (vuelve a sacar el recorte de la pestaña), y solo si el PNG es, byte a byte, el que está integrado; lo demás lo deja y lo dice. Hace falta cuando cambia el ajuste o el corte, o cuando el primer gesto de un personaje llega después que los otros. Así se ajustaron las 21 imágenes del lote 1 y se rehicieron los seis recortes de delegados, que se habían integrado antes.
+
+**Solo necesita Pillow.** Las 21 imágenes se ajustan en unos 15 segundos; lo que tarda de verdad es convertir a `.webp` (unos 3 segundos por imagen, como antes). Se probó primero con numpy y da lo mismo: no hace falta.
 
 **Lo que ningún programa ve** y hay que mirar siempre: letras o números colados, que el estilo se parezca al de las demás, que la escala de puertas y ventanas sea la misma y que el personaje sea el mismo en sus tres gestos.
 
@@ -150,25 +192,35 @@ Los umbrales venían de lo medido en el arte de La Lupa, que no tenía bases. **
 
 `arte/revision.html?lote=<n>` enseña el lote entero en una página que cabe en el móvil:
 
-- las comparaciones del lote, una al lado de otra en el ordenador y una debajo de otra en el móvil (en el lote 0: los tres estilos, los dos tonos, los tres gestos, nivel 1 y nivel 2, y los dos edificios, también uno encima del otro);
+- las comparaciones del lote, si las tiene, una al lado de otra en el ordenador y una debajo de otra en el móvil (en el lote 0: los tres estilos, los dos tonos, los tres gestos, nivel 1 y nivel 2, y los dos edificios, también uno encima del otro);
 - un botón para **ver todo en gris**, otro para reproducir la **ola de color** y otro para el **fundido simple**, que además dicen cuántas imágenes por segundo ha dado el navegador;
-- un mando para **girar el color de los toldos** (cuando Claude ha medido su contorno). Girar el tono no da los seis colores, y la propuesta es teñir (`GUIA-DE-ESTILO.md`, apartado 9): la página todavía no lo hace;
-- un **montaje a tamaño de ordenador**, con la calle, los dos edificios y un personaje con su bocadillo;
+- un mando para **teñir los toldos**: salen en amarillo, como llegan, y el mando prueba los seis colores. Solo en los edificios que llevan toldo;
+- **la calle montada** (lote 1): los nueve edificios sobre sus solares, toda despierta y con casi todo dormido, como empieza el juego;
+- los **recortes de cada hoja**, sueltos, para mirarles el filo sobre fondo claro y oscuro;
+- un **montaje a tamaño de ordenador** (lote 0), con la calle, los dos edificios y un personaje con su bocadillo;
 - cada imagen con su estado, los avisos del programa, la nota de quien dibuja y, si la hay, la corrección pedida.
 
-**Lo que Claude mide a mano después de integrar** y apunta en el catálogo, en tantos por ciento de la imagen. Mientras falte, la página lo dice arriba («Toldos sin medir», «Puerta sin medir», «Solares sin medir»), para que nadie mueva un mando, no vea nada y piense que falla el dibujo:
+**Todo lo que la página coloca sale del catálogo.** Lo apunta Claude después de integrar, midiendo sobre la imagen, en tantos por ciento de ella. Si falta una medida, la página lo dice arriba («Puerta sin medir», «Solares sin medir»), para que nadie mueva un mando, no vea nada y piense que falla el dibujo:
 
-| Campo | En qué imágenes | Forma | Para qué |
+| Campo | Dónde | Forma | Para qué |
 |---|---|---|---|
 | `puerta` | Edificios | `[x, y]`: el centro de la puerta | La ola de color sale de ahí |
-| `toldos` | Edificios | Una lista de polígonos; cada uno, la lista de sus esquinas `[x, y]` | El mando de color gira solo esa zona |
-| `solares` | Láminas | Una lista de `{ "punta": [x, y], "ancho": a }`: la punta delantera de cada solar y su ancho | El montaje coloca cada edificio con la punta delantera de su base en la del solar, y a su ancho |
+| `toldo_que_se_tine` | Edificios con toldo | `true` | Solo en estos se busca el toldo y se tiñe |
+| `toldos` | Edificios, solo si hace falta | Una lista de zonas; cada una, las esquinas `[x, y]` de un polígono | Dónde buscar el toldo, o qué teñir si no llegó amarillo |
+| `solares` | Láminas | Una lista de `{ "lugar", "imagen", "punta": [x, y], "ancho": a }`: la punta delantera de cada solar, su ancho y la imagen que va en él. El del colegio lleva además `"doble": true` | La calle montada pone cada edificio con la punta delantera de su base en la del solar, y a su ancho |
+| `_toldos` | Común | `colores` (seis, cada uno con `id` y `nombre`, y con `hex`, con `paleta` o con `sin_tenir`), `por_defecto` y `se_eligen_en` | Los colores de toldo, en un solo sitio |
+| `pestana` | El icono | `recorte` (izquierda, arriba, derecha, abajo), `lado` en píxeles y `archivo` | El integrador saca de ahí el icono de la pestaña (`arte/icono-pestana.png`) |
+| `calle` | `_lotes`, en el lote 1 | `lamina` y `despiertos_al_empezar` | Qué lámina monta la página y qué edificios deja a color en la calle dormida |
 
-Cómo se mide, tal como se hizo con los tres edificios aprobados del lote 0 (29-11-2026); cada medida se comprueba dibujándola encima de una copia de la imagen y mirándola:
+Cómo se mide. Cada medida se comprueba dibujándola encima de una copia de la imagen y mirándola:
 
-- **`puerta`:** el centro de las cuatro esquinas del marco. Se mide **en cada nivel**, no se copia del nivel 1: en la Panadería, la edición del nivel 2 movió la puerta 30 píxeles hacia la izquierda (del 50,2 % al 47,3 % del ancho).
-- **`toldos`:** el contorno entero de la tela, con las esquinas que haga falta (12 o 13 en los tres medidos, no cuatro: el toldo enseña la cara de arriba, el frente y un costado) y un píxel y medio de holgura hacia fuera, para que no quede un filo del color original. Si una palomilla asoma por un costado, el contorno entra por ahí para dejarla fuera; si no, cambia de color con el toldo.
-- **`solares`:** solo valen si el solar es un rombo como el de la base (las dos diagonales, una horizontal y otra vertical). Los de `l0-calle` salieron como paralelogramos alineados con la acera y no se apuntaron: no tienen punta delantera en el centro.
+- **`puerta`:** el centro de las cuatro esquinas del marco. Se mide **en cada nivel**, no se copia del nivel 1: en la Panadería del lote 0, la edición del nivel 2 movió la puerta 30 píxeles. En el Tablón, que no tiene puerta, es el centro del tablero; en el Huerto, la portezuela de la valla.
+- **Los toldos no se miden.** El toldo llega amarillo albero y el programa lo encuentra solo: de las manchas grandes de ese amarillo, la que queda más arriba. Los alféizares y la repisa del escaparate son del mismo color, pero quedan más abajo y no lo tocan. Después lo tiñe del color pedido conservando sus sombras y sus caras (`GUIA-DE-ESTILO.md`, apartado 9). Basta apuntar `toldo_que_se_tine`. Así van la Panadería, la Papelería y la Frutería del lote 1; los Talleres llevan marquesina, que no se tiñe.
+- **`toldos` solo hace falta en dos casos.** Si el programa coge otra mancha: una zona alrededor del toldo, **ceñida**, porque si el amarillo no llena al menos un 30 % de la zona se tiñe la zona entera. O si el toldo no llegó amarillo: su contorno exacto, con las esquinas que haga falta. Así van los tres edificios del lote 0, con 12 o 13 esquinas.
+- **`solares`:** la punta delantera y el ancho de la **cara de arriba** de cada losa; el canto no cuenta. Solo valen si el solar es un rombo como el de la base (las dos diagonales, una horizontal y otra vertical). Los de `l0-calle` salieron como paralelogramos alineados con la acera y no se apuntaron. Los de `lamina-calle-colegio` son algo más altos que la base (1,86 a 1, no 2 a 1): al montar, la losa asoma unos píxeles por detrás de cada edificio.
+- **El colegio** no va al ancho de su solar: va con su `base_propia`, a la escala `escala_en_la_calle` (apartado 6).
+
+**Los colores de toldo** los decidió Pablo (29-11-2026) y están en `_toldos`: el amarillo con que llega el dibujo, sin teñir, y rojo teja, naranja, verde hoja, azul añil y morado, teñidos. Cuatro toman su código de `_paleta`; el morado lleva el suyo. Hasta que el niño elige (jornada 8) todos van en amarillo, y solo se eligen los de la Panadería y la Papelería.
 
 **Lo que el juego necesitará medir además** (todavía no lo usa la página de revisión, y se apunta igual, después de integrar): `ventanas` en los Talleres de tarde (el contorno de cada una de las ocho, que el juego enciende por programa), `ventana` en la lámina del barrio dormido (la de la Conserjería, que el juego enciende en la portada) y `cara` en cada personaje (centro y radio), por si quien habla junto a su bocadillo acaba siendo un recorte de la cara, como en las maquetas.
 
@@ -184,7 +236,7 @@ Pablo dice una de estas cuatro cosas de cada imagen, y Claude la apunta:
 
 | Veredicto | Qué significa | Orden |
 |---|---|---|
-| **Aprobada** | Vale | `python3 herramientas/integrar_arte.py --veredicto <id> aprobada` (con `--referencia` si además fija el estilo) |
+| **Aprobada** | Vale | `python3 herramientas/integrar_arte.py --veredicto <id> aprobada` (con `--referencia` si además fija el estilo: guarda en `arte/referencias/aprobadas/` un PNG sacado del `.webp`, ya ajustado. Sobre una imagen ya aprobada, repetirlo no suma ronda ni borra su nota) |
 | **Editar** | Vale casi todo: se le devuelve a ChatGPT la misma imagen con «cambia solo esto; conserva lo demás» | `… --veredicto <id> editar "Qué cambiar y qué conservar"` |
 | **Repetir** | No vale: se hace de nuevo, desde cero, con la nota | `… --veredicto <id> repetir "Qué falla y qué conservar"` |
 | **Descartada** | No se va a usar | `… --veredicto <id> descartada` |
@@ -193,7 +245,7 @@ Reglas:
 
 1. «Editar» y «repetir» **piden siempre una nota** con qué cambiar y qué conservar. Sin nota, el programa no lo acepta.
 2. La imagen vuelve a salir en el encargo de su lote, en una tabla de «Correcciones pedidas por Pablo», con su nota y su ronda, y con **su propio recuadro, listo para pegar** como los demás:
-   - para **editar**, un texto de edición («cambia solo esto: …; conserva exactamente todo lo demás») que pide adjuntar la imagen entregada. El programa la deja en PNG en `arte/referencias/para-editar/<id>.png` y la borra cuando llega la corrección. Esa copia sale del `.webp` del juego, así que en los personajes es más pequeña que el original (683 × 1024); el recuadro ya pide entregar al tamaño de siempre. Si se quiere editar sobre el original, está en la rama de ChatGPT: se copia a mano sobre ese archivo antes de subirlo;
+   - para **editar**, un texto de edición («cambia solo esto: …; conserva exactamente todo lo demás») que pide adjuntar la imagen entregada. El programa la deja en PNG en `arte/referencias/para-editar/<id>.png` y la borra cuando llega la corrección. Esa copia sale del `.webp` del juego, así que va **ya ajustada** (en su sitio y a su tamaño) y en los personajes es más pequeña que el original (683 × 1024); el recuadro ya pide entregar al tamaño de siempre. Lo que ChatGPT devuelva se vuelve a ajustar al integrarlo: si no la ha movido, el ajuste apenas la toca. Si se quiere editar sobre el original, está en la rama de ChatGPT: se copia a mano sobre ese archivo antes de subirlo;
    - para **repetir**, el texto de siempre con la corrección añadida al final, porque se dibuja desde cero.
 3. **Dos rondas de corrección como mucho.** A la tercera, el programa se niega: toca cambiar el texto del encargo en el catálogo o simplificar la imagen. Una ronda es una entrega que se devuelve: volver a apuntar «editar» o «repetir» sobre una imagen que sigue pendiente (para corregir la nota, o para cambiar de uno a otro) sustituye el veredicto y la nota y no gasta ronda.
 4. Lo que es de recorte, margen o fondo lo arregla Claude sin molestar a ChatGPT. **Nunca se le pide al modelo «quita el tablero» o «arregla el borde»:** es otra generación y cambia detalles.
@@ -245,7 +297,7 @@ Los lotes 1 y 2 suman 48 imágenes: las 47 del apartado 12.3 del concepto y la h
 
 ## 10. Las órdenes, juntas
 
-Desde la raíz del repositorio. Las dos herramientas son de Python 3; la segunda necesita Pillow, igual que en La Lupa.
+Desde la raíz del repositorio. Las herramientas son de Python 3; el integrador y su ajuste necesitan Pillow, igual que en La Lupa, y nada más.
 
 | Orden | Para qué |
 |---|---|
@@ -259,6 +311,7 @@ Desde la raíz del repositorio. Las dos herramientas son de Python 3; la segunda
 | `python3 herramientas/encargo_arte.py --plantilla` | Vuelve a dibujar las cuatro plantillas (la base de los edificios, la del edificio de dos plantas, la base doble del colegio y la lámina de la calle) y a colocar a su tamaño los personajes aprobados de `arte/referencias/a-tamano/` |
 | `python3 herramientas/integrar_arte.py --borrar` | Integra lo que haya en `arte/entrega/` |
 | `python3 herramientas/integrar_arte.py --veredicto <id> <veredicto> ["nota"]` | Apunta lo que ha decidido Pablo |
+| `python3 herramientas/integrar_arte.py --reajustar <carpeta de PNG originales>` | Vuelve a ajustar imágenes ya integradas (y a recortar las hojas y el icono de la pestaña), sin cambiar su estado, su ronda ni su nota (apartado 6) |
 | `python3 herramientas/encargo_arte.py --help` (o `integrar_arte.py --help`) | La ayuda. Una opción mal escrita no hace nada: el programa avisa y termina |
 | `node --test pruebas/arte.test.js` | Las pruebas automáticas del catálogo y de las dos herramientas |
 
@@ -354,6 +407,25 @@ Ya estaba corregido en el catálogo antes de esta sesión: el lápiz y el farol 
 | **Las plantillas nuevas no estaban en git,** y `--subido` no lo vigilaba | `--subido` se niega si falta en el commit alguna imagen de `arte/referencias/` que el encargo nombra. Añadirlas al commit sigue siendo cosa de quien sube |
 | Grupos de 6 y 7 imágenes «caben en una conversación» | Es un supuesto: el encargo dice cómo partir cada grupo sin romper dependencias |
 
+**Comprobado al incorporar el ajuste al integrador (29-11-2026),** con los 24 PNG originales del lote 1:
+
+- **Medido:** los doce personajes quedan con el cuerpo al 75 % del alto y los pies entre el 87,5 y el 87,7 %. Repetida la cuenta sobre lo que salió, los gestos de cada personaje se diferencian en menos de un 1 %. Las ocho bases de rombo quedan con la punta delantera a menos de 1 píxel de la de la plantilla y un ancho de 899 o 900 píxeles (la plantilla, 900). Seis coinciden con la plantilla entre un 97 y un 99 %; la Papelería, en un 91 % (sus puntas laterales quedan 11 píxeles altas: resto pequeño), y el Huerto, en un 83 % (otra forma). El halo no cambia (del 0,3 al 0,7 %, como antes).
+- **Comparado con el guion de prueba de la revisión,** que usaba numpy: los factores de los doce personajes salen iguales con menos de un 0,5 % de diferencia. En los edificios, aquel guion repartía el error entre las cuatro puntas y daba coincidencias algo más altas (99 % donde aquí sale 97); este pone exactos la punta delantera y el ancho, que es con lo que el juego coloca.
+- **Mirado:** las hojas de antes y después de los cuatro personajes y de los nueve edificios, y recortes ampliados del filo sobre fondo oscuro y sobre blanco. Nada cortado, los tres gestos de cada personaje del mismo tamaño, las bases sobre la plantilla y ningún halo nuevo.
+- **El colegio:** medidos su punta delantera (594, 982) y su ancho (1169); montado sobre la lámina, con 0,31 de escala no asoma la losa de su solar y con 0,27 asoma por la derecha.
+- **En una copia del juego:** guardar como referencia una imagen ya aprobada no cambia ni su ronda ni su nota; y una entrega nueva de tres imágenes con corrección pedida (el mismo dibujo con otra firma), integrada por el camino normal, sale ajustada igual que al reajustar: los dos edificios, píxel a píxel; el gesto suelto de Yoli, igualado al `.webp` de su primer gesto, con un 0,1 % de diferencia de tamaño y 2 píxeles de sitio.
+- Las pruebas automáticas: 53 de 53. Tres son nuevas (personajes, también por tandas; edificios y «nunca agranda»; y el reajuste). En dos de las de antes cambian las comprobaciones que hablaban de la medida «tal como llega» y de la comparación con el edificio de muestra.
+- **Supuesto:** que el juego coloque cada edificio por la punta delantera y el ancho de su base, como hacen la página de revisión y el montaje. Y que el corte de las tres medidas (un 6 % de desacuerdo) y el de la forma de la base (un 1 y un 2 % del ancho) valgan para los lotes siguientes: salen de estas 21 imágenes.
+
+**Comprobado al rematar la revisión del lote 1 (29-11-2026):**
+
+- **El corte por silueta,** sobre la hoja de delegados original: seis manchas, sin motas. Cada recorte nuevo tiene una sola mancha y ningún píxel opaco en su borde; cinco de los seis de antes llevaban trozos del vecino. Mirados sobre fondo claro y oscuro, y el filo ampliado.
+- **Las medidas del catálogo,** dibujadas encima de cada imagen y miradas: las nueve puertas y los diez solares (los solares, medidos por otro agente y comprobados aquí).
+- **El teñido,** con el bloque de la página y sin zona: en los tres edificios coge el toldo y nada más. Con una zona holgada sale lo mismo en la Panadería y la Papelería; en la Frutería, que lleva el toldo enrollado, tiñe la zona entera. Por eso no se ha apuntado ninguna zona.
+- **`revision.html`** con Chromium manejado por programa, a 1366 y a 390 de ancho: sin errores y sin desbordar con `?lote=1`, `?lote=0`, `?lote=2` y el modo para alumnos. En el lote 1 monta dos calles con nueve edificios cada una (siete en gris en la dormida), enseña los seis recortes, sale con los toldos sin teñir y los tiñe con cada uno de los otros cinco colores.
+- **El icono de la pestaña,** mirado ampliado: a 32 píxeles se reconoce el gato bajo el farol; a 16 queda una mancha naranja bajo un punto amarillo.
+- Las pruebas automáticas: 59 de 59. Seis son nuevas: el corte por silueta, el icono de la pestaña con el aviso de medidas, y cuatro sobre lo apuntado en el catálogo y las imágenes de verdad.
+
 **No se ha hecho, y por qué:** pedir la Panadería y la Papelería como ediciones (arriba, apartado 9); pasar los Talleres a una imagen vertical (otra plantilla, otro tamaño para un edificio y una excepción en el integrador: se prefiere la escala menor, que es lo que ya hace el colegio); cambiar el nombre del lote («lo que se ve la primera jornada» no es exacto: faltan vecinos, clientes y Céntimo, que son del lote 2, y sobran el tablón, cinco piezas de la hoja de obras y un gesto del dire); y todo lo que es decisión de diseño del juego: si el puesto provisional y el andamio se ven a la vez, si quien habla es un cuerpo entero o un recorte de la cara, qué pasa a la novena tanda de los Talleres y si conviene esperar al piloto para ocho de las 31 imágenes.
 
 **Supuesto, sin probar:**
@@ -363,6 +435,6 @@ Ya estaba corregido en el catálogo antes de esta sesión: el lápiz y el farol 
 - Que los Talleres de tarde, a siete décimas, no desentonen junto a las tiendas: sus puertas y ventanas se verán algo más pequeñas, como las del colegio.
 - Que los mostradores aguanten el recorte al cuadrado central y que el cartel de la portada sirva con fichas y sin ellas: las dos pantallas son de maqueta.
 - Que la lámina case con el mapa del juego: los solares salen del reparto de la maqueta (`diseno/maquetas/02-mapa.html`), que es provisional.
-- El teñido de los toldos: probado con un programa de imagen, no en el navegador ni en `revision.html`.
+- El teñido de los toldos en Firefox y en un ordenador del centro: está probado en Chromium, dentro de `revision.html`.
 - Que la ola de color vaya fluida en el ordenador más flojo del centro. La medida que hay (unas 59 imágenes por segundo) es de un navegador sin pantalla y no vale para eso.
 - Que el catálogo, con el texto completo de cada encargo dentro, no pese demasiado para que el juego lo lea: pesa unos 430 KB. Si molesta, el juego leerá un resumen sin los textos.

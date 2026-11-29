@@ -156,6 +156,8 @@ A un personaje nuevo (el dire, Yoli) se le adjunta uno de esos dos, para el esti
 
 > otro personaje del juego, ya aprobado, pegado tal cual en una imagen más grande. Vale para el estilo (el papel recortado por capas, el acabado y la proporción entre la cabeza y el cuerpo) y para el tamaño: el cuerpo ocupa la misma parte de la imagen que aquí, con los pies a la misma altura y el mismo sitio libre por encima y a los lados. No copies su cara, su ropa ni su gesto.
 
+**Desde el lote 1, el tamaño y el sitio los remata el programa.** Aun con la referencia a su tamaño, los personajes del lote 1 llegaron con el cuerpo entre el 76 y el 87 % del alto, y el segundo y el tercer gesto, hasta un 12 % más grandes que el primero. El integrador deja el primer gesto con el cuerpo a tres cuartos del alto y los pies al 87,5 %, e iguala a él los demás; a los edificios les pone la base sobre su plantilla (`arte/README.md`, apartado 6). Nunca agranda ni deforma. Las aprobadas del lote 1 que se guardan en `arte/referencias/aprobadas/` salen ya ajustadas: para los lotes siguientes se adjuntan esas, y `a-tamano/` no crece.
+
 **Los gestos caben a lo ancho.** Con el cuerpo a tres cuartos del alto, el cuerpo mide más de alto que la imagen de ancho: un brazo estirado de lado o los dos brazos abiertos del todo no caben. Los gestos se piden hacia arriba (los brazos en uve, el codo doblado), que es donde la vista deja sitio, y nunca «hacia delante», que en el lote 0 salió hacia el espectador, en escorzo. Cada gesto dice además qué deja de llevar (el llavero del dire, la caja de Yoli), porque el primer gesto se adjunta y lo que lleva en la mano se copiaría.
 
 ---
@@ -292,7 +294,7 @@ Lo que el programa de integración no puede ver y hay que mirar siempre a mano e
 
 ## 9. Para que el filtro gris, los toldos y la ola de color funcionen
 
-En Matemópolis un lugar dormido es **la misma imagen** vista en gris, y al inaugurarlo el color sale de la puerta y recorre la fachada. El niño elige además el color de los toldos de sus tiendas. Nada de eso se dibuja aparte: lo hace el navegador sobre la imagen. Para que salga bien, las imágenes tienen que cumplir esto.
+En Matemópolis un lugar dormido es **la misma imagen** vista en gris, y al inaugurarlo el color sale de la puerta y recorre la fachada. El niño elige además el color de los toldos de dos tiendas. Nada de eso se dibuja aparte: lo hace el navegador sobre la imagen. Para que salga bien, las imágenes tienen que cumplir esto.
 
 ### El filtro gris
 
@@ -329,16 +331,26 @@ Lo que hace el juego: pone dos copias de la misma imagen, la gris debajo y la de
 
 ### El color de los toldos
 
-**Lo que se probó y no vale: girar el tono.** La propuesta era poner una copia de la imagen recortada al contorno del toldo y girarle el color (`filter: hue-rotate(...)`). Medido sobre los dos toldos del lote 0, dentro de su contorno: el giro conserva la claridad del color de partida, así que ningún toldo da los seis colores. Del toldo rojo salen bien cuatro (el naranja sale marrón y el amarillo, verde oliva); del amarillo, tres (el rojo sale rosa, el azul, celeste, y el morado, lila).
+**Girar el tono no vale.** Se probó sobre los dos toldos del lote 0 (`filter: hue-rotate(...)`): el giro conserva la claridad del color de partida, así que ningún toldo da los seis colores. Del rojo salen bien cuatro y del amarillo, tres.
 
-**Lo que se propone: teñir.** El juego pasa el toldo a gris, dentro del mismo contorno, y lo tiñe con el color exacto que elige el niño. En la prueba dio los seis colores en los dos toldos. **Está probado solo fuera del navegador** (con un programa de imagen): falta llevarlo a `arte/revision.html` y al juego **(supuesto hasta entonces)**. Sobre un toldo claro el teñido queda limpio; sobre uno oscuro hay que aclarar mucho y sale el grano del papel. Por eso todos los toldos de tienda se piden ahora del mismo color claro. Lo que tiene que cumplir la imagen:
+**Lo que hace el juego: teñir, por programa.** Está hecho y probado en el navegador, dentro de `arte/revision.html` (bloque «TEÑIDO DE TOLDOS», escrito para copiarlo al juego tal cual):
+
+1. **Busca el toldo.** Marca los píxeles de color amarillo albero y los junta en manchas de píxeles que se tocan. El toldo es la mancha grande que queda **más arriba**: los alféizares y la repisa del escaparate son del mismo amarillo, pero quedan más abajo y no lo tocan.
+2. **Lo tiñe.** Cada píxel del toldo se pinta con el color pedido, más claro o más oscuro según lo claro que era: las caras en sombra y los pliegues se conservan. Lo demás no se toca.
+3. **Solo en los edificios que llevan toldo,** que son los que lo dicen en el catálogo (`toldo_que_se_tine`). En los demás no se busca nada: el zócalo del colegio es del mismo amarillo.
+
+Buscar el toldo cuesta de 50 a 160 milisegundos por imagen (medido en Chromium, sin pantalla) y se hace una vez; cambiar de color, 2. Sobre un toldo claro el teñido queda limpio; sobre uno oscuro hay que aclarar mucho y sale el grano del papel. Por eso todos los toldos se piden amarillos.
+
+**Los seis colores** (decididos por Pablo el 29-11-2026; en el catálogo, `_toldos`): el amarillo albero con que llega el dibujo, **sin teñir,** y rojo teja, naranja, verde hoja, azul añil y morado (#6A3FA0), teñidos. Hasta que el niño elige (jornada 8), todos los toldos van en amarillo. Solo se eligen los de la Panadería y la Papelería.
+
+Lo que tiene que cumplir la imagen:
 
 1. **Un toldo por tienda, de un solo color, amarillo albero, claro y liso:** sin rayas, sin flecos, sin dibujos y sin sombras duras encima; de caras planas y bordes rectos.
-2. **Separado del alero y de la tablilla** por un trozo de pared blanca, para que su contorno se vea entero.
+2. **Separado del alero y de la tablilla** por un trozo de pared blanca, y sin tocar nada más que sea amarillo: lo que lo toque se teñiría con él.
 3. **Nada delante del toldo:** ni una farola, ni una rama, ni una tablilla.
-4. **Las palomillas, debajo y sin asomar por los costados.** En la Panadería del lote 0 asomaba una, y el contorno tuvo que entrar por ahí para dejarla fuera.
-5. **Entero dentro de la base.**
-6. El contorno del toldo se mide sobre la imagen entregada, en cada nivel, y se apunta en el catálogo (campo `toldos`). No son cuatro esquinas: el toldo enseña la cara de arriba, el frente y un costado, y en los tres medidos hicieron falta 12 o 13.
+4. **Las palomillas, debajo y sin asomar por los costados.**
+5. **Entero dentro de la base, y por encima de todo lo demás que sea amarillo** en esa fachada.
+6. **No hay que medir su contorno.** Solo si el programa coge otra mancha, o si un toldo llega de otro color (los tres del lote 0), se apunta una zona en el catálogo (campo `toldos`; `README.md`, apartado 7).
 
 El texto literal que lleva la descripción de cada tienda con toldo:
 
@@ -360,11 +372,11 @@ El toldo del puesto provisional es otra cosa: es de color rojo teja y no cambia 
 | Lámina del barrio dormido | 1536 × 1024 | Opaco | 1920 × 1080, recortada a 16:9 | `lamina-barrio-dormido` |
 | Fondo de mostrador | 1536 × 1024 | Opaco | 1024 × 683 | `mostrador-<tienda>` |
 | Cartel de la portada | 1536 × 1024 | Transparente | 1536 × 1024 | `portada` |
-| Icono | 1024 × 1024 | Opaco | 512 × 512 | `icono` |
+| Icono | 1024 × 1024 | Opaco | 512 × 512, y un recorte del centro de 64 × 64 en PNG para la pestaña (`icono-pestana.png`) | `icono` |
 
 Solo se piden los tres tamaños recomendados para el generador de imágenes de ChatGPT (1024 × 1024, 1536 × 1024 y 1024 × 1536). En el lote 0 los edificios llegaron a 1254 × 1254, con la proporción pedida: vale. Los nombres van en minúsculas, sin tildes, sin eñes y con guiones; el catálogo es la única lista válida. Las imágenes del lote 0 empiezan por `l0` y no se usan en el juego.
 
-En una hoja, cada elemento es **de un solo bloque**: el integrador los recorta buscando trozos sueltos, y una silla separada de su quiosco contaría como un elemento más. El texto dice que no es una hoja de papel ni un recortable (sin recuadros, líneas, pestañas ni etiquetas entre los elementos). Las figuritas van todas a la misma escala; las piezas de obra, no: cada una llena su hueco y el juego ajusta después su tamaño.
+En una hoja, cada elemento es **de un solo bloque** y no toca a su vecino: el integrador corta cada uno **por su silueta** (una mancha de píxeles que se tocan), y una silla separada de su quiosco contaría como un elemento más. El texto dice que no es una hoja de papel ni un recortable (sin recuadros, líneas, pestañas ni etiquetas entre los elementos). Las figuritas van todas a la misma escala; las piezas de obra, no: cada una llena su hueco y el juego ajusta después su tamaño.
 
 Los **fondos de mostrador** se enseñan en la zona de «quién pide», que en las maquetas es casi cuadrada (unos 368 × 399 a 1366 × 768): el juego puede enseñar solo el cuadrado central de la imagen, y lo que distingue a cada tienda cabe dentro de él.
 
@@ -394,6 +406,6 @@ Los **fondos de mostrador** se enseñan en la zona de «quién pide», que en la
 - Que el estilo no se mueva con la presentación nueva (sin «escolar» ni «trabajo de clase»). Para eso cada encargo adjunta una imagen aprobada.
 - Que el edificio de dos plantas salga a siete décimas, como marca su plantilla, y que no desentone junto a las tiendas.
 - Que los gestos pedidos «en uve» y «con el codo doblado» quepan a lo ancho, y que los mostradores aguanten el recorte al cuadrado central (la disposición de esa pantalla es de maqueta).
-- El teñido de los toldos en el navegador.
+- El teñido de los toldos en Firefox y en un ordenador del centro (en Chromium está probado).
 - Que la ola vaya fluida en el ordenador más flojo del centro.
 - Los tamaños en pantalla de personajes y figuritas.

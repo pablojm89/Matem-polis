@@ -1,0 +1,562 @@
+{
+  "generales": [
+    {
+      "donde": "_solo_lo_pedido (clave común nueva de datos/arte.json)",
+      "ahora": null,
+      "propuesto": "No añadas nada que no esté en QUÉ SE VE (en una edición, en CAMBIA SOLO ESTO): ni adornos, ni muebles, ni plantas, ni piezas de más en tejados y fachadas, ni nada de más en la ropa o en la cara de las personas. Lo que no se nombra no va; si dudas de si algo va, no va. De cada imagen de entrada toma solo aquello para lo que el texto dice que vale (el estilo, la geometría o reconocer lo ya aprobado), nunca las cosas que enseña.",
+      "motivo": "Añadidos no pedidos: en el lote 1 salieron chimenea, rejas, macetas, tejas, barba y pilares. La frase que ya había («en la imagen va solo lo que nombra QUÉ SE VE») va perdida en medio de MUNDO y no bastó. Se pone en un párrafo propio, con su rótulo, para que salga en todos los textos, también en las ediciones y en las correcciones."
+    },
+    {
+      "donde": "herramientas/encargo_arte.py · componer() y texto_a_pegar(): un párrafo «SOLO LO PEDIDO» en cada texto",
+      "ahora": "partes.append(\"QUÉ SE VE: \" + que)\n…\npartes.append(\"CONSERVA EXACTAMENTE: \" + e[\"conserva\"])\n…\n\"CONSERVA EXACTAMENTE: todo lo demás. La misma composición, … ocupando la misma parte de la imagen.\",",
+      "propuesto": "En componer(), justo detrás de «QUÉ SE VE» (imagen nueva) y justo detrás de «CONSERVA EXACTAMENTE» (edición):\n    if arte.get(\"_solo_lo_pedido\"):\n        partes.append(\"SOLO LO PEDIDO: \" + arte[\"_solo_lo_pedido\"])\nEn texto_a_pegar(), en el texto de «editar», un elemento más en la lista, detrás del de «CONSERVA EXACTAMENTE»:\n    \"SOLO LO PEDIDO: \" + arte[\"_solo_lo_pedido\"],",
+      "motivo": "Es donde el generador saca la regla en cada texto. Va pegada a lo que se pide, que es donde más pesa. Si se prefiere no tocar el programa, vale añadir la misma frase al final de `_nunca` (entonces hay que copiarla también en el apartado 8 de arte/GUIA-DE-ESTILO.md, que la prueba compara), pero al final de una lista larga de prohibiciones pesa menos.",
+      "comprobado": "Aplicado en una copia del repositorio: pasan node --test pruebas/arte.test.js y encargo_arte.py --comprobar."
+    },
+    {
+      "donde": "_reglas (regla nueva, detrás de la primera): sale en «Reglas de siempre» del encargo y del issue",
+      "ahora": null,
+      "propuesto": "**Solo lo que pide el texto.** No añadas nada que no esté en QUÉ SE VE: ni adornos, ni muebles, ni plantas, ni piezas de más. De cada imagen de entrada, solo aquello para lo que el texto dice que vale; nunca las cosas que enseña.",
+      "motivo": "La misma regla, en corto, para el issue y para la lista de reglas del encargo."
+    },
+    {
+      "donde": "_vistas.edificio",
+      "ahora": "Vista de maqueta, desde arriba y desde una esquina, en proyección isométrica y sin perspectiva: las líneas paralelas no se juntan a lo lejos. La esquina delantera apunta hacia abajo; de un edificio se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro, la misma en todos los edificios: un rombo apaisado, el doble de ancho que de alto, con una punta hacia abajo y un canto fino, como una peana. La base ocupa casi todo el ancho de la imagen y queda apoyada abajo: su punta delantera cae en el centro del ancho, muy cerca del borde inferior, sin tocarlo. Lo construido ocupa el centro de la base y deja a la vista una franja de acera alrededor; nada sobresale de la base por los lados ni por delante. Centrado solo a lo ancho: por encima queda fondo vacío, y el motivo no se sube ni se agranda para llenarlo. A pleno color. Un solo motivo, entero y sin tocar ningún borde; sin personas ni animales.",
+      "propuesto": "Vista de maqueta, desde arriba y desde una esquina, en proyección isométrica y sin perspectiva: las líneas paralelas no se juntan a lo lejos. La esquina delantera apunta hacia abajo; de un edificio se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro, la misma en todos los edificios: un rombo apaisado, el doble de ancho que de alto, con una punta hacia abajo y un canto fino, como una peana. La base mide el 88 % del ancho de la imagen, ni más ni menos: deja un 6 % libre a cada lado. Queda apoyada abajo: su punta delantera cae en el centro del ancho, a un 6 % del alto por encima del borde de abajo (el canto queda por debajo, sin tocar el borde), y su punta de atrás queda a media altura de la imagen. Si el edificio no cabe, se encoge el edificio: la base ni se agranda ni se baja. Lo construido ocupa el centro de la base y deja a la vista una franja de acera alrededor; nada sobresale de la base por los lados ni por delante. Centrado solo a lo ancho: por encima queda fondo vacío, y el motivo no se sube ni se agranda para llenarlo. A pleno color. Un solo motivo, entero y sin tocar ningún borde; sin personas ni animales.",
+      "motivo": "Bases grandes y bajas: las nueve llegaron del 1 al 22 % grandes y hasta 25 px bajas. «Casi todo el ancho» invita a llenar. Los tantos por ciento son los de la plantilla (rombo de 900 en 1024, margen de 62, punta de atrás en 512). Van sin píxeles, como exige la prueba. De lo que queda solo lo usa el puesto provisional, pero vale para los capítulos siguientes. El trozo de arte/GUIA-DE-ESTILO.md que copia esta vista (apartado 3) hay que ponerlo igual."
+    },
+    {
+      "donde": "_vistas.sobre-edificio",
+      "ahora": "Pieza que el juego pone encima de un edificio, vista con su misma cámara: desde arriba y desde una esquina, en proyección isométrica y sin perspectiva, con la esquina delantera hacia abajo. No lleva base ni suelo: la baldosa la trae el edificio que irá debajo. Centrada solo a lo ancho y apoyada abajo, en el sitio que marca la plantilla. A pleno color. Un solo motivo, entero y sin tocar ningún borde; sin personas ni animales.",
+      "propuesto": "Pieza que el juego pone encima de un edificio, vista con su misma cámara: desde arriba y desde una esquina, en proyección isométrica y sin perspectiva, con la esquina delantera hacia abajo. No lleva base ni suelo: la baldosa la trae el edificio que irá debajo. Centrada solo a lo ancho y apoyada abajo, en el sitio que marca la plantilla: su esquina delantera cae en el centro del ancho y todo queda dentro del rombo grande, que deja un 6 % libre a cada lado y por debajo. A pleno color. Un solo motivo, entero y sin tocar ningún borde; sin personas ni animales.",
+      "motivo": "Lo mismo para el andamio, que es lo único que usa esta vista. No lleva base, así que el programa no puede recolocarlo midiendo el rombo: tiene que llegar en su sitio."
+    },
+    {
+      "donde": "_vistas.hoja-piezas",
+      "ahora": "Varias piezas sueltas en una misma imagen, repartidas en filas, bien separadas, sin tocarse ni solaparse y en el orden indicado (de izquierda a derecha y de arriba abajo). No es una hoja de papel ni un recortable: entre las piezas no hay recuadros, líneas, pestañas ni etiquetas, solo fondo. Cada pieza llena su hueco de la rejilla, sin deformarse: el juego ajusta después el tamaño de cada una. Cada pieza se ve con la misma cámara que los edificios del juego (desde arriba y desde una esquina, isométrica, sin perspectiva), entera y sin base, y forma un solo bloque: lo que la acompaña la toca o se apoya en ella, sin trozos sueltos aparte. Sin personas ni animales.",
+      "propuesto": "Varias piezas sueltas en una misma imagen, repartidas en filas, bien separadas, sin tocarse ni solaparse y en el orden indicado (de izquierda a derecha y de arriba abajo). No es una hoja de papel ni un recortable: entre las piezas no hay recuadros, líneas, pestañas ni etiquetas, solo fondo. Alrededor de todo queda un margen vacío de un 5 % de la imagen por cada lado: nada roza los bordes. Entre fila y fila queda una franja vacía que cruza la imagen de lado a lado, de un 5 % del alto como poco, y entre pieza y pieza de una misma fila, un hueco vacío igual de ancho: el juego recorta cada pieza por su silueta y no puede llevarse un trozo de la vecina. Cada pieza llena su hueco de la rejilla, sin salirse de él y sin deformarse: el juego ajusta después el tamaño de cada una. Cada pieza se ve con la misma cámara que los edificios del juego (desde arriba y desde una esquina, isométrica, sin perspectiva), entera y sin base, y forma un solo bloque: lo que la acompaña la toca o se apoya en ella, sin trozos sueltos aparte. Sin personas ni animales.",
+      "motivo": "Hojas: la de delegados llegó con las dos filas casi tocándose y sin margen (0,2 % arriba y abajo), y cinco de los seis recortes se llevaron un trozo del vecino. Las hojas de piezas se cortan igual, por la silueta."
+    },
+    {
+      "donde": "_vistas.hoja-figuritas",
+      "ahora": "Varias figuritas sueltas en una misma imagen, repartidas en filas, bien separadas, sin tocarse ni solaparse, todas a la misma escala y en el orden indicado (de izquierda a derecha y de arriba abajo). No es una hoja de papel ni un recortable: entre las figuritas no hay recuadros, líneas, pestañas ni etiquetas, solo fondo. Cada figurita es de cuerpo entero, de pie o sentada según se indique, girada un poco hacia la derecha de la imagen, de cabeza grande y silueta muy clara, pensada para verse pequeña, y forma un solo bloque, sin nada suelto aparte. Sin suelo, sin peana y sin sombra en el suelo.",
+      "propuesto": "Varias figuritas sueltas en una misma imagen, repartidas en filas, bien separadas, sin tocarse ni solaparse, todas a la misma escala y en el orden indicado (de izquierda a derecha y de arriba abajo). No es una hoja de papel ni un recortable: entre las figuritas no hay recuadros, líneas, pestañas ni etiquetas, solo fondo. Alrededor de todo queda un margen vacío de un 5 % de la imagen por cada lado: ni un pelo ni un zapato rozan los bordes. Entre fila y fila queda una franja vacía que cruza la imagen de lado a lado, de un 5 % del alto como poco, y entre figurita y figurita de una misma fila, un hueco vacío igual de ancho: el juego recorta cada una por su silueta y no puede llevarse un trozo de la vecina. Si así no caben, se hacen todas un poco más pequeñas. Cada figurita es de cuerpo entero, de pie o sentada según se indique, girada un poco hacia la derecha de la imagen, de cabeza grande y silueta muy clara, pensada para verse pequeña, y forma un solo bloque, sin nada suelto aparte. Todas las personas tienen los mismos ojos: grandes, redondos y abiertos del todo, con el iris oscuro y un brillo (salvo que QUÉ SE VE pida otra cosa). De dónde es cada una se nota en la piel y en el pelo, nunca en la forma de los ojos. Sin suelo, sin peana y sin sombra en el suelo.",
+      "motivo": "Hojas de figuritas: margen y franja, por lo mismo que las piezas. Y los ojos: la figurita 6 de delegados («de rasgos asiáticos») salió con los ojos entornados y rasgados, la única distinta. Dice «las personas» para que no obligue a Céntimo, que en una postura duerme."
+    },
+    {
+      "donde": "_reglas (la de «edificio»)",
+      "ahora": "**Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio, sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.",
+      "propuesto": "**Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio y de su tamaño (el 88 % del ancho de la imagen, con un 6 % libre a cada lado y por debajo), sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.",
+      "motivo": "Los mismos márgenes, en la lista de reglas del encargo y del issue."
+    },
+    {
+      "donde": "_reglas (la de «edicion»)",
+      "ahora": "**El nivel 2 de un edificio se edita** a partir de la imagen de su nivel 1: cambia solo lo indicado y conserva la base, la cámara, la luz, los colores y la puerta en su sitio.",
+      "propuesto": "**El nivel 2 de un edificio se edita** a partir de la imagen aprobada de su nivel 1, que está en `arte/referencias/aprobadas/`: cambia solo lo indicado y conserva la base, la cámara, la luz, los colores, la puerta y el toldo en su sitio. Nada se ensancha ni se mueve: lo nuevo va donde hay sitio libre.",
+      "motivo": "Los niveles 2 parten de la imagen aprobada ya recolocada, no del PNG entregado, que llegó grande y bajo. En el lote 0, «ensancha el escaparate» movió la puerta 30 px y sacó el toldo por la esquina; el toldo tiene que quedarse quieto para que el teñido por programa valga en los dos aspectos."
+    },
+    {
+      "donde": "_reglas (la de «personaje»)",
+      "ahora": "**Personajes:** el cuerpo ocupa unos tres cuartos del alto, con los pies siempre a la misma altura y margen por los cuatro lados. El primer gesto sirve de referencia para los demás (misma cara, mismo pelo, misma ropa, mismos colores y mismo tamaño).",
+      "propuesto": "**Personajes:** el cuerpo ocupa unos tres cuartos del alto, con los pies siempre a la misma altura y margen por los cuatro lados. El primer gesto de cada personaje, ya aprobado y colocado a su tamaño (`arte/referencias/aprobadas/`), es la referencia de los otros dos: misma cara, mismo pelo, misma ropa y mismos colores, la cabeza del mismo tamaño y lo que lleva, también del mismo tamaño. Un gesto nuevo no agranda la figura.",
+      "motivo": "Gestos que crecen: el segundo y el tercero llegaron hasta un 11 % más grandes que el primero, y eso que ChatGPT adjuntó el primero (lo declara en el manifiesto) y el texto ya pedía «el mismo tamaño de cuerpo». Hay que decir qué se mide: la cabeza y las cosas."
+    },
+    {
+      "donde": "_reglas (la de «hoja»)",
+      "ahora": "**Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Las figuritas, todas a la misma escala.",
+      "propuesto": "**Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Un 5 % de margen vacío por cada lado y una franja vacía entre fila y fila: nada roza los bordes ni al vecino. Las figuritas, todas a la misma escala y con los mismos ojos grandes, redondos y abiertos: de dónde es cada una se nota en la piel y en el pelo, nunca en la forma de los ojos.",
+      "motivo": "Lo mismo que las dos vistas de hoja, en la lista de reglas."
+    },
+    {
+      "donde": "herramientas/encargo_arte.py · componer(), primera línea de una edición",
+      "ahora": "f\"ARCHIVO: `{id_}.png`. Es una EDICIÓN de la imagen `{e['desde']}.png` (adjúntala o usa la que acabas \"\nf\"de generar): no la dibujes de nuevo desde cero. Juego: {arte['_juego']['en_una_linea']}\"",
+      "propuesto": "aprobada = f\"arte/referencias/aprobadas/{e['desde']}.png\"\nadjunta = (f\"adjunta `{aprobada}`, que es esa imagen ya aprobada y colocada en su sitio\"\n           if any(r[\"archivo\"] == aprobada for r in e.get(\"referencias\") or [])\n           else \"adjúntala o usa la que acabas de generar\")\nf\"ARCHIVO: `{id_}.png`. Es una EDICIÓN de la imagen `{e['desde']}.png` ({adjunta}): no la dibujes de nuevo \"\nf\"desde cero. Juego: {arte['_juego']['en_una_linea']}\"",
+      "motivo": "Los seis niveles 2 se dibujan en otro lote y en otra conversación: «la que acabas de generar» ya no existe, y el PNG entregado del nivel 1 llegó grande y bajo. Se edita la aprobada ya recolocada. Como va en «referencias», el encargo la lista entre las imágenes de entrada y --subido comprueba que está en el commit. Sin esa referencia, la frase queda como hoy (así el nivel 2 del lote 0 no cambia).",
+      "comprobado": "Aplicado en una copia del repositorio: pasan las pruebas y --comprobar."
+    },
+    {
+      "donde": "herramientas/encargo_arte.py · A_TAMANO",
+      "ahora": "A_TAMANO = (\"l0-reme-jarras\", \"l0-rafa-tono-b\")   # los personajes aprobados que se adjuntan en el lote 1",
+      "propuesto": "A_TAMANO = (\"l0-reme-jarras\", \"l0-rafa-tono-b\", \"l0-tachon\")   # los personajes aprobados del lote 0 que se adjuntan",
+      "motivo": "Para tachon-papel. En el lote 1, los dos primeros gestos que llevaban adjunto a su mismo personaje colocado a tamaño (Reme y Rafa) fueron los que mejor salieron: cuerpo al 75,7 y al 76,1 % del alto. Después hay que ejecutar `python3 herramientas/encargo_arte.py --plantilla` para que escriba arte/referencias/a-tamano/l0-tachon.png, y cambiar en pruebas/arte.test.js (prueba «Tachón: la pluma roja…») `aprobadas/l0-tachon.png` por `a-tamano/l0-tachon.png`.",
+      "comprobado": "Hecho en la copia: --plantilla escribe la imagen y, con la línea de la prueba cambiada, pasa todo."
+    },
+    {
+      "donde": "_lotes.2.cuidar",
+      "ahora": [],
+      "propuesto": [
+        "**Cada edificio se edita sobre su imagen aprobada,** la de `arte/referencias/aprobadas/`: adjúntala y cambia solo lo que dice el texto. Nada se ensancha ni se mueve, y el toldo no se toca.",
+        "**Solo lo que pide el texto.** En el lote 1 salieron cosas que nadie había pedido. Lo que no está en QUÉ SE VE no va, y de cada imagen de entrada se toma solo aquello para lo que el texto dice que vale.",
+        "**Los gestos no crecen.** En el lote 1 el segundo y el tercer gesto llegaron hasta un 11 % más grandes que el primero. Por eso van en dos tandas: primero `apoyo-barra.png` y `tachon-papel.png`; cuando Pablo los apruebe, Claude los deja colocados a su tamaño en `arte/referencias/aprobadas/` y se piden los otros dos gestos de cada uno con esa imagen adjunta: la cabeza del mismo tamaño y las cosas del mismo tamaño.",
+        "**Las hojas, con aire:** un 5 % de margen por cada lado y una franja vacía entre fila y fila. Todas las personas, con los mismos ojos grandes, redondos y abiertos.",
+        "**Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, lisos y de un solo color. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo."
+      ],
+      "motivo": "El lote 2 no tiene escrito qué cuidar. Son las lecciones del lote 1, en el tono del lote 1. El saludo y la presentación del lote 2 siguen sin escribir («(Se escribe…)»): no son de este encargo, y una prueba cuenta con que el saludo siga así mientras el lote no se lance."
+    },
+    {
+      "donde": "_lotes.2.orden",
+      "ahora": "(Se escribe al cerrar el lote 0.)",
+      "propuesto": "**primero, 13 imágenes:** los seis edificios (cada uno, una edición de su imagen aprobada), las dos hojas de piezas, las tres hojas de figuritas y el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Se pedirán con un comentario en este mismo issue cuando el primer gesto de su personaje esté aprobado.",
+      "motivo": "Sale de pedir los gestos con el primero ya aprobado y recolocado. Ojo: con el programa de hoy, --subido se niega mientras falte en el commit alguna imagen de entrada que nombre el encargo, y las de estos cuatro gestos no existirán hasta la segunda tanda (ver «notas_para_quien_aplica»)."
+    }
+  ],
+  "imagenes": {
+    "puesto-provisional": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "arte/referencias/plantilla-base.png",
+            "funcion": "solo geometría. El rombo grande es la cara de arriba de la base, en su sitio y de su tamaño; el canto de la base queda por debajo. El rombo pequeño de dentro es el hueco de lo construido: las paredes no se salen de él; el toldo, las macetas y lo que va junto a la pared caben en la acera, entre él y el borde de la base. La caja marca hasta dónde suben las paredes de un edificio de una planta. Su línea de en medio queda a media pared, a la altura del pomo de una puerta: las puertas son más altas y llegan a unos dos tercios de la caja. El tejado va por encima de la caja. No copies sus líneas, su color ni su fondo blanco"
+          },
+          {
+            "archivo": "arte/referencias/aprobadas/l0-panaderia-n1.png",
+            "funcion": "otro edificio del juego, ya aprobado. Vale para el estilo (la cartulina por capas, el grosor del papel, el acabado), la cámara, la luz, la base y la escala: puertas y ventanas del mismo tamaño que las suyas. No copies su contenido"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/plantilla-base.png",
+            "funcion": "solo geometría. El rombo grande es la cara de arriba de la base, en su sitio y de su tamaño; el canto de la base queda por debajo. El rombo pequeño de dentro es el hueco de lo construido: las paredes no se salen de él; el toldo, las macetas y lo que va junto a la pared caben en la acera, entre él y el borde de la base. La caja marca hasta dónde suben las paredes de un edificio de una planta. Su línea de en medio queda a media pared, a la altura del pomo de una puerta: las puertas son más altas y llegan a unos dos tercios de la caja. El tejado va por encima de la caja. No copies sus líneas, su color ni su fondo blanco"
+          },
+          {
+            "archivo": "arte/referencias/aprobadas/panaderia-n1.png",
+            "funcion": "otro edificio del juego, ya aprobado y colocado en su sitio. Vale para el estilo (la cartulina por capas, el grosor del papel, el acabado), la cámara, la luz, la base y la escala: la base del puesto mide lo mismo que la suya y cae en el mismo sitio de la imagen. No copies su contenido"
+          }
+        ],
+        "motivo": "La referencia pasa a ser la Panadería aprobada del lote 1, ya recolocada sobre la plantilla (coincide en un 99 %); la del lote 0 está 3 px fuera y lleva el toldo rojo y la puerta abierta. «Puertas y ventanas del mismo tamaño» sobraba: el puesto no tiene. QUÉ SE VE no se toca (espera a Pablo)."
+      }
+    ],
+    "andamio": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "arte/referencias/plantilla-base.png",
+            "funcion": "solo geometría. El rombo pequeño de dentro es el hueco del edificio que irá debajo: el andamio lo rodea por delante, con los pies en la franja que queda entre él y el rombo grande. La caja marca hasta dónde sube. El rombo grande es la base de ese edificio: aquí no se dibuja, y nada se sale de él. No copies sus líneas, su color ni su fondo blanco"
+          },
+          {
+            "archivo": "arte/referencias/aprobadas/l0-panaderia-n1.png",
+            "funcion": "un edificio del juego, ya aprobado. Vale para el estilo, la cámara, la luz y el tamaño: el andamio tiene que poder taparle las dos fachadas a un edificio como este. No lo dibujes"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/plantilla-base.png",
+            "funcion": "solo geometría. El rombo pequeño de dentro es el hueco del edificio que irá debajo: el andamio lo rodea por delante, con los pies en la franja que queda entre él y el rombo grande. La caja marca hasta dónde sube. El rombo grande es la base de ese edificio: aquí no se dibuja, y nada se sale de él. No copies sus líneas, su color ni su fondo blanco"
+          },
+          {
+            "archivo": "arte/referencias/aprobadas/panaderia-n1.png",
+            "funcion": "un edificio del juego, ya aprobado y colocado en su sitio. Vale para el estilo, la cámara, la luz y el tamaño: el andamio tiene que poder taparle las dos fachadas a un edificio como este, puesto en este mismo sitio de la imagen. No lo dibujes"
+          }
+        ],
+        "motivo": "El andamio va encima de edificios que el programa ha recolocado; tiene que casar con uno ya recolocado, no con el del lote 0. QUÉ SE VE no se toca (espera a Pablo)."
+      }
+    ],
+    "lamina-barrio-dormido": [
+      {
+        "campo": "descripcion",
+        "ahora": "Un barrio entero, dormido, repartido en seis zonas. Arriba, de izquierda a derecha: un patio con talleres de oficios; en el centro, un colegio de dos plantas con su calle y, a su lado, la caseta de la conserjería; y una plaza de mercado. Abajo, de izquierda a derecha: una calle ancha con una marquesina de parada de autobús; una plaza con un edificio municipal de fachada lisa; y un recinto ferial vacío, de albero. El colegio y la conserjería quedan en el tercio de arriba de la imagen, sin pegarse al borde: la caseta tiene una ventana grande y bien visible, sin luz como las demás. El rectángulo del centro de la imagen (algo más de la mitad del ancho y casi la mitad del alto) lleva solo tejados y calles sencillos, sin nada que importe, porque el juego lo tapa con un cartel. Todas las persianas están bajadas, no hay ninguna luz encendida y no hay nadie. A pleno color, como las demás imágenes: el gris lo pone el juego.",
+        "propuesto": "Un barrio entero, dormido, repartido en seis zonas. Arriba, de izquierda a derecha: un patio con talleres de oficios; en el centro, un colegio de dos plantas con su calle y, a su lado, la caseta de la conserjería; y una plaza de mercado. Abajo, de izquierda a derecha: una calle ancha con una marquesina de parada de autobús; una plaza con un edificio municipal de fachada lisa; y un recinto ferial vacío, de albero. El colegio y la conserjería quedan en el tercio de arriba de la imagen, sin pegarse al borde: la caseta tiene una ventana grande y bien visible, sin luz como las demás. El rectángulo del centro de la imagen (algo más de la mitad del ancho y casi la mitad del alto) lleva solo tejados y calles sencillos, sin nada que importe, porque el juego lo tapa con un cartel. Todas las persianas están bajadas, no hay ninguna luz encendida y no hay nadie. A pleno color, como las demás imágenes: el gris lo pone el juego. Como esta lámina se enseña entera en gris, cada cosa se distingue de la de al lado por lo clara u oscura que es, no por su color. De más claro a más oscuro: las paredes encaladas; el suelo de albero, muy pálido, de color arena clara, bastante más claro que el amarillo albero de la paleta; las calles y las aceras, de un gris medio; los tejados de teja y las azoteas de barro, más oscuros que el suelo y que las calles; y las copas de los árboles, lo más oscuro. Ningún tejado se confunde con el suelo que tiene al lado.",
+        "motivo": "Se enseña en gris. En la lámina de la calle el albero salió más vivo que la paleta, y en gris el albero (68 de claridad) queda entre la baldosa (79) y la teja (46): con casas pequeñas se empasta. Se pide un orden de claridades y un albero más pálido. El resto del texto queda igual."
+      }
+    ],
+    "portada": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "arte/referencias/aprobadas/l0-panaderia-n1.png",
+            "funcion": "una imagen del juego, ya aprobada. Vale solo para el estilo: la cartulina por capas, el grosor del papel y el acabado. No copies lo que enseña"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/l0-panaderia-n1.png",
+            "funcion": "una imagen del juego, ya aprobada. Vale solo para el estilo: la cartulina por capas, el grosor del papel y el acabado. No copies lo que enseña"
+          },
+          {
+            "archivo": "arte/referencias/aprobadas/icono.png",
+            "funcion": "el icono del juego, ya aprobado. Vale para que el gato y el farol sean los mismos: el mismo gato naranja, con su oreja doblada y su cola en gancho, y el mismo farol de mano azul añil con el cristal amarillo. En el cartel el gato duerme hecho un rosco, como dice QUÉ SE VE. No copies nada más: ni la cancela, ni el arco, ni la pared, ni las macetas, ni el fondo azul"
+          }
+        ],
+        "motivo": "Decisión de Pablo: el icono se queda tal cual y en la portada se adjunta, para que gato y farol sean los mismos. QUÉ SE VE no se toca: si en la portada hay uno o dos gatos está sin decidir."
+      }
+    ],
+    "panaderia-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "La panadería estrena el horno nuevo. Sustituye la chimenea pequeña del tejado por una más grande, de ladrillo, con sombrerete (queda una sola chimenea); ensancha el escaparate hasta el doble si cabe sin mover la puerta (si no, hasta donde quepa) y ponle una segunda repisa de panes; alarga el toldo para que cubra el escaparate nuevo, con su mismo color y la misma forma recta y lisa; añade una mesa alta con dos taburetes vacíos y un naranjo pequeño en maceta, dentro de la base y sin tapar ni la puerta ni el toldo.",
+        "propuesto": "La panadería estrena el horno nuevo. Añade tres cosas, sin ensanchar ni mover nada: el escaparate ya llega a la esquina y se queda con su ancho. Una: sustituye la chimenea pequeña del tejado por una de ladrillo de color rojo teja, el doble de ancha y el doble de alta, con sombrerete; queda una sola chimenea, en el mismo sitio. Dos: dentro del escaparate, en lugar de las dos cestas, dos repisas llenas de panes y molletes, de lado a lado. Tres: en la acera, delante del escaparate, un naranjo pequeño en maceta junto a la puerta y, a su derecha, una mesa alta redonda con dos taburetes vacíos; todo dentro de la base y sin tapar ni la puerta ni el toldo. El toldo no se toca: el mismo sitio, el mismo tamaño, la misma forma recta y lisa y el mismo amarillo albero, sin nada delante que lo tape.",
+        "motivo": "El escaparate ya llega a la esquina: no se puede ensanchar ni alargar el toldo. En el lote 0, pedirlo movió la puerta y sacó el toldo de la casa. Lo que sí se vio de lejos allí fue la chimenea grande y el velador con el naranjo (mirado a 140 px). El toldo se queda quieto y amarillo, como decidió Pablo.",
+        "comprobado": "Mirado: panaderia-n1 y el par l0-panaderia-n1 / l0-panaderia-n2 a 140 px de ancho. La acera de delante del escaparate es la ancha (unos 150 px, estimado a ojo); en el lote 0 el velador y el naranjo cupieron ahí."
+      },
+      {
+        "campo": "conserva",
+        "ahora": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo y todo lo que no se nombra arriba. La puerta se queda exactamente donde está y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "propuesto": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, el toldo y todo lo que no se nombra arriba. La puerta y el toldo se quedan exactamente donde están y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "motivo": "El toldo se nombra entre lo que no se mueve: el teñido por programa usa su contorno."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/panaderia-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Se edita la imagen aprobada y ya recolocada, no el PNG entregado (ver el cambio general de componer())."
+      }
+    ],
+    "papeleria-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "Las estanterías nuevas: ensancha el escaparate hasta el doble si cabe sin mover la puerta (si no, hasta donde quepa) y llénalo de estanterías con cuadernos y cajas de colores ordenadas; alarga el toldo para que cubra el escaparate nuevo, con su mismo color y la misma forma recta y lisa; añade un carrito con rollos de papel, dentro de la base y sin tapar ni la puerta ni el toldo, y, en la azotea, una tercera maceta.",
+        "propuesto": "Las estanterías nuevas. Añade cuatro cosas, sin ensanchar ni mover nada: el escaparate ya llega a la esquina y se queda con su ancho. Una: dentro del escaparate, tres baldas llenas, de arriba abajo, de cuadernos, archivadores y cajas de colores, todos de tapas lisas. Dos: en la acera, delante del escaparate y sin pasar de su repisa, un mueble bajo de madera clara con dos baldas llenas de cuadernos y cajas de colores, de tapas lisas. Tres: a la derecha del mueble, un carrito de color azul añil con rollos de papel de colores puestos de pie. Cuatro: en la azotea, una tercera maceta, junto a las otras dos. Todo dentro de la base y sin tapar ni la puerta ni el toldo. El toldo no se toca: el mismo sitio, el mismo tamaño, la misma forma recta y lisa y el mismo amarillo albero, sin nada delante que lo tape.",
+        "motivo": "El escaparate ya llega a la esquina. Las estanterías nuevas se enseñan fuera, en la acera de delante, que es la ancha: un mueble bajo lleno de colores y el carrito de rollos, que ya estaba pedido.",
+        "comprobado": "Mirado: papeleria-n1 entera y a 140 px. Pintado encima, con manchas planas, un mueble de ese tamaño y el carrito: caben en la acera sin salirse de la base y se ven a 140 px (textos/trabajo/apano-papeleria-n2.png)."
+      },
+      {
+        "campo": "conserva",
+        "ahora": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo y todo lo que no se nombra arriba. La puerta se queda exactamente donde está y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "propuesto": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, el toldo y todo lo que no se nombra arriba. La puerta y el toldo se quedan exactamente donde están y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "motivo": "El toldo se nombra entre lo que no se mueve: el teñido por programa usa su contorno."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/papeleria-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Se edita la imagen aprobada y ya recolocada, no el PNG entregado (ver el cambio general de componer())."
+      }
+    ],
+    "aula-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "La pizarra nueva: por los ventanales se ve ahora una pizarra más grande y una estantería con libros de lomos lisos; añade jardineras con flores bajo las tres ventanas y, junto a la puerta, un perchero con dos mochilas colgadas.",
+        "propuesto": "La pizarra nueva. Añade tres cosas, sin tocar los ventanales ni lo que se ve por ellos. Una: en la acera, delante del trozo de pared que queda a la derecha de la puerta, una pizarra de caballete recién traída: un tablero grande de color verde oscuro, liso y vacío, con marco de madera clara, de pie sobre su caballete, algo más bajo que la puerta y sin taparla. Dos: sobre el alféizar de cada uno de los tres ventanales, una jardinera con flores de color rojo teja y blanco cal. Tres: en la pared, a la izquierda de la puerta, un perchero de madera con dos mochilas colgadas, una de color rojo teja y otra de color azul añil. Todo dentro de la base.",
+        "motivo": "Por los ventanales no se ve ninguna pizarra (hay rejas y pupitres), así que «una pizarra más grande» no tiene de dónde salir. La pizarra nueva se enseña fuera, de pie junto a la puerta: una mancha verde oscura sobre la pared blanca, que se distingue también en gris. Las jardineras y el perchero ya estaban pedidos.",
+        "comprobado": "Mirado: aula-n1 entera y a 140 px. Pintada encima una pizarra de ese tamaño: cabe en la acera, a la derecha del escalón, y se ve a 140 px; las flores se ven poco y las mochilas casi nada (textos/trabajo/apano-aula-n2.png)."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/aula-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Se edita la imagen aprobada y ya recolocada, no el PNG entregado (ver el cambio general de componer())."
+      }
+    ],
+    "conserjeria-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "El taller de la conserje: añade, adosado a la fachada izquierda, un cobertizo abierto con un banco de trabajo, herramientas colgadas en la pared y una escalera de mano apoyada; delante, una carretilla.",
+        "propuesto": "El taller de la conserje, sin agrandar la casa ni adosarle nada: ya llena su sitio. Añade dos cosas en la acera, pegadas a la pared y dentro de la base. Una: delante de la fachada derecha, debajo del tablero de las llaves, un banco de trabajo bajo, de madera clara, que no pasa del zócalo y no tapa el tablero; encima del banco, una caja de herramientas de color rojo teja y un tornillo de banco. Dos: delante de la fachada izquierda, debajo de la repisa de la ventana, una carretilla de color rojo teja con dos tablones dentro, arrimada a la pared.",
+        "motivo": "Decisión de Pablo: la Conserjería del tamaño de una tienda se acepta. Como llena el hueco, el cobertizo adosado no cabe, y la escalera de mano tampoco tiene pared libre donde apoyarse. El taller se enseña con un banco de trabajo y la carretilla, en la acera. El banco, bajo, para no tapar las llaves.",
+        "comprobado": "Mirado: conserjeria-n1 entera y a 140 px. Pintados encima un banco bajo y una carretilla de ese tamaño: caben en la acera (unos 100 px a cada lado, estimado a ojo) y se ven a 140 px, sin ser llamativos (textos/trabajo/apano-conserjeria-n2.png). Es la mejora que menos se nota de las seis."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/conserjeria-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Se edita la imagen aprobada y ya recolocada, no el PNG entregado (ver el cambio general de componer())."
+      }
+    ],
+    "huerto-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "El riego: añade tubos de riego por goteo a lo largo de los bancales, un depósito de agua con grifo junto a la caseta, un espantapájaros simpático y unas cañas con tomateras.",
+        "propuesto": "El riego. Añade tres cosas, sin mover los cuatro bancales ni lo plantado. Una: en la esquina de atrás, pegado al costado izquierdo de la caseta, un depósito de agua de color azul añil, con forma de bidón, sobre un pie de madera y con un grifo; es más bajo que la caseta, y la regadera se queda delante de él. Dos: un tubo de riego grueso, del mismo azul añil, que sale del depósito, recorre los pasillos de tierra y deja un ramal a lo largo de cada bancal. Tres: en el cruce de los pasillos, en el centro del huerto, un espantapájaros simpático de palo y paja, con sombrero de paja y camisa de color rojo teja, más bajo que la caseta; no da miedo.",
+        "motivo": "Las tomateras con sus cañas ya están en el nivel 1: no son una mejora. Los tubos de goteo finos no se ven de lejos: se pide un tubo grueso y azul. Se dice dónde va cada cosa, porque el huerto está lleno.",
+        "comprobado": "Mirado: huerto-n1 tal como llegó, con TRES bancales. Pintados encima el depósito, el tubo y el espantapájaros: caben y el azul se ve a 140 px (textos/trabajo/apano-huerto-n2.png). NO comprobado sobre la imagen retocada con cuatro bancales, que todavía no ha vuelto: hay que mirarla antes de lanzar."
+      },
+      {
+        "campo": "conserva",
+        "ahora": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo y todo lo que no se nombra arriba. La puerta se queda exactamente donde está y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "propuesto": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; la tierra, los cuatro bancales con sus plantas, la valla, la caseta, la regadera y todo lo que no se nombra arriba. La portezuela se queda exactamente donde está y con su tamaño. Nada se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "motivo": "El texto común habla de paredes, zócalo y puerta, y el huerto no tiene. Se nombran sus piezas."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/huerto-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Se edita la imagen aprobada y ya recolocada. Hoy huerto-n1 está en «editar» (cuarto bancal): esta imagen de entrada no existirá hasta que Pablo apruebe el retoque."
+      }
+    ],
+    "colegio-n2": [
+      {
+        "campo": "descripcion",
+        "ahora": "El colegio ha crecido: añade un ala lateral de una planta con más ventanas, placas solares en el tejado, toldos lisos en las ventanas de la planta alta, jardineras junto a la puerta y un banco.",
+        "propuesto": "El colegio ha crecido, sin ala nueva: el edificio ya llena su base. Añade tres cosas. Una: en el faldón grande del tejado, el que cae hacia la fachada larga, dos filas de placas solares, cinco en cada fila: rectángulos lisos de color azul tinta (#26324A), sin rayas ni reflejos, con un marco fino de color gris piedra, tumbados sobre las tejas. Dos: a cada lado de la puerta principal, pegada a la pared, una jardinera de barro con un arbusto redondo de color verde hoja; no tapan ni la puerta ni la tablilla lisa de la pared. Tres: un banco de madera pegado a la pared, bajo las dos ventanas de la derecha de la planta baja.",
+        "motivo": "En la base no hay sitio para un ala lateral: el edificio y su patio la llenan. Lo único grande y libre es el tejado, y las placas azules sobre la teja se ven desde lejos. Se quitan los toldos de las ventanas: serían un tercer edificio con toldo (solo se eligen los de las dos tiendas) y chocarían con las persianas, que el juego pone encima de esas mismas ventanas. Si se quieren, tienen que ser amarillo albero. Las jardineras y el banco ya estaban pedidos.",
+        "comprobado": "Mirado: colegio-n1 entero y a 280 px (ocupa un solar doble). Pintadas encima diez placas, dos jardineras y un banco: las placas se ven muy bien; lo demás, poco (textos/trabajo/apano-colegio-n2.png)."
+      },
+      {
+        "campo": "conserva",
+        "ahora": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo y todo lo que no se nombra arriba. La puerta se queda exactamente donde está y con su tamaño. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "propuesto": "la base, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, las ventanas con sus rejas y sus persianas, la tablilla lisa de la pared y todo lo que no se nombra arriba. La puerta se queda exactamente donde está y con su tamaño; la pared de encima de la puerta sigue lisa y libre, y el patio de tierra de delante, vacío. El edificio no se mueve ni cambia de tamaño. Sin personas ni animales, y nada sobresale de la base. El mismo fondo que el original.",
+        "motivo": "El juego pone piezas encima del colegio en sus dos aspectos (reloj, persianas, albero, naranjos, pista): las ventanas, la pared de encima de la puerta y el patio tienen que quedar igual que en el nivel 1."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/colegio-n1.png",
+            "funcion": "la imagen que se edita. Es este mismo lugar en su primer aspecto, ya aprobado y colocado en su sitio, tal cual: su base y su luz son las suyas y no se corrigen. Todo lo que CAMBIA SOLO ESTO no nombra sale igual que aquí: la base, la cámara, la luz y cada pieza, en su sitio y a su tamaño. Se entrega al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Decisión de Pablo: el colegio se queda con medida propia. El nivel 2 parte del aprobado tal cual y hereda su base y su inclinación."
+      }
+    ],
+    "hoja-obras-del-patio": [
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/colegio-n1.png",
+            "funcion": "el colegio del juego, ya aprobado: estas piezas van encima de él. Vale para la inclinación (el reloj y la ventana se ven como su fachada larga, la de la derecha; el albero, los naranjos y la pista, tumbados como su patio de delante), para el tamaño de la ventana, que es el de una de las suyas, y para el estilo. No lo dibujes"
+          }
+        ],
+        "motivo": "El colegio aprobado tiene su propia inclinación (lados más tendidos que la plantilla). Las piezas que van encima tienen que heredarla, y no la de «los edificios»."
+      },
+      {
+        "campo": "celdas",
+        "ahora": [
+          "El albero del patio: un trozo de patio recién cubierto de albero amarillo, liso y apisonado, con forma de rombo apaisado como los solares y un bordillo bajo de ladrillo, con un rastrillo apoyado en una esquina.",
+          "Los naranjos del patio: dos naranjos jóvenes con naranjas, plantados en un mismo arriate alargado de ladrillo encalado, de modo que formen una sola pieza.",
+          "La pista pintada: un rectángulo de suelo de cemento liso con las rayas de una pista de juego recién pintadas en blanco y azul añil (una raya en medio, un círculo en el centro y un área en cada punta) y dos porterías pequeñas de hierro.",
+          "Un reloj de fachada sin cifras ni agujas, redondo, con marco de hierro forjado, un tejadillo de teja encima y una ménsula para colgarlo de la pared, con la esfera totalmente lisa y en blanco (las agujas las pone el juego), visto con la misma inclinación que la fachada derecha de los edificios.",
+          "Las persianas del cole: una tira de cuatro persianas enrollables nuevas, de lamas verde hoja de naranjo, bajadas hasta la mitad, cada una con su cajón encalado y unidas por una misma repisa, de modo que formen una sola pieza, vista con la misma inclinación que la fachada derecha de los edificios."
+        ],
+        "propuesto": [
+          "El albero del patio: un trozo de patio recién cubierto de albero amarillo, liso y apisonado, con forma de rombo apaisado como los solares y un bordillo bajo de ladrillo, con un rastrillo apoyado en una esquina.",
+          "Los naranjos del patio: dos naranjos jóvenes con naranjas, plantados en un mismo arriate alargado de ladrillo encalado, de modo que formen una sola pieza.",
+          "La pista pintada: un rectángulo de suelo de cemento liso con las rayas de una pista de juego recién pintadas en blanco y azul añil (una raya en medio, un círculo en el centro y un área en cada punta) y dos porterías pequeñas de hierro.",
+          "Un reloj de fachada sin cifras ni agujas, redondo, con marco de hierro forjado, un tejadillo de teja encima y una ménsula para colgarlo de la pared, con la esfera totalmente lisa y en blanco (las agujas las pone el juego), visto con la misma inclinación que la fachada larga del colegio de la imagen de entrada.",
+          "Las persianas del cole: una sola ventana, igual que las del colegio de la imagen de entrada, con la persiana nueva: el mismo tamaño, el mismo alféizar amarillo albero y la misma reja azul añil, y dentro una persiana enrollable de lamas de color verde hoja de naranjo, más oscuro y más limpio que el de las viejas, bajada hasta la mitad, con su cajón encalado encima; todo en una sola pieza, vista con la misma inclinación que la fachada larga del colegio."
+        ],
+        "motivo": "Reloj y persianas: con la inclinación del colegio aprobado. Y las persianas cambian de «una tira de cuatro sobre una misma repisa» a UNA ventana que el juego repite: en el colegio aprobado las ocho ventanas de la fachada larga no van a distancias iguales (dos, un hueco ancho, otras dos; y abajo, la puerta en medio), así que una tira de cuatro no casa con ninguna fila. Además sus persianas viejas ya son verdes: la nueva tiene que ser más oscura para que se note.",
+        "comprobado": "Mirado: colegio-n1 (las ocho ventanas y sus huecos). Supuesto: que el programa pegue la ventana nueva sobre cada ventana medida. Si no se quiere cambiar la pieza, basta con cambiar la frase de la inclinación, y la tira se pinta por programa, como ya prevé su «uso».",
+        "opcional": "El cambio de la pieza 5 (una ventana en vez de una tira) cambia cómo la usa el juego: que lo confirme quien coordina."
+      }
+    ],
+    "hoja-vecinos-con-mania": [
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/hoja-delegados.png",
+            "funcion": "las figuritas del juego, ya aprobadas. Vale para el estilo (el papel recortado por capas y el acabado), para la proporción entre la cabeza y el cuerpo y para los ojos: grandes, redondos y abiertos, como los suyos. No vale para el reparto: aquí van algo más pequeñas, con el margen y la franja vacía que pide VISTA. No copies sus caras, su ropa ni sus llaveros"
+          }
+        ],
+        "motivo": "No llevaba ninguna imagen de entrada. Con las figuritas de delegado aprobadas adjuntas, las tres hojas salen de la misma familia y con los mismos ojos. Hoy hoja-delegados está en «editar» (los ojos de la sexta): esta imagen de entrada no existirá hasta que Pablo apruebe el retoque. La regla de los ojos, el margen y la franja le llegan por VISTA."
+      }
+    ],
+    "hoja-poblacion": [
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/hoja-delegados.png",
+            "funcion": "las figuritas del juego, ya aprobadas. Vale para el estilo (el papel recortado por capas y el acabado), para la proporción entre la cabeza y el cuerpo y para los ojos: grandes, redondos y abiertos, como los suyos. No vale para el reparto: aquí van algo más pequeñas, con el margen y la franja vacía que pide VISTA. No copies sus caras, su ropa ni sus llaveros"
+          }
+        ],
+        "motivo": "No llevaba ninguna imagen de entrada. Con las figuritas de delegado aprobadas adjuntas, las tres hojas salen de la misma familia y con los mismos ojos. Hoy hoja-delegados está en «editar» (los ojos de la sexta): esta imagen de entrada no existirá hasta que Pablo apruebe el retoque. La regla de los ojos, el margen y la franja le llegan por VISTA."
+      }
+    ],
+    "hoja-centimo": [
+      {
+        "campo": "descripcion",
+        "ahora": "El mismo gato tres veces, en una sola fila: un gato callejero de pelo color cobre brillante, con una oreja doblada y la cola en gancho; cara de pocos amigos que no engaña a nadie.",
+        "propuesto": "El mismo gato tres veces, en una sola fila: el gato callejero de la imagen de entrada, de pelo naranja cobrizo, con una oreja doblada y la cola en gancho. Aquí no sonríe: lleva su cara de siempre, seria, de pocos amigos, que no engaña a nadie, con los ojos redondos y abiertos (salvo cuando duerme) y la boca en una raya.",
+        "motivo": "Decisión de Pablo: el gato del icono (naranja, sonriente) se queda, y la cara seria de Céntimo se pide aquí. Tiene que ser el mismo gato, con otra cara."
+      },
+      {
+        "campo": "referencias",
+        "ahora": null,
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/icono.png",
+            "funcion": "el icono del juego, ya aprobado, con este mismo gato. Vale para reconocerlo: el mismo pelo naranja, la misma oreja doblada, la misma cola en gancho y el mismo papel recortado. No vale para la cara: en el icono sonríe con los ojos cerrados y en esta hoja va serio. No copies nada más: ni la cancela, ni el farol, ni las macetas, ni el fondo azul"
+          }
+        ],
+        "motivo": "Para que el gato del mapa sea el del icono y el de la portada."
+      }
+    ],
+    "apoyo-barra": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "arte/referencias/aprobadas/l0-reme-jarras.png",
+            "funcion": "otro personaje del juego, ya aprobado. Vale solo para el estilo: el papel recortado por capas, el acabado y la proporción entre la cabeza y el cuerpo. No copies su cara, su ropa ni su gesto. No vale para el tamaño: ahí el personaje llena la imagen y aquí manda VISTA"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/reme-jarras.png",
+            "funcion": "otro personaje del juego, ya aprobado y colocado a su tamaño. Vale para el estilo (el papel recortado por capas, el acabado y la proporción entre la cabeza y el cuerpo) y para el tamaño: el cuerpo ocupa la misma parte de la imagen que aquí, con la cabeza del mismo tamaño, los pies a la misma altura y el mismo sitio libre por encima y a los lados. No copies su cara, su ropa ni su gesto"
+          }
+        ],
+        "motivo": "La referencia era el personaje del lote 0, que llena la imagen («no vale para el tamaño»). Una referencia que llena la imagen pide lo contrario que el texto. Ahora hay personajes aprobados ya colocados a tres cuartos del alto: se adjunta uno, que vale también para el tamaño. En el lote 1, así salió Yoli al 78 %."
+      }
+    ],
+    "apoyo-recta": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "apoyo-barra.png",
+            "funcion": "este mismo personaje, recién dibujado en este lote. La misma cara, el mismo pelo, la misma ropa, los mismos colores, el mismo tamaño de cuerpo y los pies a la misma altura de la imagen; cambia solo lo que dice QUÉ SE VE"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/apoyo-barra.png",
+            "funcion": "este mismo personaje en su primer gesto, ya aprobado y colocado a su tamaño. La misma cara, el mismo pelo, la misma ropa y los mismos colores. Y el mismo tamaño, que es lo que más se tuerce: la cabeza mide lo mismo que aquí, las suelas pisan a la misma altura de la imagen y lo que lleva (el carrito, las barras, la cinta y las gafas) mide lo mismo que aquí. Aquí se inclina hacia delante; cuando esté erguida, lo más alto del pelo llega a una octava parte del alto por debajo del borde de arriba, y no más. El gesto nuevo no agranda la figura: si levanta un brazo, usa el sitio libre de arriba. Cambia solo lo que dice QUÉ SE VE. Se entrega como imagen nueva, al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Gestos que crecen: la referencia es el primer gesto ya aprobado y recolocado, y el texto dice qué tiene que medir lo mismo (la cabeza, la altura de los pies y las cosas). Obliga a pedirlo en una segunda tanda.",
+        "alternativa": "Si se prefiere una sola tanda, se deja `apoyo-barra.png` (el recién dibujado) como archivo y se cambia el principio de la función por «este mismo personaje en su primer gesto, recién dibujado en este lote». El resto de la función vale igual."
+      }
+    ],
+    "apoyo-carrito": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "apoyo-barra.png",
+            "funcion": "este mismo personaje, recién dibujado en este lote. La misma cara, el mismo pelo, la misma ropa, los mismos colores, el mismo tamaño de cuerpo y los pies a la misma altura de la imagen; cambia solo lo que dice QUÉ SE VE"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/apoyo-barra.png",
+            "funcion": "este mismo personaje en su primer gesto, ya aprobado y colocado a su tamaño. La misma cara, el mismo pelo, la misma ropa y los mismos colores. Y el mismo tamaño, que es lo que más se tuerce: la cabeza mide lo mismo que aquí, las suelas pisan a la misma altura de la imagen y lo que lleva (el carrito, las barras, la cinta y las gafas) mide lo mismo que aquí. Aquí se inclina hacia delante; cuando esté erguida, lo más alto del pelo llega a una octava parte del alto por debajo del borde de arriba, y no más. El gesto nuevo no agranda la figura: si levanta un brazo, usa el sitio libre de arriba. Cambia solo lo que dice QUÉ SE VE. Se entrega como imagen nueva, al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Gestos que crecen: la referencia es el primer gesto ya aprobado y recolocado, y el texto dice qué tiene que medir lo mismo (la cabeza, la altura de los pies y las cosas). Obliga a pedirlo en una segunda tanda.",
+        "alternativa": "Si se prefiere una sola tanda, se deja `apoyo-barra.png` (el recién dibujado) como archivo y se cambia el principio de la función por «este mismo personaje en su primer gesto, recién dibujado en este lote». El resto de la función vale igual."
+      }
+    ],
+    "tachon-papel": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "arte/referencias/aprobadas/l0-tachon.png",
+            "funcion": "este mismo personaje, ya aprobado. Vale para reconocerlo (la cara, el pelo, la ropa y los colores) y para el estilo. No vale para el tamaño: ahí el personaje llena la imagen y aquí manda VISTA. El gesto es el que diga QUÉ SE VE. Se dibuja de nuevo, desde cero: no es una edición"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/a-tamano/l0-tachon.png",
+            "funcion": "este mismo personaje, ya aprobado, pegado tal cual en una imagen más grande. Vale para reconocerlo (la cara, el pelo, la ropa y los colores), para el estilo y para el tamaño: el cuerpo ocupa la misma parte de la imagen que aquí, con los pies a la misma altura y el mismo sitio libre por encima y a los lados. El gesto es el que diga QUÉ SE VE. Se entrega como imagen nueva, al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "La misma receta que funcionó con Reme y Rafa en el lote 1 (cuerpo al 75,7 y al 76,1 %): el propio personaje aprobado, pegado a su tamaño. La de hoy llena la imagen y dice «no vale para el tamaño». Necesita el cambio de A_TAMANO, ejecutar --plantilla y tocar una línea de la prueba de Tachón (ver «generales»)."
+      }
+    ],
+    "tachon-reloj": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "tachon-papel.png",
+            "funcion": "este mismo personaje, recién dibujado en este lote. La misma cara, el mismo pelo, la misma ropa, los mismos colores, el mismo tamaño de cuerpo y los pies a la misma altura de la imagen; cambia solo lo que dice QUÉ SE VE"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/tachon-papel.png",
+            "funcion": "este mismo personaje en su primer gesto, ya aprobado y colocado a su tamaño. La misma cara, el mismo pelo, la misma ropa y los mismos colores. Y el mismo tamaño, que es lo que más se tuerce: la cabeza mide lo mismo que aquí, las suelas pisan a la misma altura de la imagen y lo que lleva (el maletín y la pluma) mide lo mismo que aquí. El gesto nuevo no agranda la figura: si levanta un brazo, usa el sitio libre de arriba. Cambia solo lo que dice QUÉ SE VE. Se entrega como imagen nueva, al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Gestos que crecen: la referencia es el primer gesto ya aprobado y recolocado, y el texto dice qué tiene que medir lo mismo (la cabeza, la altura de los pies y las cosas). Obliga a pedirlo en una segunda tanda.",
+        "alternativa": "Si se prefiere una sola tanda, se deja `tachon-papel.png` (el recién dibujado) como archivo y se cambia el principio de la función por «este mismo personaje en su primer gesto, recién dibujado en este lote». El resto de la función vale igual."
+      }
+    ],
+    "tachon-corbata": [
+      {
+        "campo": "referencias",
+        "ahora": [
+          {
+            "archivo": "tachon-papel.png",
+            "funcion": "este mismo personaje, recién dibujado en este lote. La misma cara, el mismo pelo, la misma ropa, los mismos colores, el mismo tamaño de cuerpo y los pies a la misma altura de la imagen; cambia solo lo que dice QUÉ SE VE"
+          }
+        ],
+        "propuesto": [
+          {
+            "archivo": "arte/referencias/aprobadas/tachon-papel.png",
+            "funcion": "este mismo personaje en su primer gesto, ya aprobado y colocado a su tamaño. La misma cara, el mismo pelo, la misma ropa y los mismos colores. Y el mismo tamaño, que es lo que más se tuerce: la cabeza mide lo mismo que aquí, las suelas pisan a la misma altura de la imagen y lo que lleva (el maletín, la pluma y la hoja de papel) mide lo mismo que aquí. El gesto nuevo no agranda la figura: si levanta un brazo, usa el sitio libre de arriba. Cambia solo lo que dice QUÉ SE VE. Se entrega como imagen nueva, al tamaño de FORMATO"
+          }
+        ],
+        "motivo": "Gestos que crecen: la referencia es el primer gesto ya aprobado y recolocado, y el texto dice qué tiene que medir lo mismo (la cabeza, la altura de los pies y las cosas). Obliga a pedirlo en una segunda tanda.",
+        "alternativa": "Si se prefiere una sola tanda, se deja `tachon-papel.png` (el recién dibujado) como archivo y se cambia el principio de la función por «este mismo personaje en su primer gesto, recién dibujado en este lote». El resto de la función vale igual."
+      }
+    ]
+  },
+  "espera_a_pablo": [
+    {
+      "pregunta": "Cómo sale quien habla en la pantalla de trabajo",
+      "imagenes": [
+        "mostrador-panaderia",
+        "mostrador-papeleria"
+      ],
+      "se_deja_como_esta": "Los dos textos y la vista «mostrador» no se tocan. Hoy piden una franja central de pared lisa, que es donde el juego pone a quien pide, y todo lo de la tienda dentro del cuadrado central.",
+      "que_cambiaria": "Si quien habla sale de cuerpo entero AL LADO del fondo, y no encima: sobra la franja central vacía y la vitrina y los estantes pueden ocupar el centro (cambian `_vistas.mostrador` y las dos descripciones). Si sale DETRÁS del mostrador, cortado por la cintura: se quedan como están, y habría que decir a qué altura cae el tablero respecto del personaje. Si sale en un recuadro pequeño (solo la cara): los fondos pueden sobrar o pedirse más sencillos."
+    },
+    {
+      "pregunta": "Si el puesto provisional y el andamio se ven a la vez",
+      "imagenes": [
+        "puesto-provisional",
+        "andamio"
+      ],
+      "se_deja_como_esta": "QUÉ SE VE de los dos no se toca. Solo cambian su imagen de referencia (la Panadería aprobada ya recolocada) y los márgenes de las vistas, que valen decida lo que decida.",
+      "que_cambiaria": "Si se ven A LA VEZ (el andamio encima del puesto): el puesto tiene que caber dentro del hueco que deja el andamio y no pasar de su primer piso de tablones, y la lona verde, la carretilla y la hormigonera no pueden taparle la mesa; habría que escribirlo en los dos textos. Si NO se ven a la vez: los dos textos valen tal cual.",
+      "ademas": "El toldo del puesto es rojo teja. Se deja: no es un toldo de tienda (no se elige ni se tiñe) y en amarillo albero se confundiría con el suelo de la calle, que es de ese color. Si la regla «todos los toldos, amarillos» también va por él, se cambia «de color rojo teja» por «de color amarillo albero (#E3A93C)»."
+    },
+    {
+      "pregunta": "Uno o dos gatos en la portada",
+      "imagenes": [
+        "portada"
+      ],
+      "se_deja_como_esta": "QUÉ SE VE no se toca: el cartel sigue llevando un gato dormido encima. Solo se añade el icono como imagen de entrada, que es lo que Pablo ya decidió.",
+      "que_cambiaria": "Si hay UN solo gato (el que el juego hace cruzar la calle): se quita del texto «y encima del panel duerme, hecho un rosco, un gato callejero de pelo color cobre, con una oreja doblada», y de la función del icono, lo del gato (queda solo el farol); la prueba que busca esa frase en la portada habría que cambiarla. Si hay DOS (el dormido del cartel y el que cruza): se queda como está."
+    }
+  ],
+  "notas_para_quien_aplica": [
+    "Nada de esto cambia el estado, la ronda ni el historial de ninguna imagen. Pero al cambiar piezas comunes, --recomponer vuelve a montar el campo «encargo» de todo lo que no está aprobado ni descartado, también el de las que están en «editar» (hoy son cuatro: hoja-delegados, huerto-n1, fruteria-dormida y yoli-etiqueta; su recuadro de corrección gana el párrafo SOLO LO PEDIDO). Comprobado en la copia: ningún estado, ronda, medida, aviso ni nota cambia, y ningún texto de imagen aprobada o descartada se vuelve a montar.",
+    "arte/lote-1/ENCARGO.md cambia (las 7 en espera y las 4 correcciones), así que deja de ser el que apunta `_lotes.1.subido`: hay que volver a subirlo y ejecutar --subido 1 antes de publicar nada más en el issue n.º 2.",
+    "Dos pruebas de pruebas/arte.test.js hay que tocarlas (hecho en la copia; con eso pasan las 50). Una: «el encargo dice el grupo de cada imagen… y trae cada texto tal cual» compara el texto guardado de las 31 imágenes del lote 1 con un encargo montado con las piezas de hoy; en cuanto cambia una pieza común, las aprobadas (que conservan el texto con que se dibujaron) ya no coinciden. Tiene que comparar con el catálogo de esa misma copia sin lanzar: `JSON.parse(leerSinLanzar('datos', 'arte.json'))[id].encargo`. Le pasaría igual a cualquier regla nueva que entre en todos los textos. Dos: la de Tachón, `aprobadas/l0-tachon.png` por `a-tamano/l0-tachon.png`.",
+    "Imágenes de entrada que estos textos nombran y que tienen que existir en arte/referencias/ antes de subir: aprobadas/panaderia-n1.png, aprobadas/icono.png (lote 1); aprobadas/papeleria-n1.png, aula-n1.png, conserjeria-n1.png, colegio-n1.png, reme-jarras.png y a-tamano/l0-tachon.png (lote 2, ya se pueden hacer); aprobadas/huerto-n1.png y hoja-delegados.png (cuando Pablo apruebe los retoques); aprobadas/apoyo-barra.png y tachon-papel.png (segunda tanda del lote 2). La prueba «cada imagen de entrada que está en el repositorio existe» falla en el lote 1 mientras falten las dos primeras.",
+    "Dos tandas en el lote 2: con el programa de hoy, --subido 2 se niega mientras falte en el commit alguna imagen de entrada que nombre el encargo, y aprobadas/apoyo-barra.png y tachon-papel.png no existirán al lanzar. Hay que resolverlo al lanzar el lote 2: o sin_subir() deja pasar las de `aprobadas/` cuyo original es una imagen del mismo lote todavía sin aprobar, o se usa la «alternativa» apuntada en esos cuatro gestos (una sola tanda). No lo he probado.",
+    "Lo que dice la evidencia sobre los gestos: en el lote 1 ChatGPT declaró que adjuntó el primer gesto en los ocho segundos y terceros, y el primero estaba bien de tamaño (Yoli, 78 %; Rafa, 76 %). Aun así crecieron. O sea, adjuntar el primero ya recolocado ayuda poco por sí solo; lo que cambia de verdad es el texto (cabeza y cosas del mismo tamaño). Y el programa los recoloca igual. Si la segunda tanda estorba, la alternativa pierde poco.",
+    "arte/GUIA-DE-ESTILO.md copia la vista de un edificio (apartado 3, «El texto literal de la vista de un edificio») y arte/README.md resume las reglas de hojas y personajes (apartado 5): hay que ponerlos al día con los textos nuevos. Las piezas que la prueba compara tal cual con la guía (`_nunca`, `_estilo`, `_estilo_personas`, `_tono_y_gesto`, `_vistas.personaje` y los estilos) NO se tocan.",
+    "Sin cambios propios (les llegan solo los generales): hoja-obras-pequenas, mostrador-panaderia, mostrador-papeleria y hoja-adornos. hoja-adornos y hoja-obras-del-patio no llevaban ninguna imagen de estilo; no es un fallo del lote 1 y no se ha tocado, pero conviene mirarlo al lanzar el lote 2.",
+    "Las mejoras de nivel 2 respetan lo que dice el diseño: diseno/00-concepto.md solo dice que una mejora «cambia de aspecto» (horno nuevo, estanterías) y diseno/01-economia-y-reloj.md da los nombres (pizarra nueva, riego y taller de Reme, los tres provisionales). No dicen qué se ve. El fichero que el encargo llama diseno/01-economia.md no existe: es 01-economia-y-reloj.md.",
+    "Los apaños de textos/trabajo/ son manchas planas pintadas por programa sobre cada nivel 1, para ver si la pieza cabe y si se nota a 140 px. No son arte ni prueban cómo lo dibujará ChatGPT."
+  ]
+}

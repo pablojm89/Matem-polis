@@ -56,6 +56,46 @@
       "gris": 19
     }
   ],
+  "_toldos": {
+    "comentario": "Los colores de toldo, en un solo sitio (decididos por Pablo el 29-11-2026; arte/lote-1/REVISION.md). El dibujo llega siempre con el toldo amarillo albero y el programa lo tiñe (bloque «TEÑIDO DE TOLDOS» de arte/revision.html). «amarillo» es el toldo como llega, sin teñir. Los otros cinco se tiñen: cuatro toman su código de _paleta (campo «paleta»: el nombre del color allí) y el morado lleva el suyo («hex»). Hasta que el niño elige (jornada 8) todos los toldos van en el color «por_defecto». Solo se eligen los toldos de los lugares de «se_eligen_en». Qué imágenes llevan un toldo que se tiñe lo dice cada una, con «toldo_que_se_tine».",
+    "por_defecto": "amarillo",
+    "se_eligen_en": [
+      "panaderia",
+      "papeleria"
+    ],
+    "colores": [
+      {
+        "id": "amarillo",
+        "nombre": "Amarillo albero",
+        "sin_tenir": true
+      },
+      {
+        "id": "rojo",
+        "nombre": "Rojo teja",
+        "paleta": "rojo teja"
+      },
+      {
+        "id": "naranja",
+        "nombre": "Naranja",
+        "paleta": "naranja"
+      },
+      {
+        "id": "verde",
+        "nombre": "Verde hoja",
+        "paleta": "verde hoja de naranjo"
+      },
+      {
+        "id": "azul",
+        "nombre": "Azul añil",
+        "paleta": "azul añil"
+      },
+      {
+        "id": "morado",
+        "nombre": "Morado",
+        "hex": "#6A3FA0"
+      }
+    ]
+  },
   "_estilos": {
     "cartulina": {
       "numero": 1,
@@ -407,6 +447,13 @@
         "rama": "main",
         "commit": "950b8f29c0ce9ef10de05e875d8b062cf2f09291",
         "encargo_sha256": "75c5833088b08d551682009f956f94185e876cd014b9db38deeb80d575b34db4"
+      },
+      "calle": {
+        "lamina": "lamina-calle-colegio",
+        "despiertos_al_empezar": [
+          "colegio-n1",
+          "panaderia-n1"
+        ]
       }
     },
     "2": {
@@ -538,7 +585,8 @@
           53.1
         ]
       ]
-    ]
+    ],
+    "toldo_que_se_tine": true
   },
   "l0-panaderia-n2": {
     "lote": 0,
@@ -666,7 +714,8 @@
           53.6
         ]
       ]
-    ]
+    ],
+    "toldo_que_se_tine": true
   },
   "l0-papeleria-n1": {
     "lote": 0,
@@ -800,7 +849,8 @@
           53.8
         ]
       ]
-    ]
+    ],
+    "toldo_que_se_tine": true
   },
   "l0-calle": {
     "lote": 0,
@@ -1469,7 +1519,100 @@
       "sha256": "e675783fefc05f6115659ab489d7ac9c8b6814abddd0394293b1bbfd59e9ef0e"
     },
     "avisos": [],
-    "nota_revision": "Vale tal cual."
+    "nota_revision": "Vale tal cual.",
+    "solares": [
+      {
+        "lugar": "talleres-de-tarde",
+        "imagen": "talleres-de-tarde",
+        "punta": [
+          12.03,
+          42.13
+        ],
+        "ancho": 13.35
+      },
+      {
+        "lugar": "aula",
+        "imagen": "aula-n1",
+        "punta": [
+          27.32,
+          42.11
+        ],
+        "ancho": 13.35
+      },
+      {
+        "lugar": "colegio",
+        "imagen": "colegio-n1",
+        "punta": [
+          46.56,
+          42.24
+        ],
+        "ancho": 20.38,
+        "doble": true
+      },
+      {
+        "lugar": "conserjeria",
+        "imagen": "conserjeria-n1",
+        "punta": [
+          72.47,
+          42.11
+        ],
+        "ancho": 13.28
+      },
+      {
+        "lugar": "huerto",
+        "imagen": "huerto-n1",
+        "punta": [
+          87.75,
+          42.13
+        ],
+        "ancho": 13.22
+      },
+      {
+        "lugar": "panaderia",
+        "imagen": "panaderia-n1",
+        "punta": [
+          19.59,
+          95.08
+        ],
+        "ancho": 13.22
+      },
+      {
+        "lugar": "papeleria",
+        "imagen": "papeleria-n1",
+        "punta": [
+          34.67,
+          95.1
+        ],
+        "ancho": 13.09
+      },
+      {
+        "lugar": "tablon-de-la-plaza",
+        "imagen": "tablon-de-la-plaza",
+        "punta": [
+          49.9,
+          95.08
+        ],
+        "ancho": 13.09
+      },
+      {
+        "lugar": "solar-libre",
+        "imagen": null,
+        "punta": [
+          64.8,
+          95.1
+        ],
+        "ancho": 13.02
+      },
+      {
+        "lugar": "fruteria",
+        "imagen": "fruteria-dormida",
+        "punta": [
+          80.08,
+          95.1
+        ],
+        "ancho": 13.22
+      }
+    ]
   },
   "lamina-barrio-dormido": {
     "lote": 1,
@@ -1544,21 +1687,68 @@
         1254,
         1254
       ],
-      "fondo": 0.639,
-      "halo": 0.003,
-      "margen": 0.052,
+      "fondo": 0.646,
+      "halo": 0.004,
+      "margen": 0.049,
       "ancla": [
-        0.499,
-        0.947
+        0.501,
+        0.951
       ],
-      "ancho": 0.888,
+      "ancho": 0.879,
       "caja": [
-        0.056,
-        0.261,
-        0.944,
-        0.947
+        0.062,
+        0.271,
+        0.941,
+        0.951
       ],
-      "proporcion": 1.95,
+      "proporcion": 1.94,
+      "ajuste": {
+        "factor": 0.8086,
+        "escala": 0.9903,
+        "desplazamiento": [
+          7,
+          13
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            509.6,
+            958.4
+          ],
+          "ancho": 908.9,
+          "pendientes": [
+            0.501,
+            0.5
+          ]
+        },
+        "punta": [
+          511.6,
+          961.5
+        ],
+        "ancho": 899.0,
+        "canto": 10.8,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.944,
+          "despues": 0.991
+        },
+        "resto": {
+          "izquierda": [
+            2.0,
+            -1.1
+          ],
+          "derecha": [
+            1.0,
+            -0.1
+          ],
+          "delantera": [
+            -0.4,
+            -0.5
+          ]
+        },
+        "resto_maximo": 2.0,
+        "forma": "casa"
+      },
+      "peso_kb": 53,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
@@ -1566,24 +1756,16 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 64,
-      "sha256": "989083d1226b3188daa37a3c5b2ff7011cb38628994c2a9bff25ad0fa34b5bff",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.993
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.99,
-          "desplazamiento": [
-            0.001,
-            0.002
-          ],
-          "escala": 1.0
-        }
-      }
+      "sha256": "989083d1226b3188daa37a3c5b2ff7011cb38628994c2a9bff25ad0fa34b5bff"
     },
-    "avisos": [],
-    "nota_revision": "Vale. Salió tan grande como una tienda (se pidió caseta pequeña): se acepta. Sitio y tamaño los ajusta el programa."
+    "avisos": [
+      "llegó con la base un 1,0% más grande y la punta delantera 4 píxeles más arriba y 2 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 94%; ahora, en un 99%)"
+    ],
+    "nota_revision": "Vale. Salió tan grande como una tienda (se pidió caseta pequeña): se acepta. Sitio y tamaño los ajusta el programa.",
+    "puerta": [
+      59.6,
+      69.3
+    ]
   },
   "aula-n1": {
     "lote": 1,
@@ -1629,21 +1811,68 @@
         1254,
         1254
       ],
-      "fondo": 0.593,
+      "fondo": 0.621,
       "halo": 0.004,
-      "margen": 0.033,
+      "margen": 0.046,
       "ancla": [
-        0.508,
-        0.967
+        0.5,
+        0.953
       ],
-      "ancho": 0.911,
+      "ancho": 0.88,
       "caja": [
-        0.045,
-        0.238,
-        0.956,
-        0.967
+        0.054,
+        0.25,
+        0.934,
+        0.953
       ],
       "proporcion": 1.95,
+      "ajuste": {
+        "factor": 0.7881,
+        "escala": 0.9651,
+        "desplazamiento": [
+          11,
+          21
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            519.1,
+            975.1
+          ],
+          "ancho": 932.5,
+          "pendientes": [
+            0.496,
+            0.504
+          ]
+        },
+        "punta": [
+          511.8,
+          962.0
+        ],
+        "ancho": 900.0,
+        "canto": 14.4,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.931,
+          "despues": 0.969
+        },
+        "resto": {
+          "izquierda": [
+            -7.0,
+            -0.0
+          ],
+          "derecha": [
+            -7.0,
+            -0.4
+          ],
+          "delantera": [
+            -0.2,
+            -0.0
+          ]
+        },
+        "resto_maximo": 7.0,
+        "forma": "casa"
+      },
+      "peso_kb": 49,
       "notas_del_ilustrador": "la silueta ocupa el 91.1% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados",
       "declarado": {
         "modo": "nueva",
@@ -1652,27 +1881,16 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 62,
-      "sha256": "48ca2da34e6023a91f8de7836bcaffa57e6fa92b063cffcf5935cf4fb7d45a86",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.839
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.98,
-          "desplazamiento": [
-            0.01,
-            0.022
-          ],
-          "escala": 1.026
-        }
-      }
+      "sha256": "48ca2da34e6023a91f8de7836bcaffa57e6fa92b063cffcf5935cf4fb7d45a86"
     },
     "avisos": [
-      "la silueta ocupa el 91.1% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados",
-      "su base tiene la forma de la de l0-panaderia-n1 (alineadas coinciden en un 98%), pero llega movida +10 píxeles a lo ancho y +23 a lo alto, y a escala 1.03, respecto de la de l0-panaderia-n1: tal como llega coinciden solo en un 84%. Es posición o tamaño, no cámara: se puede corregir por programa"
+      "llegó con la base un 3,6% más grande y la punta delantera 13 píxeles más abajo y 7 a la derecha: el programa la ha colocado sobre la plantilla (coincidía en un 93%; ahora, en un 97%)"
     ],
-    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
+    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa.",
+    "puerta": [
+      69.3,
+      65.3
+    ]
   },
   "huerto-n1": {
     "lote": 1,
@@ -1718,21 +1936,68 @@
         1254,
         1254
       ],
-      "fondo": 0.671,
+      "fondo": 0.707,
       "halo": 0.004,
-      "margen": 0.033,
+      "margen": 0.048,
       "ancla": [
-        0.498,
-        0.958
+        0.502,
+        0.951
       ],
-      "ancho": 0.933,
+      "ancho": 0.879,
       "caja": [
-        0.033,
-        0.266,
-        0.967,
-        0.958
+        0.065,
+        0.3,
+        0.944,
+        0.951
       ],
       "proporcion": 1.79,
+      "ajuste": {
+        "factor": 0.7699,
+        "escala": 0.9428,
+        "desplazamiento": [
+          34,
+          50
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            507.4,
+            967.4
+          ],
+          "ancho": 954.6,
+          "pendientes": [
+            0.548,
+            0.538
+          ]
+        },
+        "punta": [
+          512.2,
+          961.2
+        ],
+        "ancho": 899.0,
+        "canto": 13.2,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.775,
+          "despues": 0.834
+        },
+        "resto": {
+          "izquierda": [
+            5.0,
+            -22.5
+          ],
+          "derecha": [
+            4.0,
+            -20.4
+          ],
+          "delantera": [
+            0.2,
+            -0.8
+          ]
+        },
+        "resto_maximo": 22.5,
+        "forma": "otra forma"
+      },
+      "peso_kb": 66,
       "notas_del_ilustrador": "la silueta ocupa el 93.3% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados el rombo de la base sale 1.79:1 de ancho por alto y el de la plantilla es 2:1: puede ser otra cámara (mírala superpuesta a la plantilla)",
       "declarado": {
         "modo": "nueva",
@@ -1741,27 +2006,17 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 86,
-      "sha256": "3e3c68869a8a4fae24e786a3cceaba932c0d44f9f31e3343422b3da13425513a",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.951
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.902,
-          "desplazamiento": [
-            0.0,
-            0.013
-          ],
-          "escala": 1.051
-        }
-      }
+      "sha256": "3e3c68869a8a4fae24e786a3cceaba932c0d44f9f31e3343422b3da13425513a"
     },
     "avisos": [
-      "la silueta ocupa el 93.3% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados",
-      "el rombo de la base sale 1.79:1 de ancho por alto y el de la plantilla es 2:1: puede ser otra cámara (mírala superpuesta a la plantilla)"
+      "llegó con la base un 6,1% más grande y la punta delantera 5 píxeles más abajo y 5 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 78%; ahora, en un 83%)",
+      "la base no tiene la forma de la plantilla (otra cámara u otra base): con la punta delantera y el ancho en su sitio, otra de sus puntas queda a 22 píxeles de la suya. Eso no se arregla por programa"
     ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: tiene que haber CUATRO bancales y hay tres. Añade un cuarto bancal igual que el de las lechugas (mismo marco de madera clara, seis lechugas en dos hileras de tres) y deja los cuatro en dos filas de dos, de tamaño parecido: detrás, las tomateras con sus cañas y las zanahorias; delante, los dos de lechugas. Para hacer sitio, acorta el bancal de las tomateras (pueden quedar dos o tres cañas). Conserva sin mover ni cambiar de tamaño: la base de baldosa gris con su punta, la cámara y la luz, la valla baja de madera con sus postes, la portezuela verde del lado derecho, la caseta verde con tejadillo en la esquina de atrás, la regadera gris a su lado, la tierra marrón y la franja de acera alrededor. Nada sobresale de la base. Sin letras ni números, sin sombra en el suelo, fondo transparente."
+    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: tiene que haber CUATRO bancales y hay tres. Añade un cuarto bancal igual que el de las lechugas (mismo marco de madera clara, seis lechugas en dos hileras de tres) y deja los cuatro en dos filas de dos, de tamaño parecido: detrás, las tomateras con sus cañas y las zanahorias; delante, los dos de lechugas. Para hacer sitio, acorta el bancal de las tomateras (pueden quedar dos o tres cañas). Conserva sin mover ni cambiar de tamaño: la base de baldosa gris con su punta, la cámara y la luz, la valla baja de madera con sus postes, la portezuela verde del lado derecho, la caseta verde con tejadillo en la esquina de atrás, la regadera gris a su lado, la tierra marrón y la franja de acera alrededor. Nada sobresale de la base. Sin letras ni números, sin sombra en el suelo, fondo transparente.",
+    "puerta": [
+      69.8,
+      72.7
+    ]
   },
   "panaderia-n1": {
     "lote": 1,
@@ -1807,21 +2062,68 @@
         1254,
         1254
       ],
-      "fondo": 0.56,
+      "fondo": 0.571,
       "halo": 0.004,
-      "margen": 0.051,
+      "margen": 0.047,
       "ancla": [
         0.5,
-        0.949
+        0.952
       ],
-      "ancho": 0.891,
+      "ancho": 0.879,
       "caja": [
-        0.055,
-        0.156,
-        0.946,
-        0.949
+        0.062,
+        0.17,
+        0.94,
+        0.952
       ],
       "proporcion": 1.96,
+      "ajuste": {
+        "factor": 0.8065,
+        "escala": 0.9876,
+        "desplazamiento": [
+          7,
+          16
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            510.8,
+            958.2
+          ],
+          "ancho": 911.3,
+          "pendientes": [
+            0.495,
+            0.496
+          ]
+        },
+        "punta": [
+          511.4,
+          961.7
+        ],
+        "ancho": 899.0,
+        "canto": 12.3,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.961,
+          "despues": 0.981
+        },
+        "resto": {
+          "izquierda": [
+            1.0,
+            2.9
+          ],
+          "derecha": [
+            0.0,
+            1.7
+          ],
+          "delantera": [
+            -0.6,
+            -0.3
+          ]
+        },
+        "resto_maximo": 2.9,
+        "forma": "casa"
+      },
+      "peso_kb": 66,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
@@ -1829,24 +2131,15 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 78,
-      "sha256": "45ad5d3057300d4554d1246b73683bc014e8f6534beaa447ae3627c57e7e194f",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.97
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.988,
-          "desplazamiento": [
-            0.002,
-            0.004
-          ],
-          "escala": 1.003
-        }
-      }
+      "sha256": "45ad5d3057300d4554d1246b73683bc014e8f6534beaa447ae3627c57e7e194f"
     },
     "avisos": [],
-    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
+    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa.",
+    "toldo_que_se_tine": true,
+    "puerta": [
+      50.0,
+      69.7
+    ]
   },
   "papeleria-n1": {
     "lote": 1,
@@ -1892,21 +2185,68 @@
         1254,
         1254
       ],
-      "fondo": 0.565,
+      "fondo": 0.585,
       "halo": 0.004,
-      "margen": 0.037,
+      "margen": 0.048,
       "ancla": [
         0.5,
-        0.963
+        0.951
       ],
-      "ancho": 0.901,
+      "ancho": 0.88,
       "caja": [
-        0.049,
-        0.201,
-        0.951,
-        0.963
+        0.062,
+        0.207,
+        0.941,
+        0.951
       ],
       "proporcion": 1.86,
+      "ajuste": {
+        "factor": 0.7972,
+        "escala": 0.9762,
+        "desplazamiento": [
+          13,
+          11
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            511.1,
+            974.4
+          ],
+          "ancho": 921.9,
+          "pendientes": [
+            0.524,
+            0.525
+          ]
+        },
+        "punta": [
+          512.1,
+          962.4
+        ],
+        "ancho": 900.0,
+        "canto": 10.3,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.908,
+          "despues": 0.908
+        },
+        "resto": {
+          "izquierda": [
+            1.0,
+            -11.1
+          ],
+          "derecha": [
+            1.0,
+            -10.8
+          ],
+          "delantera": [
+            0.1,
+            0.4
+          ]
+        },
+        "resto_maximo": 11.1,
+        "forma": "resto pequeño"
+      },
+      "peso_kb": 69,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
@@ -1914,24 +2254,17 @@
           "l0-papeleria-n1.png"
         ]
       },
-      "peso_kb": 82,
-      "sha256": "2907348fc98e0c4f51c7d1f805ffe56879a543a9c736c41fb768dec7e05e3fe3",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.913
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.936,
-          "desplazamiento": [
-            0.002,
-            0.018
-          ],
-          "escala": 1.015
-        }
-      }
+      "sha256": "2907348fc98e0c4f51c7d1f805ffe56879a543a9c736c41fb768dec7e05e3fe3"
     },
-    "avisos": [],
-    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
+    "avisos": [
+      "llegó con la base un 2,4% más grande y la punta delantera 12 píxeles más abajo y 1 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 91%; ahora, en un 91%)"
+    ],
+    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa.",
+    "toldo_que_se_tine": true,
+    "puerta": [
+      50.7,
+      69.6
+    ]
   },
   "colegio-n1": {
     "lote": 1,
@@ -1955,6 +2288,15 @@
     "encargo": "ARCHIVO: `colegio-n1.png`. Juego: Matemópolis, un juego de gestión: el jugador recibe las llaves de un barrio entero, dormido y en gris, y lo reabre lugar a lugar hasta devolverle el color. Arte de videojuego actual, con oficio y con carácter.\n\nESTILO: Maqueta de cartulina, papel recortado y cartón, hecha a mano con el acabado de un maquetista profesional: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones compactas, un poco achatadas. Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, de vecinos de toda la vida: casas bajas encaladas con zócalo de color, tejas de barro, azoteas con pretil, rejas sencillas, macetas, suelo de albero y aceras de baldosa. Esto es el ambiente: en la imagen va solo lo que nombra QUÉ SE VE. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido.\n\nVISTA: Vista de maqueta, desde arriba y desde una esquina, en proyección isométrica y sin perspectiva, con la misma cámara que los demás edificios del juego: la esquina delantera apunta hacia abajo y se ven dos fachadas (la izquierda, corta, y la derecha, larga) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con un canto fino, como una peana. La base es doble: como dos rombos apaisados unidos por un lado, forma un paralelogramo alargado cuyos lados largos suben hacia la derecha. Queda centrada a lo ancho y apoyada abajo: su esquina delantera cae a la izquierda del centro, muy cerca del borde inferior, sin tocarlo. Nada sobresale de la base; por encima del tejado queda fondo vacío. A pleno color. Un solo motivo, entero y sin tocar ningún borde; sin personas ni animales.\n\nQUÉ SE VE: Un colegio público de barrio, recién reabierto: edificio alargado de dos plantas, encalado, con zócalo amarillo albero y tejado de teja de barro a cuatro aguas. La fachada derecha, la larga, lleva dos filas de ventanas iguales, con persianas viejas, descoloridas y subidas, y en el centro de la planta baja la puerta principal: grande, de madera, de dos hojas y cerrada, con una placa lisa y vacía de color blanco cal al lado. La pared de encima de la puerta queda lisa y libre. La fachada izquierda, la corta, lleva dos ventanas por planta. Delante de la fachada larga, sobre la base, una franja de patio de tierra, lisa y vacía. Solo el edificio y su patio: sin cancela, sin fuente, sin porche, sin árboles y sin mástil, que son piezas que el juego pone aparte.\n\nIMÁGENES DE ENTRADA: adjúntalas en este orden. Imagen 1, `arte/referencias/plantilla-colegio.png`: solo geometría. El paralelogramo grande es la cara de arriba de la base doble, en su sitio y de su tamaño; el canto de la base queda por debajo. La caja marca el edificio: sus paredes no se salen de ella, y delante de la fachada larga queda libre una franja ancha de base, que es el patio. La línea de en medio de la caja marca dónde acaba la planta baja; el tejado va por encima de la caja. No copies sus líneas, su color ni su fondo blanco. Imagen 2, `arte/referencias/aprobadas/l0-panaderia-n1.png`: un edificio del juego, ya aprobado. Vale para el estilo (la cartulina por capas, el grosor del papel, el acabado), la cámara, la luz y el material de la base. No vale para la forma de la base ni para el tamaño. No copies su contenido.\n\nFORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte. Lo que en la realidad llevaría algo escrito (rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes, pantallas) es liso y de un solo color, sin rayas, garabatos ni dibujos encima. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.",
     "grupo": "B",
     "vista": "edificio-doble",
+    "base_propia": {
+      "comentario": "La base de esta imagen no sigue la plantilla del colegio (es un 22 % más ancha y sus lados van más tendidos) y Pablo la aceptó con medida propia (29-11-2026). El integrador no la fuerza contra la plantilla: la coloca con estas medidas, que son las suyas, así que la deja como llegó. «punta» es la punta delantera de la cara de arriba de su base y «ancho», el ancho de esa base, en píxeles de la imagen de 1536 × 1024. «escala_en_la_calle» es la escala con la que tapa entero su solar doble de la lámina de la calle (píxeles de la lámina de 1536 × 1024 por píxel de esta imagen), con esa punta puesta en la punta delantera del solar: con 0,31 no asoma la losa; con 0,27 (la que saldría de igualar anchos) asoma por la derecha.",
+      "punta": [
+        594.2,
+        982.5
+      ],
+      "ancho": 1169,
+      "escala_en_la_calle": 0.31
+    },
     "referencias": [
       {
         "archivo": "arte/referencias/plantilla-colegio.png",
@@ -1977,6 +2319,38 @@
       "fondo": 0.589,
       "halo": 0.003,
       "margen": 0.026,
+      "ajuste": {
+        "factor": 1.0,
+        "escala": 1.0,
+        "desplazamiento": [
+          0,
+          0
+        ],
+        "plantilla": "propia",
+        "llego": {
+          "punta": [
+            594.2,
+            982.5
+          ],
+          "ancho": 1169.0,
+          "pendientes": [
+            0.465,
+            0.445
+          ]
+        },
+        "punta": [
+          594.2,
+          982.5
+        ],
+        "ancho": 1169.0,
+        "canto": 12.9,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.722,
+          "despues": 0.722
+        },
+        "forma": "propia"
+      },
+      "peso_kb": 104,
       "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado",
       "declarado": {
         "modo": "nueva",
@@ -1985,13 +2359,17 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 104,
       "sha256": "58ab8faffaa389d604883848e4af81e15fcbb0fcffd8481aa5e7a62edba2f7d7"
     },
     "avisos": [
-      "el motivo queda a menos del 3% de un borde: puede estar cortado"
+      "el motivo queda a menos del 3% de un borde: puede estar cortado",
+      "tiene base propia (apuntada en el catálogo): no sigue la plantilla (coincide en un 72%) y no se fuerza contra ella"
     ],
-    "nota_revision": "Vale con medida propia (decisión de Pablo): su base no sigue la plantilla y la luz va al revés, pero con escala y ancla propias tapa su solar y en la calle no se nota."
+    "nota_revision": "Vale con medida propia (decisión de Pablo): su base no sigue la plantilla y la luz va al revés, pero con escala y ancla propias tapa su solar y en la calle no se nota.",
+    "puerta": [
+      53.4,
+      63.3
+    ]
   },
   "puesto-provisional": {
     "lote": 1,
@@ -2101,21 +2479,68 @@
         1254,
         1254
       ],
-      "fondo": 0.588,
+      "fondo": 0.603,
       "halo": 0.004,
-      "margen": 0.044,
+      "margen": 0.047,
       "ancla": [
-        0.498,
-        0.955
+        0.502,
+        0.952
       ],
-      "ancho": 0.896,
+      "ancho": 0.88,
       "caja": [
-        0.052,
-        0.137,
-        0.948,
-        0.955
+        0.064,
+        0.149,
+        0.944,
+        0.952
       ],
-      "proporcion": 1.97,
+      "proporcion": 1.98,
+      "ajuste": {
+        "factor": 0.8014,
+        "escala": 0.9814,
+        "desplazamiento": [
+          14,
+          15
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            507.7,
+            964.6
+          ],
+          "ancho": 917.0,
+          "pendientes": [
+            0.495,
+            0.49
+          ]
+        },
+        "punta": [
+          512.1,
+          961.7
+        ],
+        "ancho": 900.0,
+        "canto": 11.9,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.975,
+          "despues": 0.971
+        },
+        "resto": {
+          "izquierda": [
+            4.0,
+            3.7
+          ],
+          "derecha": [
+            4.0,
+            3.1
+          ],
+          "delantera": [
+            0.1,
+            -0.3
+          ]
+        },
+        "resto_maximo": 4.0,
+        "forma": "casa"
+      },
+      "peso_kb": 44,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
@@ -2123,24 +2548,14 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 56,
-      "sha256": "41faebf31d438288c6301208c299ada07637fc751bdc6bc439e6b39aaa2906a8",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.916
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.981,
-          "desplazamiento": [
-            0.0,
-            0.01
-          ],
-          "escala": 1.009
-        }
-      }
+      "sha256": "41faebf31d438288c6301208c299ada07637fc751bdc6bc439e6b39aaa2906a8"
     },
     "avisos": [],
-    "nota_revision": "Vale. La marquesina rojo teja de la puerta se queda. Sitio y tamaño los ajusta el programa."
+    "nota_revision": "Vale. La marquesina rojo teja de la puerta se queda. Sitio y tamaño los ajusta el programa.",
+    "puerta": [
+      60.5,
+      68.0
+    ]
   },
   "tablon-de-la-plaza": {
     "lote": 1,
@@ -2183,21 +2598,68 @@
         1254,
         1254
       ],
-      "fondo": 0.594,
+      "fondo": 0.636,
       "halo": 0.004,
-      "margen": 0.02,
+      "margen": 0.045,
       "ancla": [
-        0.499,
-        0.979
+        0.5,
+        0.954
       ],
-      "ancho": 0.93,
+      "ancho": 0.88,
       "caja": [
-        0.036,
-        0.156,
-        0.966,
-        0.979
+        0.062,
+        0.175,
+        0.942,
+        0.954
       ],
       "proporcion": 1.93,
+      "ajuste": {
+        "factor": 0.7725,
+        "escala": 0.9461,
+        "desplazamiento": [
+          29,
+          28
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            511.0,
+            987.4
+          ],
+          "ancho": 951.3,
+          "pendientes": [
+            0.504,
+            0.499
+          ]
+        },
+        "punta": [
+          512.5,
+          962.3
+        ],
+        "ancho": 900.0,
+        "canto": 14.6,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.89,
+          "despues": 0.982
+        },
+        "resto": {
+          "izquierda": [
+            2.0,
+            -3.8
+          ],
+          "derecha": [
+            2.0,
+            1.4
+          ],
+          "delantera": [
+            0.5,
+            0.3
+          ]
+        },
+        "resto_maximo": 3.8,
+        "forma": "casa"
+      },
+      "peso_kb": 60,
       "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado la punta delantera de la base cae en [0.499, 0.979] y debería caer en [0.5, 0.94] la silueta ocupa el 93.0% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados",
       "declarado": {
         "modo": "nueva",
@@ -2206,29 +2668,17 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 76,
-      "sha256": "336c70ae6281ad39ad59bfd33cae658c4b2f445b7da3bdabea763640d0dc46c2",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.769
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.982,
-          "desplazamiento": [
-            0.001,
-            0.034
-          ],
-          "escala": 1.047
-        }
-      }
+      "sha256": "336c70ae6281ad39ad59bfd33cae658c4b2f445b7da3bdabea763640d0dc46c2"
     },
     "avisos": [
       "el motivo queda a menos del 3% de un borde: puede estar cortado",
-      "la punta delantera de la base cae en [0.499, 0.979] y debería caer en [0.5, 0.94]",
-      "la silueta ocupa el 93.0% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados",
-      "su base tiene la forma de la de l0-panaderia-n1 (alineadas coinciden en un 98%), pero llega movida +1 píxeles a lo ancho y +35 a lo alto, y a escala 1.05, respecto de la de l0-panaderia-n1: tal como llega coinciden solo en un 77%. Es posición o tamaño, no cámara: se puede corregir por programa"
+      "llegó con la base un 5,7% más grande y la punta delantera 25 píxeles más abajo y 1 a la izquierda: el programa la ha colocado sobre la plantilla (coincidía en un 89%; ahora, en un 98%)"
     ],
-    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
+    "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa.",
+    "puerta": [
+      51.1,
+      51.0
+    ]
   },
   "fruteria-dormida": {
     "lote": 1,
@@ -2271,21 +2721,68 @@
         1254,
         1254
       ],
-      "fondo": 0.553,
-      "halo": 0.004,
-      "margen": 0.039,
+      "fondo": 0.575,
+      "halo": 0.003,
+      "margen": 0.048,
       "ancla": [
         0.5,
-        0.96
+        0.951
       ],
-      "ancho": 0.903,
+      "ancho": 0.879,
       "caja": [
-        0.049,
-        0.152,
-        0.951,
-        0.96
+        0.061,
+        0.163,
+        0.939,
+        0.951
       ],
-      "proporcion": 1.95,
+      "proporcion": 1.94,
+      "ajuste": {
+        "factor": 0.7958,
+        "escala": 0.9745,
+        "desplazamiento": [
+          13,
+          16
+        ],
+        "plantilla": "comun",
+        "llego": {
+          "punta": [
+            511.6,
+            970.5
+          ],
+          "ancho": 923.6,
+          "pendientes": [
+            0.501,
+            0.504
+          ]
+        },
+        "punta": [
+          511.6,
+          961.6
+        ],
+        "ancho": 899.0,
+        "canto": 12.0,
+        "coincidencia_con_la_plantilla": {
+          "antes": 0.946,
+          "despues": 0.989
+        },
+        "resto": {
+          "izquierda": [
+            0.0,
+            0.3
+          ],
+          "derecha": [
+            -1.0,
+            -2.3
+          ],
+          "delantera": [
+            -0.4,
+            -0.4
+          ]
+        },
+        "resto_maximo": 2.3,
+        "forma": "casa"
+      },
+      "peso_kb": 65,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
@@ -2293,26 +2790,17 @@
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 79,
-      "sha256": "fe002c2ffd46c1e54c806fc2998bbec45648178949d4de9a4e93f7ff2a2261d6",
-      "parecido_de_base_con": {
-        "l0-panaderia-n1": 0.891
-      },
-      "base_alineada_con": {
-        "l0-panaderia-n1": {
-          "parecido": 0.96,
-          "desplazamiento": [
-            0.002,
-            0.015
-          ],
-          "escala": 1.017
-        }
-      }
+      "sha256": "fe002c2ffd46c1e54c806fc2998bbec45648178949d4de9a4e93f7ff2a2261d6"
     },
     "avisos": [
-      "su base tiene la forma de la de l0-panaderia-n1 (alineadas coinciden en un 96%), pero llega movida +2 píxeles a lo ancho y +15 a lo alto, y a escala 1.02, respecto de la de l0-panaderia-n1: tal como llega coinciden solo en un 89%. Es posición o tamaño, no cámara: se puede corregir por programa"
+      "llegó con la base un 2,6% más grande y la punta delantera 9 píxeles más abajo: el programa la ha colocado sobre la plantilla (coincidía en un 95%; ahora, en un 99%)"
     ],
-    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente."
+    "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente.",
+    "toldo_que_se_tine": true,
+    "puerta": [
+      49.6,
+      68.5
+    ]
   },
   "hoja-obras-pequenas": {
     "lote": 1,
@@ -2395,18 +2883,41 @@
         1024,
         1536
       ],
-      "fondo": 0.697,
-      "halo": 0.004,
-      "margen": 0.12,
-      "pies": 0.878,
-      "alto_de_la_figura": 0.757,
+      "fondo": 0.702,
+      "halo": 0.005,
+      "margen": 0.124,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.751,
+      "ajuste": {
+        "factor": 0.6606,
+        "escala": 0.991,
+        "desplazamiento": [
+          20,
+          6
+        ],
+        "referencia": "reme-jarras",
+        "llego": {
+          "cuerpo": 0.757,
+          "pies": 0.877
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.0,
+          "cabeza": 1.0,
+          "cara_a_suelas": 1.0,
+          "usada": 1.0,
+          "desacuerdo": 0.0
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0
+      },
+      "peso_kb": 40,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "l0-reme-jarras.png"
         ]
       },
-      "peso_kb": 53,
       "sha256": "7b73c6d962963e3e61181161efc38f5cf4c0a713c3d90a7d300c9931c817c6fd"
     },
     "avisos": [],
@@ -2448,18 +2959,42 @@
         1024,
         1536
       ],
-      "fondo": 0.694,
-      "halo": 0.005,
-      "margen": 0.112,
-      "pies": 0.88,
-      "alto_de_la_figura": 0.768,
+      "fondo": 0.702,
+      "halo": 0.006,
+      "margen": 0.118,
+      "pies": 0.875,
+      "alto_de_la_figura": 0.757,
+      "ajuste": {
+        "factor": 0.6567,
+        "escala": 0.9851,
+        "desplazamiento": [
+          26,
+          8
+        ],
+        "referencia": "reme-jarras",
+        "llego": {
+          "cuerpo": 0.761,
+          "pies": 0.88
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.015,
+          "cabeza": 1.006,
+          "cara_a_suelas": 1.006,
+          "usada": 1.006,
+          "desacuerdo": 0.009
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 0.998
+      },
+      "peso_kb": 43,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "reme-jarras.png"
         ]
       },
-      "peso_kb": 58,
       "sha256": "6a84a1112b7cd5925d5659dea72f3a6b72457b2345dd1e35395eb3b011b377fd"
     },
     "avisos": [],
@@ -2501,21 +3036,47 @@
         1024,
         1536
       ],
-      "fondo": 0.649,
-      "halo": 0.005,
-      "margen": 0.094,
-      "pies": 0.898,
-      "alto_de_la_figura": 0.803,
+      "fondo": 0.681,
+      "halo": 0.006,
+      "margen": 0.073,
+      "pies": 0.875,
+      "alto_de_la_figura": 0.765,
+      "ajuste": {
+        "factor": 0.6346,
+        "escala": 0.9519,
+        "desplazamiento": [
+          44,
+          20
+        ],
+        "referencia": "reme-jarras",
+        "llego": {
+          "cuerpo": 0.788,
+          "pies": 0.898
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.052,
+          "cabeza": 1.031,
+          "cara_a_suelas": 1.041,
+          "usada": 1.041,
+          "desacuerdo": 0.02
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 1.002
+      },
+      "peso_kb": 45,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "reme-jarras.png"
         ]
       },
-      "peso_kb": 64,
       "sha256": "71eb3081724c54cb42bbd868f0f318cc0977e2fead77279906f700fc41c7f932"
     },
-    "avisos": [],
+    "avisos": [
+      "llegó un 4% más grande que su primer gesto (reme-jarras): el programa la ha igualado"
+    ],
     "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
   },
   "dire-llavero": {
@@ -2554,11 +3115,35 @@
         1024,
         1536
       ],
-      "fondo": 0.662,
+      "fondo": 0.696,
       "halo": 0.007,
-      "margen": 0.041,
-      "pies": 0.919,
-      "alto_de_la_figura": 0.803,
+      "margen": 0.031,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.762,
+      "ajuste": {
+        "factor": 0.6313,
+        "escala": 0.947,
+        "desplazamiento": [
+          42,
+          6
+        ],
+        "referencia": "dire-llavero",
+        "llego": {
+          "cuerpo": 0.792,
+          "pies": 0.918
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.0,
+          "cabeza": 1.0,
+          "cara_a_suelas": 1.0,
+          "usada": 1.0,
+          "desacuerdo": 0.0
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.433,
+        "corrido": -0.067
+      },
+      "peso_kb": 49,
       "notas_del_ilustrador": "los pies caen al 92% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos",
       "declarado": {
         "modo": "nueva",
@@ -2566,11 +3151,11 @@
           "l0-rafa-tono-b.png"
         ]
       },
-      "peso_kb": 70,
       "sha256": "c610f9f3c28d351d097474ce710aba792e18cc22ff3c5de3df4917ee88678f50"
     },
     "avisos": [
-      "los pies caen al 92% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos"
+      "llegó con los pies al 92% del alto y deberían caer al 87.5%: el programa la ha recolocado",
+      "para que quepa entera, el cuerpo no va centrado: su eje queda al 43% del ancho (apuntado en el catálogo)"
     ],
     "nota_revision": "Vale. Barba y raya blanca del chándal, no pedidas, se aceptan (decisión de Pablo). Sitio y tamaño los ajusta el programa."
   },
@@ -2610,11 +3195,36 @@
         1024,
         1536
       ],
-      "fondo": 0.66,
-      "halo": 0.006,
-      "margen": 0.062,
-      "pies": 0.919,
-      "alto_de_la_figura": 0.811,
+      "fondo": 0.694,
+      "halo": 0.007,
+      "margen": 0.032,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.768,
+      "ajuste": {
+        "factor": 0.6313,
+        "escala": 0.947,
+        "desplazamiento": [
+          85,
+          6
+        ],
+        "referencia": "dire-llavero",
+        "llego": {
+          "cuerpo": 0.792,
+          "pies": 0.918
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.0,
+          "cabeza": 0.988,
+          "cara_a_suelas": 1.0,
+          "usada": 1.0,
+          "desacuerdo": 0.012
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.483,
+        "corrido": -0.017,
+        "tamano_despues": 0.999
+      },
+      "peso_kb": 46,
       "notas_del_ilustrador": "los pies caen al 92% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos",
       "declarado": {
         "modo": "nueva",
@@ -2622,11 +3232,11 @@
           "dire-llavero.png"
         ]
       },
-      "peso_kb": 67,
       "sha256": "259070ce5e46017654c2cbaa20d3e0503843ee7ef606868ec5acfdde5b581eb3"
     },
     "avisos": [
-      "los pies caen al 92% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos"
+      "llegó con los pies al 92% del alto y deberían caer al 87.5%: el programa la ha recolocado",
+      "para que quepa entera, el cuerpo no va centrado: su eje queda al 48% del ancho (apuntado en el catálogo)"
     ],
     "nota_revision": "Vale sin la carpeta amarilla (decisión de Pablo). Sitio y tamaño los ajusta el programa."
   },
@@ -2666,11 +3276,36 @@
         1024,
         1536
       ],
-      "fondo": 0.689,
+      "fondo": 0.744,
       "halo": 0.005,
-      "margen": 0.064,
-      "pies": 0.936,
-      "alto_de_la_figura": 0.851,
+      "margen": 0.105,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.771,
+      "ajuste": {
+        "factor": 0.6036,
+        "escala": 0.9053,
+        "desplazamiento": [
+          63,
+          29
+        ],
+        "referencia": "dire-llavero",
+        "llego": {
+          "cuerpo": 0.828,
+          "pies": 0.936
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.048,
+          "cabeza": 1.046,
+          "cara_a_suelas": 1.045,
+          "usada": 1.046,
+          "desacuerdo": 0.003
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 0.995
+      },
+      "peso_kb": 38,
       "notas_del_ilustrador": "los pies caen al 94% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos",
       "declarado": {
         "modo": "nueva",
@@ -2678,11 +3313,11 @@
           "dire-llavero.png"
         ]
       },
-      "peso_kb": 57,
       "sha256": "c493720c22726466899ff07976aea4ae614ca5653454d56c4ce783aa041e0f28"
     },
     "avisos": [
-      "los pies caen al 94% del alto y deberían caer al 87.5%: se puede recolocar por programa, pero compara su tamaño con el de los otros gestos"
+      "llegó con los pies al 94% del alto y deberían caer al 87.5%: el programa la ha recolocado",
+      "llegó un 5% más grande que su primer gesto (dire-llavero): el programa la ha igualado"
     ],
     "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
   },
@@ -2722,18 +3357,41 @@
         1024,
         1536
       ],
-      "fondo": 0.64,
-      "halo": 0.005,
-      "margen": 0.109,
-      "pies": 0.882,
-      "alto_de_la_figura": 0.764,
+      "fondo": 0.65,
+      "halo": 0.006,
+      "margen": 0.086,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.753,
+      "ajuste": {
+        "factor": 0.6573,
+        "escala": 0.9859,
+        "desplazamiento": [
+          24,
+          7
+        ],
+        "referencia": "rafa-bandeja",
+        "llego": {
+          "cuerpo": 0.761,
+          "pies": 0.881
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.0,
+          "cabeza": 1.0,
+          "cara_a_suelas": 1.0,
+          "usada": 1.0,
+          "desacuerdo": 0.0
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0
+      },
+      "peso_kb": 59,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "l0-rafa-tono-b.png"
         ]
       },
-      "peso_kb": 73,
       "sha256": "7a3ecc771511bcf9ae16c7d77e4f958494c0c03faa6138a6951d2dec7d1cef9a"
     },
     "avisos": [],
@@ -2775,11 +3433,36 @@
         1024,
         1536
       ],
-      "fondo": 0.553,
+      "fondo": 0.653,
       "halo": 0.005,
-      "margen": 0.07,
-      "pies": 0.93,
-      "alto_de_la_figura": 0.858,
+      "margen": 0.118,
+      "pies": 0.875,
+      "alto_de_la_figura": 0.757,
+      "ajuste": {
+        "factor": 0.5874,
+        "escala": 0.881,
+        "desplazamiento": [
+          64,
+          57
+        ],
+        "referencia": "rafa-bandeja",
+        "llego": {
+          "cuerpo": 0.851,
+          "pies": 0.93
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.126,
+          "cabeza": 1.119,
+          "cara_a_suelas": 1.106,
+          "usada": 1.119,
+          "desacuerdo": 0.018
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 0.993
+      },
+      "peso_kb": 55,
       "notas_del_ilustrador": "la figura ocupa el 86% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa",
       "declarado": {
         "modo": "nueva",
@@ -2787,11 +3470,11 @@
           "rafa-bandeja.png"
         ]
       },
-      "peso_kb": 82,
       "sha256": "77777ef6f48e7796ce5c1f2036bb655d7183e3d91694298c7f2e261bea97cc22"
     },
     "avisos": [
-      "la figura ocupa el 86% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa"
+      "la figura ocupa el 86% del alto y el cuerpo debería ocupar el 75%: llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada",
+      "llegó un 12% más grande que su primer gesto (rafa-bandeja): el programa la ha igualado"
     ],
     "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
   },
@@ -2831,11 +3514,36 @@
         1024,
         1536
       ],
-      "fondo": 0.61,
-      "halo": 0.005,
-      "margen": 0.022,
-      "pies": 0.882,
-      "alto_de_la_figura": 0.766,
+      "fondo": 0.622,
+      "halo": 0.007,
+      "margen": 0.031,
+      "pies": 0.877,
+      "alto_de_la_figura": 0.754,
+      "ajuste": {
+        "factor": 0.6559,
+        "escala": 0.9839,
+        "desplazamiento": [
+          7,
+          9
+        ],
+        "referencia": "rafa-bandeja",
+        "llego": {
+          "cuerpo": 0.762,
+          "pies": 0.881
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.004,
+          "cabeza": 1.001,
+          "cara_a_suelas": 1.002,
+          "usada": 1.002,
+          "desacuerdo": 0.003
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.489,
+        "corrido": -0.011,
+        "tamano_despues": 1.001
+      },
+      "peso_kb": 63,
       "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado",
       "declarado": {
         "modo": "nueva",
@@ -2843,11 +3551,11 @@
           "rafa-bandeja.png"
         ]
       },
-      "peso_kb": 78,
       "sha256": "87645b08d5e015d0eeded1d4b74ea5ac57fbf43d4c46875a42bbd9246222b3dc"
     },
     "avisos": [
-      "el motivo queda a menos del 3% de un borde: puede estar cortado"
+      "el motivo queda a menos del 3% de un borde: puede estar cortado",
+      "para que quepa entera, el cuerpo no va centrado: su eje queda al 49% del ancho (apuntado en el catálogo)"
     ],
     "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
   },
@@ -2887,18 +3595,41 @@
         1024,
         1536
       ],
-      "fondo": 0.705,
-      "halo": 0.005,
-      "margen": 0.104,
-      "pies": 0.883,
-      "alto_de_la_figura": 0.78,
+      "fondo": 0.719,
+      "halo": 0.006,
+      "margen": 0.114,
+      "pies": 0.875,
+      "alto_de_la_figura": 0.761,
+      "ajuste": {
+        "factor": 0.6506,
+        "escala": 0.9759,
+        "desplazamiento": [
+          22,
+          14
+        ],
+        "referencia": "yoli-caja",
+        "llego": {
+          "cuerpo": 0.769,
+          "pies": 0.883
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.0,
+          "cabeza": 1.0,
+          "cara_a_suelas": 1.0,
+          "usada": 1.0,
+          "desacuerdo": 0.0
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0
+      },
+      "peso_kb": 43,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "l0-reme-jarras.png"
         ]
       },
-      "peso_kb": 56,
       "sha256": "d7feb83f85b138f13cf70bb0a13b5bfb0b0dfb3b463e1f4b26066f0a3a50bd97"
     },
     "avisos": [],
@@ -2940,11 +3671,36 @@
         1024,
         1536
       ],
-      "fondo": 0.665,
+      "fondo": 0.741,
       "halo": 0.006,
-      "margen": 0.049,
-      "pies": 0.937,
-      "alto_de_la_figura": 0.888,
+      "margen": 0.096,
+      "pies": 0.875,
+      "alto_de_la_figura": 0.779,
+      "ajuste": {
+        "factor": 0.585,
+        "escala": 0.8776,
+        "desplazamiento": [
+          73,
+          54
+        ],
+        "referencia": "yoli-caja",
+        "llego": {
+          "cuerpo": 0.855,
+          "pies": 0.937
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.135,
+          "cabeza": 1.099,
+          "cara_a_suelas": 1.112,
+          "usada": 1.112,
+          "desacuerdo": 0.033
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 1.001
+      },
+      "peso_kb": 45,
       "notas_del_ilustrador": "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa",
       "declarado": {
         "modo": "nueva",
@@ -2952,11 +3708,11 @@
           "yoli-caja.png"
         ]
       },
-      "peso_kb": 72,
       "sha256": "abaa2a8a38aa22868270845022aa8c1deab94b3109551d99e36b47229b207e4b"
     },
     "avisos": [
-      "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa"
+      "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada",
+      "llegó un 11% más grande que su primer gesto (yoli-caja): el programa la ha igualado"
     ],
     "nota_revision": "Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: la mano que sostiene la etiqueta. Es la mano IZQUIERDA de Yoli (la del brazo levantado, a la derecha de la imagen), pero está dibujada como una mano derecha: se le ve la palma, con los dedos doblados hacia ella, y aun así el pulgar queda por el lado de fuera, lejos de la cara. Vuelve a dibujar solo esa mano para que sea sin duda la de ese brazo: con la palma hacia el espectador, el pulgar queda del lado de la cara de Yoli y los otros cuatro dedos, del lado de fuera; la etiqueta, sujeta entre la yema del pulgar y la del índice, y los otros tres dedos algo doblados, sin tapar la etiqueta. Cinco dedos, ni uno más. Conserva todo lo demás tal cual: la cara, las gafas, el moño con los dos lápices, la sudadera, la riñonera, la otra mano en la cintura, la postura, el antebrazo y la manga, la etiqueta blanca lisa en el mismo sitio y del mismo tamaño, y el tamaño y la posición del cuerpo en la imagen. Sin letras ni números, sin sombra en el suelo, fondo transparente."
   },
@@ -2996,11 +3752,36 @@
         1024,
         1536
       ],
-      "fondo": 0.709,
+      "fondo": 0.764,
       "halo": 0.005,
-      "margen": 0.061,
-      "pies": 0.939,
-      "alto_de_la_figura": 0.877,
+      "margen": 0.087,
+      "pies": 0.876,
+      "alto_de_la_figura": 0.789,
+      "ajuste": {
+        "factor": 0.5996,
+        "escala": 0.8994,
+        "desplazamiento": [
+          50,
+          32
+        ],
+        "referencia": "yoli-caja",
+        "llego": {
+          "cuerpo": 0.834,
+          "pies": 0.938
+        },
+        "tamano_respecto_a_la_referencia": {
+          "cuerpo": 1.133,
+          "cabeza": 1.085,
+          "cara_a_suelas": 1.079,
+          "usada": 1.085,
+          "desacuerdo": 0.05
+        },
+        "cuerpo": 0.75,
+        "eje_del_cuerpo": 0.5,
+        "corrido": 0.0,
+        "tamano_despues": 0.998
+      },
+      "peso_kb": 40,
       "notas_del_ilustrador": "la figura ocupa el 88% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa",
       "declarado": {
         "modo": "nueva",
@@ -3008,11 +3789,11 @@
           "yoli-caja.png"
         ]
       },
-      "peso_kb": 60,
       "sha256": "2977ed8097514b3f72b2a42fa83194fbe713229f351fdf8e118be47eacaf69b8"
     },
     "avisos": [
-      "la figura ocupa el 88% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa"
+      "la figura ocupa el 88% del alto y el cuerpo debería ocupar el 75%: llegó sin sitio arriba. El programa la ha encogido y recolocado; mira que no llegara cortada",
+      "llegó un 8% más grande que su primer gesto (yoli-caja): el programa la ha igualado"
     ],
     "nota_revision": "Vale. Llegó grande o descolocada: sitio y tamaño los ajusta el programa."
   },
@@ -3123,6 +3904,45 @@
       "halo": 0.016,
       "margen": 0.0,
       "recortes": 6,
+      "cajas_de_los_recortes": [
+        [
+          166,
+          2,
+          498,
+          507
+        ],
+        [
+          638,
+          0,
+          911,
+          513
+        ],
+        [
+          1041,
+          41,
+          1412,
+          516
+        ],
+        [
+          213,
+          514,
+          488,
+          1022
+        ],
+        [
+          609,
+          522,
+          903,
+          1022
+        ],
+        [
+          1084,
+          522,
+          1345,
+          1023
+        ]
+      ],
+      "peso_kb": 159,
       "notas_del_ilustrador": "el motivo queda a menos del 3% de un borde: puede estar cortado",
       "declarado": {
         "modo": "nueva",
@@ -3130,7 +3950,6 @@
           "l0-reme-jarras.png"
         ]
       },
-      "peso_kb": 159,
       "sha256": "d485b63939b93f9017a25af61bda9f2fa57b41adc60a56f3338920259b472a67"
     },
     "avisos": [
@@ -3202,17 +4021,28 @@
         1254,
         1254
       ],
+      "peso_kb": 22,
       "declarado": {
         "modo": "nueva",
         "adjuntas": [
           "l0-panaderia-n1.png"
         ]
       },
-      "peso_kb": 22,
       "sha256": "518b285b3d844d7f1d5d9dc807ac7eca0fa54c4d2a39052dde7d2cbf55bd4359"
     },
     "avisos": [],
-    "nota_revision": "Vale tal cual: gato sonriente y macetas se quedan (Pablo lo dejó a criterio de Claude). Para la pestaña se saca un recorte del centro."
+    "nota_revision": "Vale tal cual: gato sonriente y macetas se quedan (Pablo lo dejó a criterio de Claude). Para la pestaña se saca un recorte del centro.",
+    "pestana": {
+      "comentario": "El icono de la pestaña del navegador: un recorte cuadrado del centro (el gato bajo el farol), porque el icono entero no se reconoce a 32 píxeles. «recorte» va en tantos por ciento de la imagen (izquierda, arriba, derecha, abajo); «lado», en píxeles. Lo saca herramientas/integrar_arte.py junto al .webp.",
+      "recorte": [
+        23,
+        26,
+        78,
+        81
+      ],
+      "lado": 64,
+      "archivo": "icono-pestana.png"
+    }
   },
   "conserjeria-n2": {
     "lote": 2,

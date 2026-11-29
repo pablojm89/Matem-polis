@@ -86,13 +86,15 @@ Contestado: está en el recuadro del principio.
 
 **`fruteria-dormida.png`** · Edición sobre la misma imagen que entregaste (adjunta solo esa imagen). Un solo cambio: quita la chimenea del tejado (la torrecilla encalada con sombrerete rojo, arriba a la derecha) y cierra el hueco con las mismas tejas y la misma cumbrera, de modo que quede un tejado a cuatro aguas limpio. No cambies nada más: la misma base en el mismo sitio y del mismo tamaño, la misma cámara y luz, las paredes, el zócalo verde, las persianas grises bajadas en puerta, escaparate y ventana, el toldo amarillo enrollado, la tablilla blanca vacía, las cajas apiladas y la reja azul. Sin letras ni números, sin sombra en el suelo, fondo transparente.
 
-## Lo que queda por hacer por programa
+## Lo que quedaba por hacer por programa (hecho el 29-11-2026)
 
-- Incorporar el ajuste de sitio y tamaño al integrador, comparando con la plantilla (hoy compara con `l0-panaderia-n1`, que está 3 px fuera).
-- Cortar las hojas por silueta y rehacer los seis recortes de delegados (cinco llevan trozos de la figurita vecina).
-- Apuntar en el catálogo: los diez solares medidos de la lámina, la escala y el ancla propias del colegio, el eje del cuerpo de cada personaje y qué edificios llevan toldo.
-- Sacar el recorte del icono para la pestaña.
-- Poner al día `arte/README.md` y el apartado 9 de la guía: el teñido ya está en la página de revisión.
+- **El ajuste de sitio y tamaño** está en el integrador y compara con la plantilla. Las 21 imágenes están reajustadas.
+- **Las hojas se cortan por silueta.** Los seis recortes de delegados están rehechos: ninguno lleva ya trozos del vecino.
+- **En el catálogo:** los diez solares de la lámina con la imagen de cada uno, la puerta de los nueve edificios, la medida propia del colegio, el eje del cuerpo de cada personaje, qué edificios llevan toldo y los seis colores de toldo.
+- **El icono de la pestaña:** `arte/icono-pestana.png`, un recorte del gato bajo el farol.
+- **La página** `arte/revision.html?lote=1` monta la calle con esas medidas, tiñe los toldos y enseña los recortes. `arte/README.md` y el apartado 9 de la guía están al día.
+
+Cuando vuelvan los retoques, el integrador avisa de que la puerta del Huerto y la de la Frutería se midieron sobre la imagen anterior: hay que mirarlas otra vez.
 
 ## Lo aprendido para los encargos que quedan
 

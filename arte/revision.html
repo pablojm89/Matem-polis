@@ -10,12 +10,17 @@
   https://pablojm89.github.io/Matem-polis/arte/revision.html?lote=0).
   Lee datos/arte.json y las imágenes ya integradas por herramientas/integrar_arte.py. No guarda nada.
   Sirve para lo que una imagen suelta no enseña: el filtro gris, el color de los toldos, la ola de
-  color y cómo quedan dos edificios juntos. Lo que se decide se apunta en arte/lote-N/REVISION.md.
+  color, la calle montada con cada edificio en su solar y los recortes de las hojas. Lo que se decide se
+  apunta en arte/lote-N/REVISION.md.
 
-  Los toldos: todos llegan de color amarillo albero y la página los TIÑE (no gira el tono). Cada edificio
-  con toldo sale con el color de su tienda y el mando «Color del toldo» prueba los seis. Las funciones que
-  lo hacen (medirToldo, capaDeToldo y tenirToldo) están en el bloque «TEÑIDO DE TOLDOS» del script, escrito
-  para copiarlo al juego tal cual. Hace falta servidor: con file:// el navegador no deja leer los píxeles.
+  Todo lo que la página coloca sale del catálogo: qué edificios llevan toldo («toldo_que_se_tine»), los
+  colores de toldo («_toldos»), la puerta de cada edificio («puerta»), los solares de la lámina («solares»)
+  y la base de cada edificio («medida.ajuste» y «base_propia»). Los campos, en arte/README.md, apartado 7.
+
+  Los toldos: todos llegan de color amarillo albero y la página los TIÑE (no gira el tono). Salen en
+  amarillo, como llegan, y el mando «Color del toldo» prueba los seis colores. Las funciones que lo hacen
+  (medirToldo, capaDeToldo y tenirToldo) están en el bloque «TEÑIDO DE TOLDOS» del script, escrito para
+  copiarlo al juego tal cual. Hace falta servidor: con file:// el navegador no deja leer los píxeles.
 
   Modo para enseñársela a los alumnos: arte/revision.html?lote=0&alumno=1&orden=231
   Solo las comparaciones, una por pantalla y con sus imágenes en una fila; sin nombres, sin el nombre del
@@ -46,7 +51,7 @@
     .barra { padding: 0.3rem 0.5rem; }
     .mandos { gap: 0.3rem; }
     button, label.mando { font-size: 0.9rem; padding: 0.35rem 0.55rem; min-height: 40px; }
-    label.mando select { max-width: 11rem; }
+    label.mando select { max-width: 12.5rem; }
   }
   /* Una comparación: sus fichas, juntas en una fila que encoge hasta caber entera (sin desplazar de lado);
      en pantallas estrechas, una debajo de otra y a todo el ancho. */
@@ -75,6 +80,17 @@
   /* El toldo teñido es una capa más de la imagen a color (lleva también la clase «color»): la ola y el fundido
      la destapan a la vez que el resto. En gris se esconde: un lugar dormido enseña el toldo como llega. */
   .superpuesta { opacity: 0.5; }
+  /* La calle montada: la lámina a todo el ancho y, encima, cada edificio en su solar. Todo va en tantos por
+     ciento de la lámina, así que encoge con ella y cabe en el móvil sin desbordar. */
+  .calles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 0.8rem; padding: 0.5rem 0; }
+  .calle { position: relative; overflow: hidden; border-radius: 0.4rem; }
+  .calle img { display: block; width: 100%; height: auto; }
+  .calle .pieza { position: absolute; }
+  .calle .pieza canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  /* Los recortes de una hoja: pequeños, varios por fila también en el móvil. */
+  .recortes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 0.8rem; padding: 0.5rem 0; }
+  .recortes .lienzo { aspect-ratio: 3 / 4; }
+  .recortes .lienzo img { position: absolute; left: 4%; top: 3%; width: 92%; height: 94%; object-fit: contain; object-position: 50% 100%; }
   .frase { margin: 0.3rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--acento); background: var(--papel); }
   .aviso { margin: 0.3rem 0 0; padding: 0.3rem 0.5rem; border: 2px dashed var(--tinta); font-size: 0.9rem; }
   .estado { display: inline-block; padding: 0 0.4rem; border: 1px solid var(--tinta); border-radius: 0.3rem; font-size: 0.8rem; }
@@ -498,32 +514,25 @@ document.getElementById('resumen').textContent =
   `${ids.length} imágenes. ` + Object.entries(cuenta).map(([e, n]) => `${n} «${e}»`).join(', ') + `. Estado del lote: ${datos.estado}.`;
 
 // --- Los toldos ---
-// Los seis colores de toldo. Cinco salen de la paleta del catálogo (se leen de ahí, por su nombre); el morado
-// no está en la paleta y se toma el del prototipo (prototipo/medida/textos.js). SUPUESTO: la lista de colores
-// de toldo no está cerrada en ningún documento (arte/lote-0/REVISION.md habla de seis; diseno/08-tecnica.md
-// supone ocho).
-const dePaleta = (nombre, porDefecto) => arte._paleta?.find((c) => c.nombre === nombre)?.hex ?? porDefecto;
-const COLORES_DE_TOLDO = [
-  { id: 'rojo', nombre: 'Rojo teja', hex: dePaleta('rojo teja', '#D05F45') },
-  { id: 'naranja', nombre: 'Naranja', hex: dePaleta('naranja', '#F08A24') },
-  { id: 'amarillo', nombre: 'Amarillo albero', hex: dePaleta('amarillo albero', '#E3A93C') },
-  { id: 'verde', nombre: 'Verde hoja', hex: dePaleta('verde hoja de naranjo', '#356B3B') },
-  { id: 'azul', nombre: 'Azul añil', hex: dePaleta('azul añil', '#2F4B8F') },
-  { id: 'morado', nombre: 'Morado', hex: '#6A3FA0' },
-];
-// El color con el que sale el toldo de cada tienda mientras no se elija otro. SUPUESTO: en el juego lo elige
-// el niño y ningún documento da un color de partida. La Panadería sale de rojo teja porque así era su toldo
-// aprobado en el lote 0; la Papelería y la Frutería, del color de sus puertas y zócalos.
-const TOLDO_DE_TIENDA = { panaderia: 'rojo', papeleria: 'azul', fruteria: 'verde' };
-const tiendaDe = (id) => Object.keys(TOLDO_DE_TIENDA).find((t) => id.includes(t));
-// ¿Lleva un toldo que se tiñe? Sí, si el catálogo trae su contorno medido (campo «toldos») o si su descripción
-// pide el toldo de color amarillo albero. A los alumnos se les enseña cada dibujo como llegó, sin teñir.
-const conToldo = (id) => !alumno && arte[id].tipo === 'edificio'
-  && (arte[id].toldos?.length > 0 || /\btoldo\b[^.;]*amarillo albero/i.test(arte[id].descripcion ?? ''));
+// Los colores de toldo están en el catálogo, en un solo sitio («_toldos»): el amarillo es el toldo como llega, sin
+// teñir; los demás llevan su código o el nombre de un color de la paleta. Todos los toldos salen en el color por
+// defecto (el amarillo) y el mando deja probar los demás.
+const dePaleta = (nombre) => arte._paleta?.find((c) => c.nombre === nombre)?.hex;
+const COLORES_DE_TOLDO = (arte._toldos?.colores ?? []).map((c) => ({ ...c, hex: c.sin_tenir ? null : c.hex ?? dePaleta(c.paleta) }));
+// ¿Lleva un toldo que se tiñe? Lo dice el catálogo, imagen por imagen. A los alumnos se les enseña cada dibujo como
+// llegó, sin teñir.
+const conToldo = (id) => !alumno && arte[id].toldo_que_se_tine === true;
+// En el juego solo se eligen los toldos de algunos lugares; los demás se quedan en el color por defecto.
+const seElige = (id) => (arte._toldos?.se_eligen_en ?? []).some((lugar) => id.replace(/^l0-/, '').startsWith(lugar));
 const selector = document.getElementById('toldo-color');
-[['tienda', 'El de cada tienda'], ...COLORES_DE_TOLDO.map((c) => [c.id, c.nombre]), ['', 'Como llega (sin teñir)']]
-  .forEach(([valor, texto]) => { const o = crea('option', '', texto); o.value = valor; selector.append(o); });
-const colorDe = (id) => COLORES_DE_TOLDO.find((c) => c.id === (selector.value === 'tienda' ? TOLDO_DE_TIENDA[tiendaDe(id)] : selector.value));
+COLORES_DE_TOLDO.forEach((c) => {
+  const o = crea('option', '', c.sin_tenir ? 'Amarillo (como llega)' : c.nombre);
+  o.value = c.id;
+  selector.append(o);
+});
+selector.value = arte._toldos?.por_defecto ?? '';
+// El color elegido en el mando, o nada si es el toldo como llega.
+const colorDe = () => COLORES_DE_TOLDO.find((c) => c.id === selector.value && c.hex);
 // Cada toldo se busca una sola vez por imagen (es lo lento) y se guarda; cambiar de color solo repinta.
 const toldosMedidos = new Map();   // id → promesa de lo que devuelve medirToldo (o null)
 const tiempos = { buscar: {}, pintar: {} };
@@ -542,19 +551,20 @@ function pintarToldos() {
   document.querySelectorAll('canvas.toldo').forEach((capa) => {
     if (!capa.toldo) return;
     const id = capa.dataset.toldo;
-    const color = colorDe(id);
+    const color = colorDe();
     const antes = performance.now();
     capaDeToldo(capa.toldo, color?.hex ?? null, capa);
     tiempos.pintar[id] = performance.now() - antes;
     capa.dataset.color = color?.id ?? '';
   });
   document.querySelectorAll('.nota-toldo').forEach((nota) => {
-    const color = colorDe(nota.dataset.toldo);
-    nota.textContent = color ? 'Toldo teñido por programa: ' : 'Toldo como llega, sin teñir.';
+    const color = colorDe();
+    const enElJuego = seElige(nota.dataset.toldo) ? ' En el juego, el color de este toldo lo elige el niño.' : ' En el juego se queda como llega.';
+    nota.textContent = color ? 'Toldo teñido por programa: ' : 'Toldo como llega, sin teñir.' + enElJuego;
     if (!color) return;
     const muestra = crea('span', 'muestra');
     muestra.style.background = color.hex;
-    nota.append(muestra, ` ${color.nombre} (${color.hex})`);
+    nota.append(muestra, ` ${color.nombre} (${color.hex}).${enElJuego}`);
   });
 }
 
@@ -611,7 +621,7 @@ function ficha(id, etiqueta, conFrases) {
   if (conToldo(id) && hay[id]) { const nota = crea('p', 'nota-toldo'); nota.dataset.toldo = id; f.append(nota); }
   (e.avisos ?? []).forEach((a) => f.append(crea('p', 'aviso', 'Aviso del programa: ' + a)));
   if (e.medida?.notas_del_ilustrador) f.append(crea('p', 'aviso', 'Nota de quien dibuja: ' + e.medida.notas_del_ilustrador));
-  if (e.nota_revision) f.append(crea('p', 'aviso', 'Corrección pedida: ' + e.nota_revision));
+  if (e.nota_revision) f.append(crea('p', 'aviso', (['editar', 'repetir'].includes(e.estado) ? 'Corrección pedida: ' : 'Nota de la revisión: ') + e.nota_revision));
   return f;
 }
 
@@ -710,6 +720,94 @@ if (datos.montaje && !alumno) {
   encajar();
 }
 
+// La calle montada: los edificios del lote, cada uno sobre su solar de la lámina. Todas las medidas salen del
+// catálogo: de la lámina, «solares» (la punta delantera y el ancho de cada solar, y qué imagen va en él); de cada
+// edificio, la punta delantera y el ancho de su base ya ajustada («medida.ajuste»). El edificio se pone con la punta
+// de su base en la del solar y al ancho del solar. El que tiene «base_propia» (el colegio) va con su punta y con su
+// «escala_en_la_calle», que es la que tapa entero su solar doble.
+function calleMontada(idLamina, dormidos) {
+  const lamina = arte[idLamina];
+  const [fw, fh] = lamina.final;
+  const calle = crea('div', 'calle');
+  const fondo = crea('img'); fondo.src = ruta(idLamina); fondo.alt = lamina.nombre;
+  calle.append(fondo);
+  const puestos = [];
+  // De atrás hacia delante: lo de la fila de delante se pinta encima.
+  [...lamina.solares].sort((a, b) => a.punta[1] - b.punta[1]).forEach((solar) => {
+    const id = solar.imagen;
+    if (!id || !hay[id]) return;
+    const e = arte[id];
+    const [w, h] = e.final;
+    const comun = arte[w === h ? '_base' : '_base_doble'];
+    const base = e.base_propia ?? e.medida?.ajuste
+      ?? { punta: comun.vertices.delantero, ancho: comun.vertices.derecho[0] - comun.vertices.izquierdo[0] };
+    // Ancho y alto de la imagen del edificio, en tantos por ciento del ancho y del alto de la lámina.
+    const ancho = e.base_propia?.escala_en_la_calle ? (w * e.base_propia.escala_en_la_calle * 100) / fw : (solar.ancho * w) / base.ancho;
+    const alto = (ancho * h * fw) / (w * fh);
+    const pieza = crea('div', 'pieza');
+    pieza.style.cssText = `width: ${ancho.toFixed(3)}%; left: ${(solar.punta[0] - (base.punta[0] / w) * ancho).toFixed(3)}%; top: ${(solar.punta[1] - (base.punta[1] / h) * alto).toFixed(3)}%;`;
+    pieza.dataset.imagen = id;
+    const dormido = dormidos.includes(id);
+    const img = crea('img', dormido ? 'gris dormido' : 'despierto'); img.src = ruta(id); img.alt = e.nombre;
+    pieza.append(img);
+    if (conToldo(id) && !dormido) {
+      const capa = crea('canvas', 'toldo');
+      capa.width = 1; capa.height = 1;
+      capa.dataset.toldo = id;
+      pieza.append(capa);
+      toldoDe(id, img).then((toldo) => { capa.toldo = toldo; });
+    }
+    calle.append(pieza);
+    puestos.push(id);
+  });
+  return { calle, puestos };
+}
+if (datos.calle && !alumno && hay[datos.calle.lamina]) {
+  const idLamina = datos.calle.lamina;
+  const solares = arte[idLamina].solares ?? [];
+  contenido.append(crea('h2', '', 'La calle montada'));
+  if (!solares.length) {
+    contenido.append(crea('p', 'aviso', 'Solares sin medir: la lámina no tiene apuntado dónde cae cada solar, y la calle no se puede montar.'));
+  } else {
+    const conImagen = solares.map((s) => s.imagen).filter((id) => id && hay[id]);
+    const despiertos = datos.calle.despiertos_al_empezar ?? [];
+    contenido.append(crea('p', '', 'Cada edificio está colocado por programa sobre su solar: la punta delantera de su base, en la punta delantera del solar, y al ancho del solar. El colegio lleva su medida propia. Las medidas son las del catálogo.'));
+    const calles = crea('div', 'calles');
+    [['Todo despierto', []], ['Casi todo dormido (así empieza el juego)', conImagen.filter((id) => !despiertos.includes(id))]].forEach(([titulo, dormidos]) => {
+      const f = crea('div', 'ficha');
+      const { calle, puestos } = calleMontada(idLamina, dormidos);
+      f.append(calle);
+      f.append(crea('h3', '', titulo));
+      f.append(crea('p', '', `${puestos.length} edificios sobre ${solares.length} solares` + (dormidos.length ? `; ${dormidos.length} en gris.` : '.')));
+      calles.append(f);
+    });
+    contenido.append(calles);
+    document.body.dataset.calle = String(conImagen.length);
+  }
+}
+
+// Los recortes de las hojas: el integrador corta cada elemento por su silueta (arte/<id>-1.webp, -2…). Se enseñan
+// sueltos, sobre el mismo fondo que las demás imágenes: con «Fondo oscuro» se ve si queda algún resto en el filo.
+if (!alumno) {
+  for (const id of ids.filter((i) => arte[i].tipo === 'hoja' && hay[i] && arte[i].medida?.recortes)) {
+    const e = arte[id];
+    contenido.append(crea('h2', '', `${e.nombre}: los ${e.medida.recortes} recortes`));
+    contenido.append(crea('p', '', 'Cada elemento, cortado por su silueta: en su recorte no entra nada del vecino. Pulsa «Fondo oscuro» para mirar los filos.'));
+    const fila = crea('div', 'recortes');
+    for (let n = 1; n <= e.medida.recortes; n += 1) {
+      const f = crea('div', 'ficha');
+      const caja = crea('div', 'lienzo');
+      const img = crea('img', 'pieza recorte'); img.src = ruta(id).replace(/\.webp$/, `-${n}.webp`); img.alt = e.celdas?.[n - 1] ?? `${e.nombre}, ${n}`;
+      caja.append(img);
+      f.append(caja);
+      f.append(crea('h3', '', String(n)));
+      if (e.celdas?.[n - 1]) f.append(crea('p', '', e.celdas[n - 1]));
+      fila.append(f);
+    }
+    contenido.append(fila);
+  }
+}
+
 if (!alumno) {
   contenido.append(crea('h2', '', 'Todas las imágenes del lote, una a una'));
   const todas = crea('div', 'todas');
@@ -726,8 +824,8 @@ const conmuta = (boton, clase, donde) => {
   donde(puesto);
 };
 pulsa('b-gris', () => conmuta('b-gris', 'gris', (si) => {
-  document.querySelectorAll('.lienzo .color, .lienzo .pieza, .pantalla img').forEach((i) => i.classList.toggle('gris', si));
-  document.querySelectorAll('.lienzo .toldo').forEach((i) => { i.style.visibility = si ? 'hidden' : ''; });
+  document.querySelectorAll('.lienzo .color, .lienzo .pieza, .pantalla img, .calle .despierto').forEach((i) => i.classList.toggle('gris', si));
+  document.querySelectorAll('canvas.toldo').forEach((i) => { i.style.visibility = si ? 'hidden' : ''; });
 }));
 pulsa('b-oscuro', () => conmuta('b-oscuro', 'oscuro', (si) => document.body.classList.toggle('oscuro', si)));
 selector.addEventListener('change', pintarToldos);
@@ -736,13 +834,11 @@ Promise.all(conToldoVistos.map((id) => (toldosMedidos.get(id) ?? Promise.resolve
   pintarToldos();
   const mayor = (tabla) => Math.max(0, ...Object.values(tabla));
   const fallidos = lista.filter(([, toldo]) => !toldo).map(([id]) => id);
-  const sinZona = lista.filter(([id, toldo]) => toldo && !arte[id].toldos?.length).map(([id]) => id);
   const porContorno = lista.filter(([, toldo]) => toldo?.porContorno).map(([id]) => id);
   if (lista.length && !alumno) {
     document.getElementById('toldos-medida').textContent =
-      `Toldos teñidos por programa en ${lista.length - fallidos.length} de ${lista.length} edificios. Buscar el toldo (una vez por imagen): `
-      + `${mayor(tiempos.buscar).toFixed(0)} ms el más lento. Pintarlo de un color: ${mayor(tiempos.pintar).toFixed(1)} ms el más lento.`
-      + (sinZona.length ? ` Buscados solo por su color, sin contorno en el catálogo: ${sinZona.join(', ')}.` : '')
+      `Toldos encontrados por programa en ${lista.length - fallidos.length} de ${lista.length} edificios: salen como llegan y el mando «Color del toldo» los tiñe. `
+      + `Buscar el toldo (una vez por imagen): ${mayor(tiempos.buscar).toFixed(0)} ms el más lento. Pintarlo de un color: ${mayor(tiempos.pintar).toFixed(1)} ms el más lento.`
       + (porContorno.length ? ` Teñidos por su contorno entero, porque no son de color amarillo albero: ${porContorno.join(', ')}.` : '');
   }
   if (fallidos.length) {

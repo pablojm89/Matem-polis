@@ -2,7 +2,7 @@
 //
 // Uso (desde la raíz del repositorio):  node --test pruebas/arte.test.js
 //
-// Seis grupos:
+// Siete grupos:
 //   1. El inventario del apartado 12.3 del concepto y el catálogo dicen lo mismo, fila a fila, y cada obra que se
 //      compra en datos/economia.json tiene su imagen.
 //   2. El lote 0 trae lo que el apartado 10 del concepto pide que decida el lote de prueba.
@@ -11,6 +11,8 @@
 //   5. Las herramientas sobre una copia temporal: elegir estilo y tono, pedir correcciones, integrar una entrega,
 //      apuntar la subida del encargo y rechazar las órdenes mal escritas.
 //   6. El lote 1, listo para subir: sus grupos, sus referencias, sus plantillas y lo que enseñó el lote 0.
+//   7. Lo que se apunta en el catálogo después de integrar el lote 1 (solares, puertas, toldos, colores de toldo e
+//      icono de la pestaña) y que la página de revisión lo lee de ahí.
 //
 // No comprueba lo que solo se ve mirando: que un estilo guste, que un personaje caiga bien o que
 // una imagen entregada no lleve letras. Eso es la hoja arte/lote-0/REVISION.md.
@@ -548,15 +550,23 @@ tanda = [{'nombre': 'l0-panaderia-n1.png', 'sha256': hashlib.sha256((ent / 'l0-p
       assert.match(r.stdout, /Manifiesto: 5 archivos firmados/, 'los manifiestos de las dos tandas se leen juntos');
       assert.match(r.stdout, /En el manifiesto pero sin archivo en la entrega: 1\n\s+l0-calle\.png/);
       const despues = catalogo(dir);
-      // Los dos edificios: la Panadería, en su sitio; la Papelería, movida y más pequeña, pero con la misma cámara.
+      // Los dos edificios: la Panadería, en su sitio (el ajuste no la toca); la Papelería, movida y más pequeña, pero
+      // con la misma cámara. El ajuste la baja a su sitio y no la agranda: nunca se estira el PNG original.
       assert.deepEqual(despues['l0-panaderia-n1'].medida.ancla, [0.5, 0.94]);
       assert.equal(despues['l0-panaderia-n1'].medida.proporcion, 2);
+      assert.deepEqual([despues['l0-panaderia-n1'].medida.ajuste.factor, despues['l0-panaderia-n1'].medida.ajuste.desplazamiento], [1, [0, 0]]);
       assert.equal(despues['l0-panaderia-n1'].medida.notas_del_ilustrador, 'Me costó el toldo.');
       assert.ok(despues['l0-panaderia-n1'].avisos.some((a) => a.includes('el manifiesto dice que mide 1 × 1')), 'falta el aviso del tamaño declarado');
-      const alineada = despues['l0-papeleria-n1'].medida.base_alineada_con['l0-panaderia-n1'];
-      assert.ok(despues['l0-papeleria-n1'].medida.parecido_de_base_con['l0-panaderia-n1'] < 0.9);
+      const papeleria = despues['l0-papeleria-n1'].medida;
+      assert.deepEqual([papeleria.ajuste.factor, papeleria.ajuste.desplazamiento], [1, [0, 20]], 'la Papelería se baja 20 píxeles y no se agranda');
+      assert.ok(Math.abs(papeleria.ajuste.llego.punta[1] - 942) <= 1.5 && Math.abs(papeleria.ajuste.punta[1] - 962) <= 1.5, JSON.stringify(papeleria.ajuste));
+      assert.ok(Math.abs(papeleria.ajuste.ancho - 855) <= 2, 'su base sigue midiendo lo que medía');
+      assert.deepEqual(papeleria.ancla, [0.5, 0.94], 'la medida describe la imagen ya ajustada');
+      assert.ok(despues['l0-papeleria-n1'].avisos.some((a) => /llega más pequeña y no se agranda/.test(a)), 'falta decir que no se agranda');
+      // Las dos bases se comparan ya ajustadas: misma punta delantera, y la Papelería al 95 %.
+      const alineada = papeleria.base_alineada_con['l0-panaderia-n1'];
+      assert.ok(papeleria.parecido_de_base_con['l0-panaderia-n1'] >= 0.9, 'puestas en su sitio, las dos bases casi coinciden');
       assert.ok(alineada.parecido >= 0.9 && Math.abs(alineada.escala - 0.95) < 0.02, JSON.stringify(alineada));
-      assert.ok(despues['l0-papeleria-n1'].avisos.some((a) => a.includes('Es posición o tamaño, no cámara')), 'falta decir que la base solo está movida');
       assert.equal(despues['l0-reme-jarras'].estado, 'entregada');
       assert.deepEqual(despues['l0-reme-jarras'].avisos, []);
       assert.ok(despues['l0-reme-lapiz'].avisos.some((a) => a.includes('magenta')), 'falta el aviso del magenta');
@@ -702,12 +712,341 @@ archivos = [
       assert.equal(despues['l0-reme-jarras'].medida.declarado, undefined);
       assert.deepEqual(despues['l0-reme-lapiz'].avisos, []);
       assert.deepEqual(despues['l0-reme-lapiz'].medida.declarado, { modo: 'nueva', adjuntas: ['l0-reme-jarras.png'] });
-      assert.deepEqual([despues['l0-reme-jarras'].medida.pies, despues['l0-reme-jarras'].medida.alto_de_la_figura], [0.876, 0.751]);
+      // La medida es la de la imagen ya ajustada; cómo llegó queda en el apunte del ajuste.
+      const jarras = despues['l0-reme-jarras'].medida;
+      assert.ok(Math.abs(jarras.pies - 0.875) <= 0.002 && Math.abs(jarras.alto_de_la_figura - 0.75) <= 0.003, JSON.stringify(jarras));
+      assert.deepEqual([jarras.ajuste.llego.pies, jarras.ajuste.referencia], [0.876, 'l0-reme-jarras']);
       // El tercero dice que fue una edición, que no adjuntó el primer gesto, y además llena la imagen.
       const avisos = despues['l0-reme-farol'].avisos.join(' | ');
       assert.match(avisos, /el manifiesto dice que fue una edición y el encargo pedía una generación nueva/);
       assert.match(avisos, /no entró como imagen adjunta: l0-reme-jarras\.png/);
       assert.match(avisos, /la figura ocupa el 99% del alto y el cuerpo debería ocupar el 75%/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // Imágenes de mentira para probar el ajuste: un muñeco (cabeza con ojos, cuerpo y, si se pide, un brazo fino
+  // levantado por encima de la cabeza) y un edificio (la base de rombo con su canto y una caja encima).
+  const fabricaDeAjuste = `
+import json, sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+def muneco(k=1.0, pies=1380, brazo=False, lienzo=(1024, 1536), tinta=(47, 75, 143, 255)):
+    img = Image.new('RGBA', lienzo, (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, arriba = lienzo[0] / 2, pies - 1230 * k
+    d.rectangle([cx - 180 * k, arriba + 300 * k, cx + 180 * k, pies], fill=tinta)
+    d.ellipse([cx - 150 * k, arriba, cx + 150 * k, arriba + 300 * k], fill=(240, 200, 170, 255))
+    for ojo in (-55, 55):
+        d.ellipse([cx + (ojo - 18) * k, arriba + 120 * k, cx + (ojo + 18) * k, arriba + 156 * k], fill=(40, 30, 30, 255))
+    if brazo:
+        d.rectangle([cx + 180 * k, arriba - 100 * k, cx + 230 * k, arriba + 500 * k], fill=(240, 200, 170, 255))
+    return img
+def edificio(escala=1.0, baja=0, lado=1024, canto=0):
+    k = lado / 1024
+    img = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    a, h, abajo, c = 900 * escala * k, 450 * escala * k, (962 + baja) * k, canto * k
+    izq, tras, der, dela = (512 * k - a / 2, abajo - h / 2), (512 * k, abajo - h), (512 * k + a / 2, abajo - h / 2), (512 * k, abajo)
+    d.polygon([izq, (izq[0], izq[1] + c), (dela[0], dela[1] + c), (der[0], der[1] + c), der], fill=(170, 165, 155, 255))
+    d.polygon([izq, tras, der, dela], fill=(207, 202, 192, 255))
+    d.rectangle([512 * k - a * 0.2, abajo - h / 2 - 180 * escala * k, 512 * k + a * 0.2, abajo - h / 2], fill=(208, 95, 69, 255))
+    return img
+def silueta(ruta, fila=None):
+    """Caja de lo dibujado y, si se pide, cuántos píxeles opacos hay en una fila (en tantos por uno del alto)."""
+    img = Image.open(ruta).convert('RGBA')
+    m = img.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+    dato = {'tamano': list(img.size), 'caja': list(m.getbbox())}
+    if fila is not None:
+        y = round(fila * img.height)
+        dato['ancho_en_la_fila'] = m.crop((0, y, img.width, y + 1)).histogram()[255]
+    return dato
+`;
+  const python = (codigo, ...args) => {
+    const r = spawnSync('python3', ['-c', fabricaDeAjuste + codigo, ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+
+  it('el ajuste iguala los gestos de un personaje: cuerpo a tres cuartos, pies al 87,5 % y el mismo tamaño, también por tandas', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    try {
+      // Primera tanda: el primer gesto, algo grande y bajo, y el segundo, un 12 % más grande y con un brazo levantado.
+      python(`
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+muneco(1.0, 1400).save(ent / 'l0-reme-jarras.png')
+muneco(1.12, 1500, brazo=True).save(ent / 'l0-reme-lapiz.png')
+`, dir);
+      let r = integrarArte(dir, '--borrar');
+      assert.match(r.stdout, /Integradas: 2/, r.stdout + r.stderr);
+      // Segunda tanda: el tercer gesto llega solo, más pequeño que el primero y entregado a otro tamaño de imagen.
+      python(`muneco(0.8, 1200, lienzo=(1200, 1800)).save(Path(sys.argv[1]) / 'arte' / 'entrega' / 'l0-reme-farol.png')`, dir);
+      r = integrarArte(dir, '--borrar');
+      assert.match(r.stdout, /Integradas: 1/, r.stdout + r.stderr);
+      const arteDespues = catalogo(dir);
+      const medidas = JSON.parse(python(`
+lote = Path(sys.argv[1]) / 'arte' / 'lote-0'
+print(json.dumps({g: silueta(lote / f'l0-reme-{g}.webp', 0.7) for g in ('jarras', 'lapiz', 'farol')}))
+`, dir));
+      const cuerpoDeMuneco = 1230; // de la coronilla a las suelas, a escala 1; el cuerpo mide 360 de ancho
+      for (const gesto of ['jarras', 'lapiz', 'farol']) {
+        const { tamano, caja, ancho_en_la_fila: ancho } = medidas[gesto];
+        const ajuste = arteDespues[`l0-reme-${gesto}`].medida.ajuste;
+        assert.deepEqual(tamano, [683, 1024]);
+        assert.ok(Math.abs(caja[3] - 0.875 * 1024) <= 2, `${gesto}: los pies no caen al 87,5 % (${caja[3]})`);
+        // El mismo tamaño de cuerpo en los tres: el ancho del tronco, medido en los píxeles del .webp.
+        assert.ok(Math.abs(ancho - 360 * (0.75 * 1024) / cuerpoDeMuneco) <= 3, `${gesto}: el tronco mide ${ancho} píxeles de ancho`);
+        // Centrado por el cuerpo, no por la silueta: el borde izquierdo del tronco cae en el mismo sitio con brazo y sin él.
+        assert.ok(Math.abs(caja[0] - (683 / 2 - 180 * (0.75 * 1024) / cuerpoDeMuneco)) <= 5, `${gesto}: el cuerpo no va centrado (empieza en ${caja[0]})`);
+        assert.ok(ajuste.factor <= 1, `${gesto}: se ha agrandado el original`);
+        assert.equal(ajuste.referencia, 'l0-reme-jarras');
+        assert.ok(Math.abs(ajuste.cuerpo - 0.75) <= 0.005 && Math.abs(ajuste.eje_del_cuerpo - 0.5) <= 0.01, JSON.stringify(ajuste));
+      }
+      // El primer gesto mide tres cuartos del alto; el brazo del segundo sobresale por arriba y no cuenta como cuerpo.
+      assert.ok(Math.abs((medidas.jarras.caja[3] - medidas.jarras.caja[1]) - 0.75 * 1024) <= 3);
+      assert.ok(medidas.lapiz.caja[1] < medidas.jarras.caja[1] - 40, 'el brazo levantado tiene que quedar por encima de la coronilla');
+      const lapiz = arteDespues['l0-reme-lapiz'];
+      assert.ok(Math.abs(lapiz.medida.ajuste.tamano_respecto_a_la_referencia.usada - 1.12) <= 0.015, JSON.stringify(lapiz.medida.ajuste));
+      assert.ok(Math.abs(lapiz.medida.ajuste.tamano_despues - 1) <= 0.015);
+      assert.ok(lapiz.avisos.some((a) => /llegó un 12% más grande que su primer gesto \(l0-reme-jarras\): el programa la ha igualado/.test(a)), lapiz.avisos.join(' | '));
+      // El tercero se igualó al .webp del primero, que ya estaba integrado y no se toca. Lo apuntado dice cuánto más
+      // pequeño llegó que el primero tal como llegó este: 0,8 de su tamaño, en una imagen de 1800 de alto y no de 1536.
+      const farol = arteDespues['l0-reme-farol'].medida.ajuste;
+      assert.ok(Math.abs(farol.tamano_respecto_a_la_referencia.usada - 0.8 * 1536 / 1800) <= 0.015, JSON.stringify(farol));
+      assert.ok(arteDespues['l0-reme-farol'].avisos.some((a) => /llegó un 3\d% más pequeña que su primer gesto/.test(a)), arteDespues['l0-reme-farol'].avisos.join(' | '));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('el ajuste lleva la base de un edificio a su plantilla, y nunca agranda ni un edificio ni un personaje', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    try {
+      python(`
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+edificio(1.05, 25, 1254, canto=16).save(ent / 'l0-panaderia-n1.png')    # base un 5 % grande y 25 píxeles baja, con canto
+edificio(0.9, -10).save(ent / 'l0-papeleria-n1.png')                    # base pequeña en una imagen de 1024: no se agranda
+muneco(0.3, 600, lienzo=(600, 900)).save(ent / 'l0-tachon.png')         # un personaje diminuto: tampoco
+`, dir);
+      const r = integrarArte(dir, '--borrar');
+      assert.match(r.stdout, /Integradas: 3/, r.stdout + r.stderr);
+      const arteDespues = catalogo(dir);
+      const medidas = JSON.parse(python(`
+lote = Path(sys.argv[1]) / 'arte' / 'lote-0'
+print(json.dumps({i: silueta(lote / f'l0-{i}.webp') for i in ('panaderia-n1', 'papeleria-n1', 'tachon')}))
+`, dir));
+      // La Panadería: la base queda con el ancho y la punta delantera de la plantilla (900 de ancho, punta en 512, 962).
+      const panaderia = arteDespues['l0-panaderia-n1'];
+      const a = panaderia.medida.ajuste;
+      assert.ok(Math.abs(a.factor - (1024 / 1254) / 1.05) <= 0.004 && Math.abs(a.escala - 1 / 1.05) <= 0.004, JSON.stringify(a));
+      assert.ok(Math.abs(a.punta[0] - 512) <= 1.5 && Math.abs(a.punta[1] - 962) <= 1.5 && Math.abs(a.ancho - 900) <= 2, JSON.stringify(a));
+      assert.ok(a.coincidencia_con_la_plantilla.antes < 0.9 && a.coincidencia_con_la_plantilla.despues >= 0.98, JSON.stringify(a.coincidencia_con_la_plantilla));
+      assert.equal(a.forma, 'casa');
+      assert.ok(Math.abs(a.llego.punta[1] - 987) <= 1.5 && Math.abs(a.llego.ancho - 945) <= 2, JSON.stringify(a.llego));
+      const cajaPanaderia = medidas['panaderia-n1'].caja;
+      assert.ok(Math.abs(cajaPanaderia[0] - 62) <= 2 && Math.abs(cajaPanaderia[2] - 963) <= 2, `en el .webp la base va de ${cajaPanaderia[0]} a ${cajaPanaderia[2]}`);
+      assert.ok(Math.abs(cajaPanaderia[3] - (963 + 16 / 1.05)) <= 3, `el canto queda por debajo de la punta delantera (la silueta acaba en ${cajaPanaderia[3]})`);
+      assert.ok(panaderia.avisos.some((x) => /llegó con la base un 5,0% más grande y la punta delantera 2[56] píxeles más abajo: el programa la ha colocado sobre la plantilla/.test(x)), panaderia.avisos.join(' | '));
+      assert.ok(!panaderia.avisos.some((x) => /debería caer en|debería ocupar/.test(x)), 'ya ajustada, no hay nada que avisar de la punta ni del ancho');
+      // La Papelería llega pequeña: se lleva a su sitio, pero sus píxeles no se estiran.
+      const b = arteDespues['l0-papeleria-n1'].medida.ajuste;
+      assert.deepEqual([b.factor, b.desplazamiento], [1, [0, 10]]);
+      assert.ok(Math.abs((medidas['papeleria-n1'].caja[2] - medidas['papeleria-n1'].caja[0]) - 811) <= 2, 'la base sigue midiendo 810 píxeles');
+      assert.ok(arteDespues['l0-papeleria-n1'].avisos.some((x) => /no se agranda/.test(x)));
+      // El personaje diminuto: para llegar a tres cuartos del alto habría que agrandarlo. Se queda a su tamaño y se dice.
+      const tachon = arteDespues['l0-tachon'];
+      assert.equal(tachon.medida.ajuste.factor, 1);
+      assert.ok(Math.abs((medidas.tachon.caja[3] - medidas.tachon.caja[1]) - 369) <= 2, 'el muñeco sigue midiendo lo que medía');
+      assert.ok(Math.abs(medidas.tachon.caja[3] - 0.875 * 1024) <= 2, 'pero pisa en su sitio');
+      assert.ok(tachon.avisos.some((x) => /el cuerpo ocupa el 36% del alto y no el 75%: más grande, [^.]*habría que agrandar la imagen/.test(x)), tachon.avisos.join(' | '));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('--reajustar vuelve a ajustar desde los originales sin tocar el estado, la ronda, la nota ni las firmas', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    const originales = mkdtempSync(path.join(tmpdir(), 'matemopolis-originales-'));
+    try {
+      python(`
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+muneco(1.0, 1400).save(ent / 'l0-reme-jarras.png')
+muneco(1.1, 1480).save(ent / 'l0-reme-lapiz.png')
+edificio(1.04, 12, 1254, canto=14).save(ent / 'l0-panaderia-n1.png')
+hoja = Image.new('RGBA', (1536, 1024), (0, 0, 0, 0))
+ImageDraw.Draw(hoja).rectangle([200, 200, 500, 700], fill=(47, 75, 143, 255))
+hoja.save(ent / 'l0-reme-farol.png')            # un PNG que no es el integrado: llevará otra firma
+`, dir);
+      // Los originales se guardan aparte, como los guarda la rama de ChatGPT.
+      for (const n of ['l0-reme-jarras.png', 'l0-reme-lapiz.png', 'l0-panaderia-n1.png']) cpSync(path.join(dir, 'arte', 'entrega', n), path.join(originales, n));
+      rmSync(path.join(dir, 'arte', 'entrega', 'l0-reme-farol.png'));
+      assert.match(integrarArte(dir, '--borrar').stdout, /Integradas: 3/);
+      // Pablo decide: una aprobada con su nota, una con edición pedida (ronda 2) y otra aprobada.
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-reme-jarras', 'aprobada', 'Vale tal cual.').status, 0);
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-reme-lapiz', 'editar', 'Que el lápiz se vea entero.').status, 0);
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-panaderia-n1', 'aprobada').status, 0);
+      const antes = catalogo(dir);
+      const webp = (id) => path.join(dir, 'arte', 'lote-0', `${id}.webp`);
+      const bytes = Object.fromEntries(['l0-reme-jarras', 'l0-reme-lapiz', 'l0-panaderia-n1'].map((id) => [id, readFileSync(webp(id))]));
+      const paraEditar = readFileSync(path.join(dir, 'arte', 'referencias', 'para-editar', 'l0-reme-lapiz.png'));
+      // Se estropean los .webp y lo apuntado del ajuste; en la carpeta de originales hay además un PNG que no es el integrado.
+      for (const id of Object.keys(bytes)) writeFileSync(webp(id), 'roto');
+      const roto = catalogo(dir);
+      for (const id of Object.keys(bytes)) { roto[id].medida.ajuste = { factor: 9 }; roto[id].avisos = ['aviso viejo']; }
+      writeFileSync(path.join(dir, 'datos', 'arte.json'), JSON.stringify(roto, null, 2) + '\n');
+      python(`muneco(0.9, 1300).save(Path(sys.argv[1]) / 'l0-reme-farol.png'); muneco(0.9, 1300).save(Path(sys.argv[1]) / 'l0-tachon.png')`, originales);
+      const r = integrarArte(dir, '--reajustar', originales);
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      assert.match(r.stdout, /Reajustadas: 3/);
+      assert.match(r.stdout, /l0-reme-lapiz\.png → [^\n]* · editar ·/);
+      assert.match(r.stdout, /Sin tocar: 2\n[^\n]*l0-reme-farol\.png: no es el PNG que está integrado[^\n]*\n[^\n]*l0-tachon\.png: no es el PNG que está integrado/);
+      const despues = catalogo(dir);
+      for (const id of Object.keys(bytes)) {
+        for (const campo of ['estado', 'ronda', 'nota_revision', 'firmas_integradas', 'encargo']) assert.deepEqual(despues[id][campo], antes[id][campo], `${id}: ha cambiado «${campo}»`);
+        assert.deepEqual(despues[id].medida, antes[id].medida, `${id}: el reajuste no deja la misma medida que la integración`);
+        assert.deepEqual(despues[id].avisos, antes[id].avisos, `${id}: el reajuste no deja los mismos avisos que la integración`);
+        assert.ok(readFileSync(webp(id)).equals(bytes[id]), `${id}: el .webp reajustado no es el mismo que salió al integrar`);
+      }
+      assert.deepEqual([despues['l0-reme-lapiz'].estado, despues['l0-reme-lapiz'].ronda, despues['l0-reme-lapiz'].nota_revision], ['editar', 2, 'Que el lápiz se vea entero.']);
+      assert.equal(despues['l0-reme-farol'].estado, 'lista-para-encargar', 'lo que no estaba integrado no se integra por aquí');
+      assert.ok(readFileSync(path.join(dir, 'arte', 'referencias', 'para-editar', 'l0-reme-lapiz.png')).equals(paraEditar), 'la imagen para editar no se toca');
+      assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ENCARGO.md'), 'utf8'), /CAMBIA SOLO ESTO: Que el lápiz se vea entero\./);
+      // Guardar como referencia una imagen ya aprobada no suma ronda ni borra su nota, y el PNG sale del .webp ajustado.
+      const ref = integrarArte(dir, '--veredicto', 'l0-reme-jarras', 'aprobada', '--referencia');
+      assert.equal(ref.status, 0, ref.stdout + ref.stderr);
+      const alFinal = catalogo(dir)['l0-reme-jarras'];
+      assert.deepEqual([alFinal.estado, alFinal.ronda, alFinal.nota_revision], ['aprobada', 1, 'Vale tal cual.']);
+      const referencia = JSON.parse(python(`print(json.dumps(silueta(Path(sys.argv[1]) / 'arte' / 'referencias' / 'aprobadas' / 'l0-reme-jarras.png')))`, dir));
+      assert.deepEqual(referencia.tamano, [512, 768]);
+      assert.ok(Math.abs(referencia.caja[3] - 0.875 * 768) <= 2 && Math.abs((referencia.caja[3] - referencia.caja[1]) - 0.75 * 768) <= 3, 'la referencia no va con el cuerpo a tres cuartos: ' + JSON.stringify(referencia));
+      // Una orden mal escrita no toca nada.
+      assert.equal(integrarArte(dir, '--reajustar').status, 2);
+      assert.equal(integrarArte(dir, '--reajustar', path.join(originales, 'no-existe')).status, 2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(originales, { recursive: true, force: true });
+    }
+  });
+
+  it('las hojas se cortan por la silueta: en el recorte de un elemento no entra nada del vecino, aunque sus cajas se pisen', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    const originales = mkdtempSync(path.join(tmpdir(), 'matemopolis-originales-'));
+    try {
+      // Seis figuras de seis colores, en dos filas que se pisan: cada una de arriba baja una pata junto al brazo que
+      // sube la de abajo. Una mota pegada a la primera (se va con ella) y otra lejos de todas (se tira).
+      const fabrica = `
+COLORES = [(220, 40, 40), (240, 200, 40), (40, 160, 60), (40, 80, 220), (150, 50, 200), (30, 30, 30)]
+def hoja(cuantas=6, puente=False):
+    img = Image.new('RGBA', (1536, 1024), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for n in range(cuantas):
+        col, fila, c = n % 3, n // 3, COLORES[n] + (255,)
+        x = 180 + col * 450
+        if fila == 0:
+            d.rectangle([x, 60, x + 260, 440], fill=c)
+            d.rectangle([x, 440, x + 90, 560], fill=c)             # la pata baja hasta 560
+        else:
+            d.rectangle([x, 590, x + 260, 960], fill=c)
+            d.rectangle([x + 130, 470, x + 250, 590], fill=c)      # el brazo sube hasta 470
+    d.rectangle([150, 200, 160, 210], fill=COLORES[0] + (255,))    # mota a 20 píxeles de la primera figura
+    d.rectangle([1500, 990, 1510, 1000], fill=(255, 0, 200, 255))  # mota lejos de todas
+    if puente:                                                     # un filo a medio transparentar une la 2 y la 5
+        d.rectangle([630 + 91, 500, 630 + 129, 520], fill=(120, 120, 120, 60))
+    return img
+def recortes(carpeta, id_):
+    datos = []
+    for n in range(1, 7):
+        ruta = Path(carpeta) / f'{id_}-{n}.webp'
+        if not ruta.exists():
+            datos.append(None)
+            continue
+        img = Image.open(ruta).convert('RGBA')
+        w, h = img.size
+        px = img.load()
+        cerca = lambda p, c: all(abs(p[k] - c[k]) <= 40 for k in range(3))    # el .webp mueve un poco los colores
+        opacos = [px[x, y] for y in range(0, h, 3) for x in range(0, w, 3) if px[x, y][3] >= 250]
+        borde = sum(1 for x in range(w) for y in (0, h - 1) if px[x, y][3] > 8) + sum(1 for y in range(h) for x in (0, w - 1) if px[x, y][3] > 8)
+        datos.append({'tamano': [w, h], 'opacos': len(opacos), 'colores': sorted({k for p in opacos for k, c in enumerate(COLORES) if cerca(p, c)}),
+                      'raros': sum(1 for p in opacos if not any(cerca(p, c) for c in COLORES)), 'borde': borde,
+                      'a_medias': sum(1 for y in range(h) for x in range(w) if 20 < px[x, y][3] < 250)})
+    return datos
+`;
+      python(fabrica + `
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+hoja().save(ent / 'hoja-delegados.png')
+hoja(puente=True).save(ent / 'hoja-poblacion.png')
+hoja(cuantas=5).save(ent / 'hoja-vecinos-con-mania.png')
+`, dir);
+      cpSync(path.join(dir, 'arte', 'entrega', 'hoja-delegados.png'), path.join(originales, 'hoja-delegados.png'));
+      const r = integrarArte(dir, '--borrar');
+      assert.match(r.stdout, /Integradas: 3/, r.stdout + r.stderr);
+      const despues = catalogo(dir);
+      for (const id of ['hoja-delegados', 'hoja-poblacion']) {
+        assert.equal(despues[id].medida.recortes, 6, id);
+        assert.equal(despues[id].medida.cajas_de_los_recortes.length, 6, id);
+        const vistos = JSON.parse(python(fabrica + `print(json.dumps(recortes(Path(sys.argv[1]) / 'arte', sys.argv[2])))`, dir, id));
+        vistos.forEach((v, n) => {
+          assert.deepEqual(v.colores, [n], `${id}-${n + 1}: en el recorte tiene que estar su figura y ninguna otra`);
+          assert.equal(v.raros, 0, `${id}-${n + 1}: lleva algo que no es de ninguna figura (la mota lejana)`);
+          // Del puente a medio transparentar (unos 800 píxeles) solo queda el filo pegado a cada figura.
+          assert.ok(v.a_medias < 200, `${id}-${n + 1}: se ha quedado con el puente (${v.a_medias} píxeles a medio transparentar)`);
+          assert.equal(v.borde, 0, `${id}-${n + 1}: algo toca el borde del recorte`);
+        });
+        // Las cajas de la fila de arriba y de la de abajo se pisan en la hoja: un corte por rectángulos mezclaría.
+        const cajas = despues[id].medida.cajas_de_los_recortes;
+        assert.ok(cajas[0][3] > cajas[3][1], `${id}: las cajas no se pisan y la prueba no prueba nada`);
+        // La mota pegada a la primera figura se ha ido con ella: su caja empieza en la mota.
+        assert.equal(cajas[0][0], 150, `${id}: la mota cercana no está en el recorte 1`);
+      }
+      // Cinco elementos donde el catálogo dice seis: aviso, y no se recorta.
+      assert.match(despues['hoja-vecinos-con-mania'].avisos.join(' | '), /se distinguen 5 elementos y el catálogo dice 6: no se ha recortado/);
+      assert.ok(!existsSync(path.join(dir, 'arte', 'hoja-vecinos-con-mania-1.webp')));
+      // --reajustar vuelve a recortar una hoja ya integrada, sin tocar su estado.
+      const tercero = path.join(dir, 'arte', 'hoja-delegados-3.webp');
+      const bueno = readFileSync(tercero);
+      writeFileSync(tercero, 'roto');
+      const otra = integrarArte(dir, '--reajustar', originales);
+      assert.match(otra.stdout, /hoja-delegados\.png → [^\n]* · entregada · vuelta a recortar: 6 recortes/, otra.stdout + otra.stderr);
+      assert.ok(readFileSync(tercero).equals(bueno), 'el recorte rehecho no es el mismo');
+      assert.deepEqual(catalogo(dir)['hoja-delegados'].medida, despues['hoja-delegados'].medida);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(originales, { recursive: true, force: true });
+    }
+  });
+
+  it('el integrador saca el icono de la pestaña y avisa cuando una imagen que vuelve tenía medidas tomadas a mano', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    try {
+      // Un icono de mentira: fondo azul y, en el centro del recorte que pide el catálogo, un cuadrado naranja.
+      const [x1, y1, x2, y2] = arte.icono.pestana.recorte;
+      python(`
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+icono = Image.new('RGB', (1024, 1024), (47, 75, 143))
+cx, cy = float(sys.argv[2]) * 10.24, float(sys.argv[3]) * 10.24
+ImageDraw.Draw(icono).rectangle([cx - 60, cy - 60, cx + 60, cy + 60], fill=(240, 138, 36))
+icono.save(ent / 'icono.png')
+edificio(1.04, 12, 1254, canto=14).save(ent / 'l0-panaderia-n1.png')
+`, dir, String((x1 + x2) / 2), String((y1 + y2) / 2));
+      assert.match(integrarArte(dir, '--borrar').stdout, /Integradas: 2/);
+      const pestana = path.join(dir, 'arte', arte.icono.pestana.archivo);
+      const visto = JSON.parse(python(`
+img = Image.open(sys.argv[1]).convert('RGB')
+print(json.dumps({'formato': Image.open(sys.argv[1]).format, 'tamano': list(img.size), 'centro': img.getpixel((img.width // 2, img.height // 2)), 'esquina': img.getpixel((1, 1))}))`, pestana));
+      assert.deepEqual([visto.formato, visto.tamano], ['PNG', [arte.icono.pestana.lado, arte.icono.pestana.lado]]);
+      assert.deepEqual([visto.centro, visto.esquina], [[240, 138, 36], [47, 75, 143]], 'el recorte no está centrado donde dice el catálogo');
+      // La primera entrega de un edificio no avisa de medidas, aunque el catálogo ya las tenga (es la copia).
+      const primera = catalogo(dir)['l0-panaderia-n1'];
+      assert.ok(primera.puerta && primera.toldos, 'la prueba necesita que el edificio de muestra tenga puerta y toldos apuntados');
+      assert.doesNotMatch(primera.avisos.join(' | '), /medidas tomadas sobre la entrega anterior/);
+      // Pablo pide una edición y vuelve otra imagen: ahora sí avisa, y no borra las medidas.
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-panaderia-n1', 'editar', 'Quita la chimenea.').status, 0);
+      python(`edificio(1.02, 6, 1254, canto=14).save(Path(sys.argv[1]) / 'arte' / 'entrega' / 'l0-panaderia-n1.png')`, dir);
+      assert.match(integrarArte(dir, '--borrar').stdout, /Integradas: 1/);
+      const segunda = catalogo(dir)['l0-panaderia-n1'];
+      assert.match(segunda.avisos.join(' | '), /medidas tomadas sobre la entrega anterior \(«puerta», «toldos»\): compruébalas sobre esta imagen/);
+      assert.deepEqual([segunda.puerta, segunda.toldos], [primera.puerta, primera.toldos]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -1013,5 +1352,144 @@ print(json.dumps(datos))`, ...['l0-reme-jarras', 'l0-rafa-tono-b'].map((de) => p
     }
     assert.ok(arte['tachon-papel'].referencias[0].archivo.endsWith('aprobadas/l0-tachon.png'));
     assert.match(leer('arte', 'GUIA-DE-ESTILO.md'), /pluma estilográfica roja/);
+  });
+});
+
+describe('7 · Lo medido sobre el lote 1 está en el catálogo, y la página de revisión lo lee de ahí', () => {
+  const pagina = leer('arte', 'revision.html');
+  const hayPillow = spawnSync('python3', ['-c', 'import PIL']).status === 0;
+  const integradas = (id) => ['entregada', 'aprobada', 'editar', 'repetir'].includes(arte[id].estado) && existsSync(path.join(raiz, 'arte', `${id}.webp`));
+  const edificiosDelLote1 = delLote(1).filter(([id, e]) => e.tipo === 'edificio' && integradas(id)).map(([id]) => id);
+
+  it('los colores de toldo están en un solo sitio: seis, el amarillo sin teñir y cinco con su código', () => {
+    const t = arte._toldos;
+    assert.deepEqual(t.colores.map((c) => c.id), ['amarillo', 'rojo', 'naranja', 'verde', 'azul', 'morado']);
+    assert.equal(t.por_defecto, 'amarillo');
+    assert.deepEqual(t.colores.filter((c) => c.sin_tenir).map((c) => c.id), ['amarillo'], 'solo el amarillo va como llega');
+    const hex = (c) => c.hex ?? arte._paleta.find((p) => p.nombre === c.paleta)?.hex;
+    for (const c of t.colores.filter((x) => !x.sin_tenir)) assert.match(hex(c) ?? '', /^#[0-9A-F]{6}$/, `${c.id}: sin código de color`);
+    assert.deepEqual(t.colores.filter((c) => c.paleta).map((c) => c.paleta), ['rojo teja', 'naranja', 'verde hoja de naranjo', 'azul añil']);
+    assert.equal(t.colores.find((c) => c.id === 'morado').hex, '#6A3FA0');
+    assert.deepEqual(t.se_eligen_en, ['panaderia', 'papeleria']);
+    // La página no trae ningún color de toldo escrito: los lee del catálogo, y sabe por él qué edificios llevan toldo.
+    const guion = pagina.slice(pagina.indexOf('// ===== TEÑIDO DE TOLDOS: fin'));
+    assert.doesNotMatch(guion, /#[0-9A-Fa-f]{6}/, 'la página lleva un color escrito fuera del bloque de teñido');
+    assert.match(guion, /arte\._toldos\?\.colores/);
+    assert.match(guion, /toldo_que_se_tine === true/);
+    assert.doesNotMatch(guion, /descripcion/, 'la página no debe deducir nada de la descripción');
+  });
+
+  it('llevan toldo que se tiñe la Panadería, la Papelería y la Frutería; los Talleres, con su marquesina, no', () => {
+    const conToldo = imagenes.filter(([, e]) => e.toldo_que_se_tine).map(([id]) => id);
+    for (const id of conToldo) assert.equal(arte[id].tipo, 'edificio', `${id}: solo un edificio lleva toldo`);
+    assert.deepEqual(conToldo.filter((id) => arte[id].lote === 1).sort(), ['fruteria-dormida', 'panaderia-n1', 'papeleria-n1']);
+    assert.equal(arte['talleres-de-tarde'].toldo_que_se_tine, undefined);
+    // Una zona («toldos») solo donde haga falta; si la hay, es una lista de polígonos dentro de la imagen.
+    for (const [id, e] of imagenes.filter(([, x]) => x.toldos)) {
+      assert.equal(e.toldo_que_se_tine, true, `${id}: tiene zona de toldo y no dice que lleva toldo`);
+      for (const zona of e.toldos) for (const [x, y] of zona) assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, `${id}: zona fuera de la imagen`);
+    }
+  });
+
+  it('la lámina de la calle tiene sus diez solares medidos, cada uno con su imagen, y cada edificio del lote 1, su puerta', () => {
+    const lamina = arte['lamina-calle-colegio'];
+    const pedidos = arte._lamina_calle.solares;
+    const [ancho, alto] = arte._lamina_calle.lienzo;
+    assert.equal(lamina.solares.length, 10);
+    assert.deepEqual(lamina.solares.map((s) => s.lugar), pedidos.map((s) => s.lugar));
+    lamina.solares.forEach((s, k) => {
+      // Medidos sobre la lámina entregada: caen a menos de 6 píxeles de donde se pidieron.
+      const [x, y] = [(s.punta[0] / 100) * ancho, (s.punta[1] / 100) * alto];
+      assert.ok(Math.abs(x - pedidos[k].punta[0]) <= 6 && Math.abs(y - pedidos[k].punta[1]) <= 6, `${s.lugar}: la punta medida (${x.toFixed(0)}, ${y.toFixed(0)}) queda lejos de la pedida`);
+      assert.equal(Boolean(s.doble), Boolean(pedidos[k].doble), s.lugar);
+      if (!s.doble) assert.ok(Math.abs((s.ancho / 100) * ancho - pedidos[k].ancho) <= 15, `${s.lugar}: ancho`);
+      if (s.imagen === null) return assert.equal(s.lugar, 'solar-libre');
+      assert.ok(arte[s.imagen]?.tipo === 'edificio' && arte[s.imagen].lote === 1, `${s.lugar}: «${s.imagen}» no es un edificio del lote 1`);
+      assert.ok(s.imagen.startsWith(s.lugar), `${s.lugar}: lleva la imagen de otro lugar`);
+    });
+    assert.equal(new Set(lamina.solares.map((s) => s.imagen)).size, 10, 'una imagen está en dos solares');
+    // La calle que monta la página: esa lámina, y despiertos al empezar, edificios que están en un solar.
+    const calle = arte._lotes['1'].calle;
+    assert.equal(calle.lamina, 'lamina-calle-colegio');
+    for (const id of calle.despiertos_al_empezar) assert.ok(lamina.solares.some((s) => s.imagen === id), `${id} no está en ningún solar`);
+    // Cada edificio integrado del lote 1 está en un solar y tiene su puerta dentro de lo dibujado; y con qué colocarlo.
+    assert.ok(edificiosDelLote1.length >= 9, 'faltan edificios integrados del lote 1');
+    for (const id of edificiosDelLote1) {
+      const e = arte[id];
+      assert.ok(lamina.solares.some((s) => s.imagen === id), `${id}: no está en ningún solar`);
+      assert.ok(Array.isArray(e.puerta) && e.puerta.length === 2, `${id}: puerta sin medir`);
+      const [izq, arriba, der, abajo] = e.medida.caja ?? [0, 0, 1, 1];
+      assert.ok(e.puerta[0] > izq * 100 && e.puerta[0] < der * 100 && e.puerta[1] > arriba * 100 && e.puerta[1] < abajo * 100, `${id}: la puerta cae fuera del edificio`);
+      const base = e.base_propia ?? e.medida.ajuste;
+      assert.ok(base?.punta?.length === 2 && base.ancho > 0, `${id}: sin punta ni ancho de la base para colocarlo`);
+    }
+    assert.ok(arte['colegio-n1'].base_propia.escala_en_la_calle > 0);
+    assert.match(pagina, /lamina\.solares/);
+    assert.match(pagina, /escala_en_la_calle/);
+    assert.doesNotMatch(pagina.slice(pagina.indexOf('function calleMontada'), pagina.indexOf('// Los recortes de las hojas')), /\d{3}px/, 'la calle montada no lleva medidas fijas en píxeles: tiene que caber en el móvil');
+  });
+
+  it('con las imágenes de verdad: el teñido coge el toldo y nada más, cada recorte de delegados es una sola pieza y el icono de la pestaña está', { skip: !hayPillow && 'falta Pillow' }, () => {
+    // El bloque de teñido de la página, tal cual, sin navegador.
+    const bloque = pagina.slice(pagina.indexOf('// ===== TEÑIDO DE TOLDOS: principio'), pagina.indexOf('// ===== TEÑIDO DE TOLDOS: fin'));
+    const { medirToldoEnPixeles, pixelesDeToldo } = new Function(`${bloque}\nreturn { medirToldoEnPixeles, pixelesDeToldo };`)();
+    const temporal = mkdtempSync(path.join(tmpdir(), 'matemopolis-toldos-'));
+    try {
+      const conToldo = edificiosDelLote1.filter((id) => arte[id].toldo_que_se_tine);
+      assert.equal(conToldo.length, 3);
+      for (const id of conToldo) {
+        const crudo = path.join(temporal, `${id}.rgba`);
+        const r = spawnSync('python3', ['-c', 'import sys\nfrom PIL import Image\nimg = Image.open(sys.argv[1]).convert("RGBA")\nopen(sys.argv[2], "wb").write(img.tobytes())\nprint(img.width, img.height)',
+          path.join(raiz, 'arte', `${id}.webp`), crudo], { encoding: 'utf8' });
+        assert.equal(r.status, 0, r.stderr);
+        const [ancho, alto] = r.stdout.trim().split(' ').map(Number);
+        const px = new Uint8ClampedArray(readFileSync(crudo));
+        const toldo = medirToldoEnPixeles(px, ancho, alto, arte[id].toldos ? { zonas: arte[id].toldos } : {});
+        assert.ok(toldo, `${id}: no se encuentra el toldo`);
+        assert.equal(toldo.porContorno, false, `${id}: se teñiría una zona entera, no el toldo`);
+        // Un toldo es una mancha pequeña y alta: entre el 0,5 y el 4 % de la imagen, por encima de la puerta.
+        const parte = toldo.pixeles / (ancho * alto);
+        assert.ok(parte > 0.005 && parte < 0.04, `${id}: la mancha elegida ocupa el ${(parte * 100).toFixed(1)} % de la imagen`);
+        const [x, y, cw, ch] = toldo.caja;
+        assert.ok(((y + ch / 2) / alto) * 100 < arte[id].puerta[1], `${id}: la mancha elegida queda por debajo del centro de la puerta`);
+        assert.ok((x / ancho) * 100 > arte[id].puerta[0] - 5, `${id}: la mancha elegida no está a la derecha de la puerta, sobre el escaparate`);
+        // Teñido de azul añil: lo pintado es azulado y cabe en la caja; el amarillo no pinta nada (va como llega).
+        const pintado = pixelesDeToldo(toldo, '#2F4B8F');
+        let pintados = 0, azulados = 0;
+        for (let i = 0; i < cw * ch * 4; i += 4) {
+          if (toldo.pesos[i / 4] !== 255) continue;
+          pintados += 1;
+          if (pintado[i + 2] > pintado[i] && pintado[i + 2] > pintado[i + 1]) azulados += 1;
+        }
+        assert.ok(pintados >= toldo.pixeles && azulados / pintados > 0.99, `${id}: el toldo teñido de azul no sale azul`);
+      }
+      // Los recortes de delegados y el icono de la pestaña, tal como están en arte/.
+      const visto = JSON.parse(spawnSync('python3', ['-c', `
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[2])
+import integrar_arte as ia
+from PIL import Image
+arte = Path(sys.argv[1])
+recortes = []
+for n in range(1, 7):
+    img = Image.open(arte / f'hoja-delegados-{n}.webp').convert('RGBA')
+    alfa = img.getchannel('A')
+    w, h = img.size
+    grandes = [m for m in ia.manchas(alfa.point(lambda a: 255 if a > 8 else 0)) if m['pixeles'] > 30]
+    marco = Image.new('L', (w, h), 255)
+    marco.paste(0, (1, 1, w - 1, h - 1))
+    from PIL import ImageChops
+    recortes.append({'manchas': len(grandes), 'borde': sum(ImageChops.darker(alfa, marco).histogram()[9:])})
+pestana = Image.open(arte / sys.argv[3])
+print(json.dumps({'recortes': recortes, 'pestana': [pestana.format, list(pestana.size)]}))`,
+        path.join(raiz, 'arte'), path.join(raiz, 'herramientas'), arte.icono.pestana.archivo], { encoding: 'utf8' }).stdout);
+      assert.equal(arte['hoja-delegados'].medida.recortes, 6);
+      visto.recortes.forEach((v, n) => assert.deepEqual(v, { manchas: 1, borde: 0 }, `hoja-delegados-${n + 1}: lleva un trozo de otra figurita o toca el borde`));
+      assert.deepEqual(visto.pestana, ['PNG', [arte.icono.pestana.lado, arte.icono.pestana.lado]]);
+      assert.match(pagina, /medida\?\.recortes/);
+    } finally {
+      rmSync(temporal, { recursive: true, force: true });
+    }
   });
 });
