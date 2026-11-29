@@ -1,6 +1,6 @@
 # Matemópolis · Lote 1 · Hoja de revisión
 
-**Estado (29-11-2026).** GPT entregó 24 de las 31 imágenes (issue n.º 2). Se integraron sin ningún rechazo y con 13 avisos de medida. **Pablo ya ha decidido** (recuadro de abajo): 21 aprobadas y 3 con retoque pedido en el issue. Las otras 7 siguen en espera. El resto de esta hoja es la propuesta de Claude tal como se le enseñó.
+**Estado (29-11-2026).** GPT entregó 24 de las 31 imágenes (issue n.º 2). Se integraron sin ningún rechazo y con 13 avisos de medida. **Pablo ya ha decidido** (recuadro de abajo): 20 aprobadas y 4 con retoque pedido en el issue. Las otras 7 siguen en espera. El resto de esta hoja es la propuesta de Claude tal como se le enseñó.
 
 > **Lo que decidió Pablo (29-11-2026), al ver las cinco hojas.**
 >
@@ -10,6 +10,7 @@
 > - **El icono, a criterio de Claude:** se queda tal cual, con el gato sonriente y las macetas. La cara seria de Céntimo se pedirá en su propia hoja; en la portada, el icono se adjunta para que el gato y el farol sean los mismos.
 > - **Los toldos, a criterio de Claude:** seis colores, que son el amarillo con que llega el dibujo (sin teñir), rojo teja, naranja, verde hoja, azul añil y morado. Hasta que el niño elige (jornada 8), todos los toldos van en amarillo. Solo se eligen los de la Panadería y la Papelería.
 > - **El suelo de la calle, a criterio de Claude («sin complicarte»):** se queda tal cual. Si en el juego molesta, se apaga con un filtro, sin redibujar.
+> - **Un cuarto retoque, que vio Pablo y no vieron los revisores:** en `yoli-etiqueta`, la mano que sostiene la etiqueta es la izquierda y está dibujada como una derecha (se ve la palma y el pulgar queda por fuera). Pedido en el issue n.º 2 con las otras tres. **Lección:** al revisar manos no basta con contar dedos; hay que mirar de qué brazo es cada una.
 > - **Lo que no se preguntó** se resuelve como proponía la hoja: la Conserjería del tamaño de una tienda se acepta, Reme se queda con sus cejas y la marquesina de los Talleres se queda roja. El tamaño de las figuritas en el mapa se decide al montar el mapa.
 
 ## Para verlo en el móvil
