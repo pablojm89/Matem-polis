@@ -401,7 +401,13 @@
         "**Las referencias, para lo que dice el texto y nada más.** No copies el contenido de un edificio aprobado en otro edificio, ni la cara de un personaje aprobado en otro personaje.",
         "**Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, lisos y de un solo color. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo."
       ],
-      "orden": "**ahora, 24 imágenes.** Los grupos A, D y E, enteros; del B, solo `colegio-n1.png` y `tablon-de-la-plaza.png`; del C, solo `lamina-calle-colegio.png`; del F, solo `hoja-delegados.png` e `icono.png`. **No dibujes todavía estas 7:** `puesto-provisional.png`, `andamio.png`, `hoja-obras-pequenas.png`, `lamina-barrio-dormido.png`, `mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`. Sus textos ya están en el encargo, pero pueden cambiar: se pedirán con un comentario en este mismo issue. Cada grupo está pensado para una conversación (si se alarga, se puede partir como dice la lista de arriba) y se puede entregar por separado, en cuanto esté."
+      "orden": "**ahora, 24 imágenes.** Los grupos A, D y E, enteros; del B, solo `colegio-n1.png` y `tablon-de-la-plaza.png`; del C, solo `lamina-calle-colegio.png`; del F, solo `hoja-delegados.png` e `icono.png`. **No dibujes todavía estas 7:** `puesto-provisional.png`, `andamio.png`, `hoja-obras-pequenas.png`, `lamina-barrio-dormido.png`, `mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`. Sus textos ya están en el encargo, pero pueden cambiar: se pedirán con un comentario en este mismo issue. Cada grupo está pensado para una conversación (si se alarga, se puede partir como dice la lista de arriba) y se puede entregar por separado, en cuanto esté.",
+      "subido": {
+        "repositorio": "pablojm89/Matem-polis",
+        "rama": "main",
+        "commit": "48241ddf3a9de44357fbabdb6181e8f11fef8da4",
+        "encargo_sha256": "480b9f5fcdfe15ae3f76ca748a38b52c5bd37c972d88da04a7e8cb33de37a669"
+      }
     },
     "2": {
       "titulo": "la calle del Colegio, lo que llega después",
