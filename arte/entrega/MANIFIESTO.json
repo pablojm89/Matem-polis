@@ -1,0 +1,117 @@
+{
+  "lote": 0,
+  "archivos": [
+    {
+      "nombre": "l0-panaderia-n1.png",
+      "sha256": "024cac2ec1e4d86780f58512fc109ef4cbb10005a4be69147109eeb031857a62",
+      "ancho": 1254,
+      "alto": 1254,
+      "notas": ""
+    },
+    {
+      "nombre": "l0-panaderia-n2.png",
+      "sha256": "59820aa34fd90d6056ac4724d0519fa6eedcda53b3c4b2f0e00b7dd12a0eb982",
+      "ancho": 1254,
+      "alto": 1254,
+      "notas": "La edición movió un poco la puerta, que debía permanecer en el mismo sitio. Coincidencia de la base con l0-panaderia-n1: 99.2%."
+    },
+    {
+      "nombre": "l0-papeleria-n1.png",
+      "sha256": "81b44407ccfb0465455950a412a08b5c6d397443518dc8ceb1c5712fe43b5c2f",
+      "ancho": 1254,
+      "alto": 1254,
+      "notas": "la punta delantera de la base cae en [0.499, 0.96] y debería caer en [0.5, 0.94] Coincidencia de la base con l0-panaderia-n1: 93.4%."
+    },
+    {
+      "nombre": "l0-calle.png",
+      "sha256": "4b26ad693bf6b966024c049b050a22c716a1a8430c75ce7ba36c4214150add24",
+      "ancho": 1536,
+      "alto": 1024,
+      "notas": "La tercera prueba deja los dos solares más despejados, pero su orientación no coincide con la del rombo de la plantilla."
+    },
+    {
+      "nombre": "l0-reme-jarras.png",
+      "sha256": "855389d4eecc869e49385c8967cedf50793209929a517adf95ec941b99509147",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0-reme-lapiz.png",
+      "sha256": "8ba7c501a13c8d57f08ba0ceb0336255252f9c56135d647f273e8042d22ad5d1",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0-reme-farol.png",
+      "sha256": "cb92d8322afeb4cc1aeda56d7b4683b08ec2fbedb7190a88d0c52b5376dafb80",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0-rafa-tono-a.png",
+      "sha256": "34b6140e1a83aac4798e4c9734691c1be7451b13a73fd0c2e113619ceaea8094",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado La silueta opaca o su borde suavizado llega al límite superior del lienzo."
+    },
+    {
+      "nombre": "l0-rafa-tono-b.png",
+      "sha256": "6b76c41897883f60a3e2362f622d45ebc09bb41b8fec6f0de7a9623f290db5d3",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0-tachon.png",
+      "sha256": "cbef1017e391fd49f7aa343650a6e1a2fec80e4facb6c3ec06ebd9dff795f911",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado La silueta opaca o su borde suavizado llega al límite superior del lienzo."
+    },
+    {
+      "nombre": "l0e2-panaderia-n1.png",
+      "sha256": "8fc1e6a2a626a32f8640d87f79a6f849d8cdfa17dcf55c1b9b6fb18929ddcde5",
+      "ancho": 1254,
+      "alto": 1254,
+      "notas": ""
+    },
+    {
+      "nombre": "l0e2-reme-jarras.png",
+      "sha256": "4a87fc3d91f66771fcefe15213434d69ead00147f493d0ec7211af95bf123f3e",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0e2-tachon.png",
+      "sha256": "12a177567789257d04d17e3d6cbe1f88f64b9d72fee56f91f9ef853a415526a3",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0e3-panaderia-n1.png",
+      "sha256": "98fdf4450f7ab024e968bb0ec11a382846dcf9617bd37533af6e9968d0d1f2ff",
+      "ancho": 1254,
+      "alto": 1254,
+      "notas": ""
+    },
+    {
+      "nombre": "l0e3-reme-jarras.png",
+      "sha256": "0195f9a58d9f3b17ee7108a7fc8768f9d4598ed47663036b3163f305b1aa291c",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    },
+    {
+      "nombre": "l0e3-tachon.png",
+      "sha256": "45ead62e50f7e38188a238d10c2cbfd6b9ad395415f8a56d699f9dab5ede75d1",
+      "ancho": 1024,
+      "alto": 1536,
+      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado"
+    }
+  ]
+}
