@@ -2,48 +2,16 @@
   "lote": 1,
   "archivos": [
     {
-      "nombre": "huerto-n1.png",
-      "sha256": "9741b5c2b0f511e6c69d7ed4941b4cac2fe2eed4c21484ddce8a726fff97b31e",
-      "ancho": 1254,
-      "alto": 1254,
-      "modo": "edicion",
-      "adjuntas": [
-        "huerto-n1.png"
-      ],
-      "notas": "la silueta ocupa el 93.5% del ancho y la base debería ocupar el 87.9%: o la base no tiene su tamaño, o algo sobresale de ella por los lados el rombo de la base sale 1.78:1 de ancho por alto y el de la plantilla es 2:1: puede ser otra cámara (mírala superpuesta a la plantilla) Tras tres intentos con la referencia, se ven cinco marcos: tomates, zanahorias, un bancal de seis lechugas y dos estrechos de tres. El añadido quedó partido en dos y el recuento de cuatro bancales sigue pendiente. La base coincide en un 99,0 % con la referencia de esta ronda."
-    },
-    {
-      "nombre": "fruteria-dormida.png",
-      "sha256": "37e4ad372c6f75d5899197fec5abaaab2c0bebee18ca8241156614a4e7e01231",
-      "ancho": 1254,
-      "alto": 1254,
-      "modo": "edicion",
-      "adjuntas": [
-        "fruteria-dormida.png"
-      ],
-      "notas": "Chimenea retirada y hueco cubierto con tejas. La base coincide en un 99,9 % con la referencia de esta ronda."
-    },
-    {
       "nombre": "yoli-etiqueta.png",
-      "sha256": "6d026bf496a9e0177ffbe35fcbd5175f849a46f82ed15967e4e4f6c12cca7610",
+      "sha256": "2e490488c1353c325e72305de544f9ce5a75dbad69a7dabbd2269dca7c75f6ae",
       "ancho": 1024,
       "alto": 1536,
       "modo": "edicion",
       "adjuntas": [
-        "yoli-etiqueta.png"
+        "yoli-etiqueta.png",
+        "reme-lapiz.webp"
       ],
-      "notas": "la figura ocupa el 89% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa Se redibujó la mano levantada con la palma visible y el pulgar del lado de la cara. La silueta conserva prácticamente el mismo tamaño y posición que la referencia de esta ronda."
-    },
-    {
-      "nombre": "hoja-delegados.png",
-      "sha256": "2001a730e5cdcc4d98098b8cbbda02b0badd5210fa2da51bc3fd50d2d912805a",
-      "ancho": 1536,
-      "alto": 1024,
-      "modo": "edicion",
-      "adjuntas": [
-        "hoja-delegados.png"
-      ],
-      "notas": "el motivo queda a menos del 3% de un borde: puede estar cortado Ojos abiertos y redondeados en la sexta figura. Se conservan seis siluetas detectables y la disposición de la hoja. Persiste el aviso de margen de la entrega anterior."
+      "notas": "Se editó el PNG de Yoli de la ronda 2 (8dc1f43) con la mano de Reme en main (af4b5d5) como referencia. La etiqueta queda inclinada y sujeta en el puño, con el pulgar del lado de la cara. la figura ocupa el 90% del alto y el cuerpo debería ocupar el 75%: no deja sitio arriba. Si no está cortada, se puede encoger y recolocar por programa"
     }
   ]
 }
