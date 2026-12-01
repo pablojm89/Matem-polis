@@ -1,5 +1,7 @@
 # Matemópolis · Lote 1 · Hoja de revisión
 
+**Estado (01-12-2026).** Las 24 primeras, aprobadas. Las 7 que esperaban al piloto se piden ya, por decisión de Pablo: lo que cambió en sus textos está en el último apartado, «Se piden las 7».
+
 **Estado (29-11-2026).** GPT entregó 24 de las 31 imágenes (issue n.º 2). Se integraron sin ningún rechazo y con 13 avisos de medida. **Pablo ya ha decidido** (recuadro de abajo): 20 aprobadas y 4 con retoque pedido en el issue. Las otras 7 siguen en espera. El resto de esta hoja es la propuesta de Claude tal como se le enseñó.
 
 > **Lo que decidió Pablo (29-11-2026), al ver las cinco hojas.**
@@ -166,3 +168,47 @@ Tres verificadores repasaron el trabajo de arriba. Lo que encontraron y era verd
 - **Textos del lote 2:** el perchero del Aula, donde hay pared; las mellizas, tocándose; lo de la acera de la Panadería y la Papelería, sin tapar el escaparate; el orden de la lista, el mismo que el del issue, y el encargo dice qué cuatro gestos esperan. «SOLO LO PEDIDO» ya no choca con las ediciones: en una edición se conserva la imagen entera.
 - **Lote 1:** el issue ya no pide publicar el comentario de los retoques (está publicado), y una regla nueva dice que en una corrección manda su recuadro, para que la del 88 % o la del margen de las hojas no pidan mover nada.
 - **Sin cambiar, a propósito:** el Aula con las puntas de la base 7 píxeles a un lado, la Papelería y el Huerto con las puntas laterales algo altas, y la losa del solar que asoma unos píxeles detrás de algunas esquinas en la calle montada. Son de dibujo, no se arreglan por programa y en la calle apenas se ven (1 o 2 píxeles).
+
+## Se piden las 7 (01-12-2026)
+
+**Decisión de Pablo:** encargar ya las 7 que esperaban al piloto («porque dependen de pantallas que se van a probar antes») y el lote 2 entero, sin esperar, y asumir retoques si el piloto cambia algo. Las 24 aprobadas no se redibujan.
+
+Se releyó el texto de cada una frente a cómo son hoy las pantallas que las usan (`diseno/07-pantallas.md`, apartados 4.1 a 4.3 y 6, y las maquetas 01, 02 y 03 del juego) y frente a lo aprendido arriba. Las cuatro cosas que esperaban a Pablo quedan así:
+
+1. **Quien habla en la pantalla de trabajo:** en la maqueta 03, quien pide sale en la zona de «quién pide», con el mostrador de fondo, y el tendero va aparte, abajo, con su bocadillo. Es el caso «detrás del mostrador»: **los dos mostradores se quedan como están,** con su franja central vacía.
+2. **El puesto y el andamio no se ven a la vez:** «con llave» lleva el puesto y «en obras», el andamio (apartado 6 de las pantallas; en el estado «en obras» ya no se despacha). Ninguno de los dos textos cambia.
+3. **Un solo gato en la portada (criterio de Claude; Pablo puede cambiarlo).** La portada del concepto y de las pantallas tiene a Céntimo cruzando la calle; un segundo gato dormido en el cartel sería el mismo gato dos veces. El cartel **ya no lleva gato:** a Céntimo lo pone el juego con su hoja (`hoja-centimo`, lote 2), y así puede ir por la calle o hecho un rosco encima del cartel sin pedir otro dibujo. Si Pablo quiere el gato en el cartel, sale de esa hoja, no de un retoque.
+4. **El toldo del puesto provisional, rojo teja:** se queda. No es el toldo de una tienda (no se tiñe ni se elige) y, en amarillo, se confundiría con el albero.
+
+**Lo que cambia en los textos** (con `--recomponer`; nombres de archivo y tamaños, iguales):
+
+| Imagen | Qué cambia |
+|---|---|
+| `puesto-provisional`, `andamio` | Nada |
+| `hoja-obras-pequenas` | La referencia de estilo pasa a ser la Panadería aprobada del lote 1 (`aprobadas/panaderia-n1.png`), la que está en el juego, en lugar de la del lote 0 |
+| `lamina-barrio-dormido` | Lo mismo |
+| `mostrador-panaderia`, `mostrador-papeleria` | Cada una adjunta su tienda aprobada del lote 1 (antes, la del lote 0) y dice qué tomar de ella (pared, zócalo, materiales) y qué no (toldo, puerta, reja, macetas). La vista pide además que lo que distingue a la tienda no se pegue a los lados del cuadrado central: la zona de «quién pide» mide unos 368 × 399 a 1366 × 768, algo más alta que ancha, y recorta un poco más que el cuadrado |
+| `portada` | Sin gato: «Encima del panel no va nada: ni gato ni ningún otro animal». El icono se adjunta solo para el farol. La referencia de estilo, la Panadería del lote 1 |
+
+En el catálogo, el lote 1 pasa de «en corrección» a «lanzado», y su presentación y su orden dicen que ya se piden las 7 (el saludo se queda como se publicó). El encargo hay que volver a subirlo (`--subido 1`) antes de publicar el comentario en el issue n.º 2.
+
+**El lote 2, listo para lanzar:** presentación escrita, cuatro grupos (A, las tres hojas de figuritas; B, los seis niveles 2; C, las dos hojas de piezas; D, la seño de apoyo y Tachón) y la lista renumerada en el orden de los grupos (la hoja de vecinos con manía pasa del puesto 11 al 3). La hoja de adornos no adjuntaba ninguna imagen: ahora adjunta la Panadería aprobada, por el estilo. Todas sus imágenes de entrada existen, salvo los primeros gestos de la seño de apoyo y de Tachón, que son de su segunda tanda.
+
+**Queda para Pablo:** si quiere el gato también en el cartel (punto 3). Que Céntimo «cruce la calle» en la portada no pide una postura andando: el guion ya decidió que Céntimo cambia de postura y de sitio sin animación entre medias (`diseno/05-mundo-y-guion.md`, apartado 16, fila 9). En la portada sale con una de sus tres posturas (agachado a punto de colarse, o sentado) en la calle; solo si Pablo quisiera verle andar haría falta una cuarta.
+
+### Lo corregido tras la verificación (01-12-2026)
+
+Una lectura en frío de los dos encargos (como si fuera GPT y como el juego) encontró 24 cosas; todas se comprobaron sobre las imágenes aprobadas, las plantillas y las maquetas, y se arreglaron en el catálogo y en el programa que escribe el encargo. Lo que cambia en las 7:
+
+| Imagen | Qué cambia |
+|---|---|
+| `puesto-provisional` | El toldo dice por qué es rojo teja: «no es el toldo de una tienda» |
+| `andamio` | Delante de la esquina delantera no va nada: ahí la franja de acera mide unos 40 píxeles y la ocupan los pies. Los ladrillos, junto a la punta izquierda del rombo grande; la carretilla, junto a la derecha; sin hormigonera. Su uso dice que **el colegio no lleva andamio** (está siempre abierto; sus obras de nivel se ven en la placa y en la franja) |
+| `hoja-obras-pequenas` | Adjunta también el colegio aprobado, solo por la inclinación: la cancela y el porche se ven como su fachada larga, algo más tendida (la base del colegio baja 0,44 por cada 1 de ancho; la de un solar, 0,5), igual que las piezas del patio del lote 2 |
+| `lamina-barrio-dormido` | Con números: el juego recorta un 8 % arriba y abajo; el colegio y la Conserjería, entre el 10 % y el 25 % del alto; el rectángulo que tapa el cartel, del 18 % al 82 % del ancho y del 27 % al 80 % del alto (antes, «el tercio de arriba» y un rectángulo centrado de casi la mitad del alto, que dejaba al colegio un 18 %). Su uso dice que el barrio de la portada no cambia con lo construido |
+| `mostrador-panaderia`, `mostrador-papeleria` | La vista da el cuadrado en píxeles (de x = 256 a x = 1280) y pide 60 píxeles libres a sus lados: la zona de «quién pide» recorta unos 40 |
+| `portada` | **El panel cambia de medidas.** Con un centro liso de 2/3 × 1/2 en una imagen de 3:2, el cartel de la maqueta (734 × 394) pedía una imagen más alta que la pantalla. Ahora el panel va del 4 % al 96 % del ancho y del 12 % al 88 % del alto, con un marco de como mucho un 5 % por lado y un centro liso de al menos el 80 % × 60 %; el farol, por encima del panel. A 1366 × 768, el panel tapa el mismo rectángulo que deja libre la lámina y el centro liso queda de unos 760 × 380: ahí el juego escribe todo lo del cartel |
+
+Y en el encargo: la presentación, los grupos y «cosas a cuidar» hablan solo de las 7 (antes describían las 31, los personajes y «el Orden sugerido del final», que no estaba en el encargo); «Antes de entregar» ya no pregunta por la lámina de la calle; y la entrega tiene una sola regla, **no borrar nada de `arte/entrega/`** (lo ya integrado se salta solo, comprobado en `integrar_arte.py`), con manifiestos de nombre nuevo.
+
+En el lote 2: el naranjo de `panaderia-n2`, delante de la esquina y a la izquierda de la puerta (entre la puerta y el escaparate solo hay unos 27 píxeles de pared); la pizarra de `aula-n2`, pequeña y junto a la esquina derecha, y el perchero con una sola mochila (a cada lado de la puerta quedan 40 y 50 píxeles); las manos en la vista de personajes y de figuritas y en la lista final; Céntimo, de cuerpo entero en las tres posturas; el monedero de Angustias asoma del bolso y el maletín de `tachon-corbata` va en el suelo; las barras y bloques de la seño, lisos; el albero del patio, más oscuro que el suelo del colegio aprobado (que ya es de albero claro, no de tierra), con rayas y bordillo; la ventana de las persianas, con las proporciones de las del colegio y no su tamaño; la regla 7 y la lista final ya no empujan a corregir la base del colegio; Tachón se adjunta desde `a-tamano/` y no desde `aprobadas/`; el grupo D va en dos conversaciones, una por personaje; y el final dice «ahora se piden 13; las otras 4, después».

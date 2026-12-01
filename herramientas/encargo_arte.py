@@ -449,6 +449,12 @@ def texto_de_entrega(lote, datos, carpeta, desde, ejemplo):
     ]
 
 
+NO_BORRES = ("**No borres nada de `arte/entrega/`:** ni los PNG ni los manifiestos de entregas anteriores, ni los de las "
+             "tandas que ya subiste. Lo que ya está integrado se salta solo. Cada tanda nueva va con un manifiesto de "
+             "nombre nuevo, para no pisar los que ya hay (si ya existe `MANIFIESTO-B.json`, el de ahora puede ser "
+             "`MANIFIESTO-B2.json`).")
+
+
 def segunda_tanda_md(arte, lote, pedidas):
     """La frase del paso 2 del encargo que dice qué no se dibuja todavía (vacía si no hay nada que esperar)."""
     espera = segunda_tanda(arte, lote, pedidas)
@@ -460,6 +466,35 @@ def segunda_tanda_md(arte, lote, pedidas):
     return (f" **No dibujes todavía {'esta' if len(espera) == 1 else f'estas {len(espera)}'}:** {lista}. "
             f"{'Adjunta' if len(espera) == 1 else 'Cada una adjunta'} otra imagen de este lote ({' o '.join(primeras)}) "
             "ya aprobada y colocada a su tamaño, que todavía no está: se pedirán con un comentario en el issue cuando esté.")
+
+
+def se_adjuntan_entre_si(pedidas):
+    """True si alguna de las imágenes que se piden adjunta otra de este mismo lote recién generada (una ruta que no
+    está en arte/referencias/), como en el lote 0. Solo entonces el orden de la lista es el de las referencias."""
+    return any(not r["archivo"].startswith("arte/referencias/") for _, e in pedidas for r in e.get("referencias") or [])
+
+
+def preguntas_finales(pedidas):
+    """«Antes de entregar, comprueba cada PNG»: solo las preguntas que tocan a lo que se pide."""
+    hay = lo_que_hay(pedidas)
+    lin = []
+    if "transparente" in hay:
+        lin += ["- Ábrelo sobre un fondo oscuro: ¿el fondo es transparente de verdad, sin tablero de cuadros, sin halo y sin sombra en el suelo?",
+                "- ¿Queda margen libre por los cuatro lados? Nada toca el borde."]
+    lin.append("- ¿Hay alguna letra o algún número, aunque sea pequeño? Entonces no vale.")
+    edificios = [e for _, e in pedidas if e["tipo"] == "edificio"]
+    if any(e.get("modo") != "edicion" for e in edificios):
+        lin.append("- En los edificios: ¿la base es la de la plantilla, en su sitio y de su tamaño?")
+    if any(e.get("modo") == "edicion" for e in edificios):
+        lin.append("- En las ediciones: ¿la base, la cámara y la luz son exactamente las de la imagen aprobada que se "
+                   "editó (en el colegio también, sin corregirlas), y lo nuevo está solo donde dice el texto?")
+    if "personaje" in hay:
+        lin.append("- En los personajes: ¿el cuerpo ocupa unos tres cuartos del alto, con sitio libre por encima de la cabeza y por debajo de los pies?")
+    if "personaje" in hay or "hoja-figuritas" in hay:
+        lin.append("- En las personas: ¿cada mano es la de su brazo, con el pulgar del lado que le toca y cinco dedos?")
+    if any(r["archivo"].endswith("/plantilla-calle.png") for _, e in pedidas for r in e.get("referencias") or []):
+        lin.append("- En la lámina de la calle: ¿cada solar es un rombo con una punta hacia abajo, en el sitio que marca su plantilla?")
+    return lin
 
 
 def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
@@ -493,7 +528,8 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         "",
         "1. Cada imagen tiene abajo su **texto completo** en un recuadro. Se copia tal cual, uno por imagen: "
         "lleva dentro el estilo, la vista, lo que se ve, el formato y lo que nunca debe aparecer.",
-        "2. Genera las imágenes **en el orden de la lista**: las primeras sirven de referencia a las siguientes."
+        "2. Genera las imágenes **en el orden de la lista**"
+        + (": las primeras sirven de referencia a las siguientes." if se_adjuntan_entre_si(pedidas) else ".")
         + segunda_tanda_md(arte, lote, pedidas),
         "3. Guarda cada una como PNG con el **nombre exacto** que encabeza su recuadro. Un nombre distinto se rechaza.",
         "4. Si el texto nombra **imágenes de entrada**, adjúntalas en el orden que dice: cada una vale para lo que el "
@@ -563,22 +599,16 @@ def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
             "(quita los de la entrega anterior, que ya están integrados) y un `MANIFIESTO.json` solo con ellos.",
             "",
         ]
-    hay = lo_que_hay(pedidas)
-    lin += ["## Antes de entregar, comprueba cada PNG", ""]
-    if "transparente" in hay:
-        lin += ["- Ábrelo sobre un fondo oscuro: ¿el fondo es transparente de verdad, sin tablero de cuadros, sin halo y sin sombra en el suelo?",
-                "- ¿Queda margen libre por los cuatro lados? Nada toca el borde."]
-    lin.append("- ¿Hay alguna letra o algún número, aunque sea pequeño? Entonces no vale.")
-    if "edificio" in hay:
-        lin.append("- En los edificios: ¿la base es la de la plantilla, en su sitio y de su tamaño?")
-    if "personaje" in hay:
-        lin.append("- En los personajes: ¿el cuerpo ocupa unos tres cuartos del alto, con sitio libre por encima de la cabeza y por debajo de los pies?")
-    if "lamina" in hay:
-        lin.append("- En la lámina de la calle: ¿cada solar es un rombo con una punta hacia abajo, en el sitio que marca su plantilla?")
+    else:
+        lin += [NO_BORRES, ""]
+    lin += ["## Antes de entregar, comprueba cada PNG", ""] + preguntas_finales(pedidas)
+    espera = len(segunda_tanda(arte, lote, pedidas))
     lin += [
         "",
         "---",
-        f"{'Queda' if n == 1 else 'Quedan'} **{n}** {'imagen' if n == 1 else 'imágenes'} por entregar en este lote.",
+        f"{'Queda' if n == 1 else 'Quedan'} **{n}** {'imagen' if n == 1 else 'imágenes'} por entregar en este lote"
+        + (f": ahora se {'pide' if n - espera == 1 else 'piden'} {n - espera}; "
+           f"{'la otra' if espera == 1 else f'las otras {espera}'}, después." if espera else "."),
         "",
     ]
     return "\n".join(lin)
@@ -637,7 +667,8 @@ def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
         f"**Entrega:** los PNG sueltos en `{carpeta}arte/entrega/`, en una rama tuya `{datos['rama']}` creada desde "
         f"{desde}, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por "
         f"tandas, {tanda_de(datos)}, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un "
-        "comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.",
+        "comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. "
+        "Si no puedes escribir en el repo, dale un zip a Pablo.",
         "",
         "Orden sugerido: " + datos["orden"],
         "",

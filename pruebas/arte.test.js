@@ -450,9 +450,9 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
       for (const [id] of lote0) assert.equal(despues[id].encargo, antes[id].encargo, `${id} ha cambiado al elegir`);
       assert.equal(encargoArte(dir, '--comprobar').status, 0);
       for (const n of [1, 2]) assert.ok(existsSync(path.join(dir, 'arte', `lote-${n}`, 'ENCARGO.md')), `falta el encargo del lote ${n}`);
-      // El lote 1 ya tiene escritos su saludo y sus grupos: solo le falta subirse. El lote 2, todavía no.
-      assert.match(readFileSync(path.join(dir, 'arte', 'lote-1', 'ISSUE.md'), 'utf8'), /Todavía no se puede crear: solo falta subirlo/);
-      assert.match(readFileSync(path.join(dir, 'arte', 'lote-2', 'ISSUE.md'), 'utf8'), /Todavía no se puede lanzar/);
+      // Los lotes 1 y 2 tienen escritos su saludo, su presentación y sus grupos: solo les falta subirse.
+      // (El lote 2 tuvo la presentación sin escribir hasta el 01-12-2026, cuando Pablo decidió lanzarlo.)
+      for (const n of [1, 2]) assert.match(readFileSync(path.join(dir, 'arte', `lote-${n}`, 'ISSUE.md'), 'utf8'), /Todavía no se puede crear: solo falta subirlo/, `lote ${n}`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -1200,11 +1200,11 @@ describe('6 · El lote 1, listo para subir', () => {
     const primeras = lote1[0][1].referencias.map((r) => `"${path.basename(r.archivo)}"`).join(', ');
     assert.ok(encargo.includes(`"nombre": "${lote1[0][0]}.png"`) && encargo.includes(`"modo": "nueva", "adjuntas": [${primeras}]`), 'el manifiesto de ejemplo no lleva sus adjuntas');
     assert.match(encargo, /sin su plantilla no dibujes esa imagen/, 'sin plantilla no se dibuja: así falló la lámina del lote 0');
-    // El lote 2 se queda sin lanzar: tiene saludo y orden, pero la presentación espera a que Pablo apruebe los
-    // retoques que son imágenes de entrada suyas, y mientras tanto su issue dice que no se puede lanzar.
-    assert.equal(arte._lotes['2'].issue, null);
-    assert.ok(arte._lotes['2'].presentacion.startsWith('('));
-    assert.match(leer('arte', 'lote-2', 'ISSUE.md'), /Todavía no se puede lanzar:\*\* falta la presentación/);
+    // El lote 2 tiene ya escritos el saludo, la presentación y el orden (Pablo decidió lanzarlo el 01-12-2026, con
+    // los retoques del lote 1 aprobados): su issue ya no dice que no se puede lanzar.
+    for (const campo of ['saludo', 'presentacion', 'orden']) assert.ok(arte._lotes['2'][campo].length > 40 && !arte._lotes['2'][campo].startsWith('('), `lote 2: falta ${campo}`);
+    assert.doesNotMatch(leer('arte', 'lote-2', 'ISSUE.md'), /Todavía no se puede lanzar/);
+    assert.match(leer('arte', 'lote-2', 'ISSUE.md'), /Todavía no se puede crear|Listo para crear|Issue creado/);
   });
 
   it('el encargo dice el grupo de cada imagen, no habla de lo que el lote no tiene y trae cada texto tal cual', () => {
@@ -1363,9 +1363,14 @@ print(json.dumps(datos))`, ...['l0-reme-jarras', 'l0-rafa-tono-b'].map((de) => p
     for (const id of ['dire-cinta', 'dire-aplauso']) assert.match(arte[id].descripcion, /No lleva el llavero en la mano/);
     for (const id of ['yoli-etiqueta', 'yoli-satisfecha']) assert.match(arte[id].descripcion, /No lleva la caja/);
     // La portada: el colegio y la ventana que el juego enciende van arriba, no debajo del cartel.
-    assert.match(arte['lamina-barrio-dormido'].descripcion, /El colegio y la conserjería quedan en el tercio de arriba de la imagen/);
+    // Con números (01-12-2026): la lámina pierde un 8 % arriba y abajo y el cartel tapa el mismo rectángulo que dice la portada.
+    assert.match(arte['lamina-barrio-dormido'].descripcion, /El colegio y la conserjería quedan arriba y en el centro a lo ancho, entre el 10 % y el 25 % del alto de la imagen/);
+    assert.match(arte['lamina-barrio-dormido'].descripcion, /del 18 % al 82 % del ancho y del 27 % al 80 % del alto/);
+    assert.match(arte.portada.uso, /del 18 % al 82 % del ancho/);
+    assert.match(arte._vistas['lamina-entera'], /8 % de arriba ni en el 8 % de abajo/);
     assert.doesNotMatch(arte['lamina-barrio-dormido'].descripcion, /en el centro, un colegio de dos plantas y su calle; alrededor/);
-    assert.match(arte.portada.descripcion, /al menos dos tercios del ancho y la mitad del alto de la imagen entera/);
+    assert.match(arte.portada.descripcion, /el panel ocupa todo el ancho salvo un 4 % libre a cada lado, y de alto va del 12 % al 88 %/);
+    assert.match(arte.portada.descripcion, /al menos el 80 % del ancho y el 60 % del alto de la imagen entera/);
     // Los mostradores se enseñan en una zona casi cuadrada: lo que distingue a la tienda cabe en el cuadrado central.
     assert.match(arte._vistas.mostrador, /solo el cuadrado del centro de la imagen/);
     for (const id of ['mostrador-panaderia', 'mostrador-papeleria']) assert.match(arte[id].descripcion, /caben dentro del cuadrado central de la imagen\.$/);
@@ -1376,8 +1381,11 @@ print(json.dumps(datos))`, ...['l0-reme-jarras', 'l0-rafa-tono-b'].map((de) => p
     // El andamio va encima del edificio: solo las dos caras de delante, con los pies en la acera.
     assert.match(arte.andamio.descripcion, /solo las dos caras de delante/);
     assert.doesNotMatch(arte.andamio.descripcion, /por los cuatro lados/);
-    // El gato de la portada y del icono es el del juego (hoja-centimo, lote 2).
-    for (const id of ['portada', 'icono']) assert.match(arte[id].descripcion, /gato callejero de pelo color cobre, con una oreja doblada/);
+    // El gato del icono es el del juego (hoja-centimo, lote 2). En la portada hay uno solo, Céntimo, que el juego pone
+    // aparte con su hoja (01-12-2026): el cartel no lleva gato y del icono toma solo el farol.
+    assert.match(arte.icono.descripcion, /gato callejero de pelo color cobre, con una oreja doblada/);
+    assert.match(arte.portada.descripcion, /Encima del panel no va nada más: ni gato ni ningún otro animal/);
+    assert.match(arte.portada.referencias.find((r) => r.archivo.endsWith('/icono.png')).funcion, /^el icono del juego, ya aprobado\. Vale solo para que el farol sea el mismo/);
     // La plantilla de la base: la línea de en medio no es el alto de las puertas, y el toldo cabe en la acera.
     const base = arte['panaderia-n1'].referencias[0].funcion;
     assert.match(base, /las puertas son más altas y llegan a unos dos tercios de la caja/);
@@ -1437,6 +1445,68 @@ import encargo_arte as ea
 a = ea.leer()
 print([ea.de_la_segunda_tanda(a, 2, f"arte/referencias/aprobadas/{i}.png") for i in ("apoyo-barra", "tachon-papel", "huerto-n1", "panaderia-n1")])`, path.join(raiz, 'herramientas')], { encoding: 'utf8' });
     assert.equal(tanda.stdout.trim(), "['apoyo-barra', 'tachon-papel', None, None]", tanda.stderr);
+  });
+
+  it('el lote 2 va por grupos, como el 1: cada imagen en el suyo, con título y nota, y la lista en el orden de los grupos', () => {
+    const lote2 = delLote(2);
+    const datos2 = arte._lotes['2'];
+    assert.equal(lote2.length, 17);
+    assert.deepEqual(lote2.map(([, e]) => e.orden), Array.from({ length: 17 }, (_, k) => k + 1));
+    const grupos = lote2.map(([, e]) => e.grupo);
+    for (const g of grupos) assert.ok(datos2.grupos[g]?.titulo && datos2.grupos[g]?.nota, `el grupo ${g} no tiene título y nota`);
+    assert.deepEqual(grupos, [...grupos].sort(), 'la lista no sigue el orden de los grupos');
+    assert.deepEqual(Object.keys(datos2.grupos).sort(), [...new Set(grupos)]);
+    for (const [g, n] of Object.entries(grupos.reduce((c, g) => ({ ...c, [g]: (c[g] ?? 0) + 1 }), {}))) assert.ok(n <= 7, `el grupo ${g} no cabe en una conversación (${n})`);
+    // Lo primero que necesita el juego va en el primer grupo, y cada imagen de entrada es de fuera del lote o del
+    // mismo grupo (la segunda tanda de los gestos): ningún grupo espera a otro.
+    assert.deepEqual(lote2.slice(0, 2).map(([id]) => id), ['hoja-poblacion', 'hoja-centimo']);
+    for (const [id, e] of lote2) {
+      assert.ok(e.referencias?.length, `${id} no adjunta ninguna imagen de entrada`);
+      for (const r of e.referencias) {
+        const de = r.archivo.match(/^arte\/referencias\/aprobadas\/([a-z0-9-]+)\.png$/)?.[1];
+        if (de && arte[de]?.lote === 2) assert.equal(arte[de].grupo, e.grupo, `${id}: ${de} es de otro grupo`);
+      }
+    }
+    const encargo2 = leer('arte', 'lote-2', 'ENCARGO.md');
+    for (const [id, e] of lote2) assert.ok(encargo2.includes(`| ${e.grupo} | \`${id}.png\` |`), `la tabla no dice el grupo de ${id}`);
+    assert.match(encargo2, /\*\*Puedes entregar por tandas,\*\* un grupo cada vez/);
+  });
+
+  it('lo que arregló la verificación de los lotes 1 y 2 (01-12-2026): sitios que caben, manos, números y una sola regla de entrega', () => {
+    // Cada cosa nueva de un nivel 2, en un sitio que existe en la imagen aprobada.
+    assert.doesNotMatch(arte['panaderia-n2'].descripcion, /entre la puerta y el escaparate/);
+    assert.doesNotMatch(arte['aula-n2'].descripcion, /tablero grande|dos mochilas/);
+    assert.match(arte['aula-n2'].descripcion, /La puerta, su escalón y el felpudo quedan enteros a la vista/);
+    // El patio del colegio aprobado es de albero claro: el arreglo se distingue por lo oscuro, las rayas y el bordillo.
+    assert.doesNotMatch(arte['colegio-n2'].conserva, /de tierra/);
+    assert.match(arte['hoja-obras-del-patio'].celdas[0], /bastante más oscuro que el suelo del patio del colegio/);
+    assert.doesNotMatch(arte['hoja-obras-del-patio'].celdas[4], /el mismo tamaño/);
+    // Las manos, en el recuadro que se copia y en la lista del final, no solo en la presentación.
+    for (const vista of ['personaje', 'hoja-figuritas']) assert.match(arte._vistas[vista], /Cada mano es la de su brazo/);
+    for (const id of ['apoyo-barra', 'tachon-papel', 'hoja-vecinos-con-mania']) assert.match(arte[id].encargo, /Cada mano es la de su brazo/);
+    assert.match(leer('arte', 'lote-2', 'ENCARGO.md'), /¿cada mano es la de su brazo/);
+    // Céntimo, de cuerpo entero en las tres posturas; nada en una mano que ya está ocupada; regletas lisas.
+    assert.doesNotMatch(arte['hoja-centimo'].celdas.join(' '), /medio cuerpo/);
+    assert.match(arte['hoja-vecinos-con-mania'].celdas[0], /asomando por la boca del bolso/);
+    assert.match(arte['tachon-corbata'].descripcion, /El maletín, en el suelo/);
+    for (const id of ['apoyo-barra', 'apoyo-recta', 'apoyo-carrito']) assert.match(arte[id].descripcion, /sin rayas, divisiones ni cuadritos/);
+    assert.match(arte['tachon-papel'].referencias[0].funcion, /no la `l0-tachon\.png` de `aprobadas\/`/);
+    // El colegio no se corrige en su edición: ni la regla 7 ni la lista del final lo empujan a la plantilla.
+    const encargo2 = leer('arte', 'lote-2', 'ENCARGO.md');
+    assert.doesNotMatch(encargo2, /En los edificios: ¿la base es la de la plantilla/);
+    assert.match(encargo2, /En una edición manda la imagen aprobada que se edita/);
+    assert.match(encargo2, /ahora se piden 13; las otras 4, después\./);
+    assert.doesNotMatch(encargo2, /las primeras sirven de referencia a las siguientes/);
+    // Lote 1: el andamio deja libre la acera de delante, la hoja de obras toma la inclinación del colegio y el
+    // encargo solo habla de las 7 que se piden.
+    assert.doesNotMatch(arte.andamio.descripcion, /hormigonera/);
+    assert.match(arte.andamio.uso, /El colegio no lo lleva/);
+    assert.deepEqual(arte['hoja-obras-pequenas'].referencias.map((r) => path.basename(r.archivo)), ['panaderia-n1.png', 'colegio-n1.png']);
+    assert.match(arte['puesto-provisional'].descripcion, /rojo teja \(a propósito: no es el toldo de una tienda/);
+    const encargo1 = leer('arte', 'lote-1', 'ENCARGO.md');
+    assert.doesNotMatch(encargo1, /Orden sugerido|cinco imágenes aprobadas|se vuelve a entregar|lámina de la calle|Reme y el dire/);
+    // Una sola regla para la carpeta de entrega: no se borra nada (lo ya integrado se salta).
+    for (const encargo of [encargo1, encargo2]) assert.match(encargo, /\*\*No borres nada de `arte\/entrega\/`:\*\*/);
   });
 });
 

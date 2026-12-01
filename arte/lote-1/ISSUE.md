@@ -17,9 +17,9 @@ Hola, GPT. El lote 0 está cerrado y gracias a él hay estilo: Pablo ha elegido 
 
 **Qué leer:** `arte/lote-1/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
 
-### B · Lo que no es una casa, el colegio y una hoja de piezas (3)
+### B · Lo que no es una casa y una hoja de piezas (3)
 
-El andamio no lleva base. El colegio va en imagen apaisada, con su propia plantilla de base doble.
+El puesto va sobre la base de la plantilla; el andamio no lleva base y rodea el hueco del edificio. La hoja adjunta, además de la Panadería, el colegio aprobado, solo por la inclinación de la cancela y el porche.
 
 | Archivo | Qué es | Tamaño y fondo |
 |---|---|---|
@@ -27,17 +27,17 @@ El andamio no lleva base. El colegio va en imagen apaisada, con su propia planti
 | `andamio.png` | El andamio | 1024 × 1024 · fondo transparente |
 | `hoja-obras-pequenas.png` | Hoja de obras pequeñas: tres arreglos del cole y las tres piezas del solar libre | 1536 × 1024 · fondo transparente |
 
-### C · Las dos láminas (1)
+### C · La lámina del barrio dormido (1)
 
-La de la calle se pinta sobre su plantilla, con los solares en su sitio; la del barrio entero no lleva solares.
+A pleno color y sin solares: el gris lo pone el juego. Respeta los números del texto: el rectángulo que tapa el cartel y las franjas que recorta el juego.
 
 | Archivo | Qué es | Tamaño y fondo |
 |---|---|---|
 | `lamina-barrio-dormido.png` | Lámina del barrio entero, dormido | 1536 × 1024 · fondo opaco |
 
-### F · Dos mostradores, las figuritas de delegado, el cartel de la portada y el icono (3)
+### F · Dos mostradores y el cartel de la portada (3)
 
-Los mostradores se ven de frente y van opacos, igual que el icono. Lo que distingue a cada tienda cabe en el cuadrado central de su mostrador.
+Los mostradores se ven de frente y van opacos; lo que distingue a cada tienda cabe en el cuadrado central, a 60 píxeles como poco de sus lados. El cartel va transparente, con el panel a las medidas de su texto y sin gato.
 
 | Archivo | Qué es | Tamaño y fondo |
 |---|---|---|
@@ -46,10 +46,10 @@ Los mostradores se ven de frente y van opacos, igual que el icono. Lo que distin
 | `portada.png` | El cartel de la portada | 1536 × 1024 · fondo transparente |
 
 Cinco cosas a cuidar en este lote:
-- **Cada grupo, en su conversación,** y dentro de cada grupo en el orden de la lista: lo primero sirve de referencia a lo siguiente. Ningún grupo necesita imágenes de otro. Si una conversación se alarga o empieza a fallar, parte el grupo: el A, en la Panadería y la Papelería por un lado y los otros cinco edificios por otro; el D, en Reme y el dire; el E, en Rafa y Yoli. Ninguna mitad necesita imágenes de la otra.
-- **La base manda.** Cada edificio se apoya en la base de su plantilla, sin moverla ni cambiar su tamaño. Si no cabe, se hace más pequeño el edificio; la base no se agranda. Y sin su plantilla (`arte/referencias/plantilla-….png`) una imagen no se dibuja: si no puedes adjuntarla, dilo en el issue y sigue con las demás.
-- **Los personajes, a tres cuartos del alto.** Los dos aprobados que se adjuntan (`arte/referencias/a-tamano/`) ya están colocados así: copia de ellos también el tamaño del cuerpo en la imagen y la altura de los pies.
-- **Las referencias, para lo que dice el texto y nada más.** No copies el contenido de un edificio aprobado en otro edificio, ni la cara de un personaje aprobado en otro personaje.
+- **Cada grupo, en su conversación,** y dentro de cada grupo en el orden de la lista. Ningún grupo necesita imágenes de otro. Si una conversación se alarga o empieza a fallar, parte el grupo por donde quieras: ninguna de estas 7 necesita a otra.
+- **La base manda.** El puesto se apoya en la base de su plantilla, sin moverla ni cambiar su tamaño: si no cabe, se hace más pequeño el puesto, no la base. El andamio rodea el hueco de la plantilla sin salirse del rombo grande. Sin `arte/referencias/plantilla-base.png` no se dibuja ninguno de los dos: si no puedes adjuntarla, dilo en el issue y sigue con las demás.
+- **Las referencias, para lo que dice el texto y nada más.** De la Panadería, el estilo; del colegio, solo la inclinación; de cada tienda, en su mostrador, la pared, el zócalo y los materiales; del icono, solo el farol. No copies en una imagen lo que enseña otra.
+- **Los números, tal cual.** En la lámina, en los mostradores y en la portada, el texto dice dónde no va nada importante: ahí el juego pone encima su cartel o a quien pide, o recorta la imagen.
 - **Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, lisos y de un solo color. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo.
 
 ### Reglas de siempre
@@ -60,15 +60,15 @@ Cinco cosas a cuidar en este lote:
 - **Transparentes de verdad:** fondo totalmente transparente, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Si no puedes dar transparencia real, entrega sobre fondo liso magenta (#FF00FF) y dilo en el manifiesto.
 - **El motivo, entero y con margen:** nada toca el borde de la imagen.
 - **Las imágenes de entrada se adjuntan** cuando el texto las nombra, y cada una vale solo para lo que el texto dice: una plantilla, para la geometría; una imagen aprobada, para el estilo o para reconocer al personaje.
-- **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio y de su tamaño (el 88 % del ancho de la imagen, con un 6 % libre a cada lado y por debajo), sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.
+- **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio y de su tamaño (el 88 % del ancho de la imagen, con un 6 % libre a cada lado y por debajo), sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños. En una edición manda la imagen aprobada que se edita, tal cual, también su base: no se corrige contra la plantilla.
 - **Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Un 5 % de margen vacío por cada lado y una franja vacía entre fila y fila: nada roza los bordes ni al vecino. Las figuritas, todas a la misma escala y con los mismos ojos grandes, redondos y abiertos: de dónde es cada una se nota en la piel y en el pelo, nunca en la forma de los ojos.
 - **Nada de personas reales, marcas, logotipos, escudos, banderas ni símbolos religiosos;** nada de personajes de series, juegos o películas.
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
 
-Orden sugerido: **ahora, 24 imágenes.** Los grupos A, D y E, enteros; del B, solo `colegio-n1.png` y `tablon-de-la-plaza.png`; del C, solo `lamina-calle-colegio.png`; del F, solo `hoja-delegados.png` e `icono.png`. **No dibujes todavía estas 7:** `puesto-provisional.png`, `andamio.png`, `hoja-obras-pequenas.png`, `lamina-barrio-dormido.png`, `mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`. Sus textos ya están en el encargo, pero pueden cambiar: se pedirán con un comentario en este mismo issue. Cada grupo está pensado para una conversación (si se alarga, se puede partir como dice la lista de arriba) y se puede entregar por separado, en cuanto esté.
+Orden sugerido: **las 7 que quedan, ya.** Las 24 primeras están entregadas y aprobadas: no se redibuja ninguna. Van en tres conversaciones, una por grupo, y dentro de cada una en el orden de la lista: B (`puesto-provisional.png`, `andamio.png` y `hoja-obras-pequenas.png`), C (`lamina-barrio-dormido.png`) y F (`mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`). Ningún grupo necesita imágenes de otro, y cada uno se puede entregar por separado, en cuanto esté.
 
 ¡Gracias!
 <!-- cuerpo:fin -->

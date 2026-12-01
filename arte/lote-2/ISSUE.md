@@ -2,7 +2,7 @@
 
 > Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
 
-> **Todavía no se puede lanzar:** falta la presentación de este lote (`_lotes.2` en `datos/arte.json`).
+> **Todavía no se puede crear: solo falta subirlo.** El encargo está escrito y completo. Falta un paso de Claude: subir el encargo a GitHub y ejecutar `python3 herramientas/encargo_arte.py --subido 2`, que escribe aquí el repositorio, la rama y el commit. Nadie tiene que cambiar este texto a mano.
 
 ## Título
 
@@ -17,21 +17,44 @@ Hola, GPT. Gracias por el lote 1: de las 24 imágenes, 20 se aprobaron a la prim
 
 **Qué leer:** `arte/lote-2/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
 
-### Imágenes (17)
+### A · Las tres hojas de figuritas: los vecinos, Céntimo y los clientes con manía (3)
+
+Van primero: el juego las necesita antes que nada. Las dos hojas de personas adjuntan la hoja de delegados aprobada, por el estilo y los ojos; la de Céntimo, el icono, por el gato.
 
 | Archivo | Qué es | Tamaño y fondo |
 |---|---|---|
 | `hoja-poblacion.png` | Hoja de seis figuritas de población | 1536 × 1024 · fondo transparente |
 | `hoja-centimo.png` | Hoja de Céntimo, el gato de Reme, en tres posturas | 1536 × 1024 · fondo transparente |
+| `hoja-vecinos-con-mania.png` | Hoja de los seis clientes con manía | 1536 × 1024 · fondo transparente |
+
+### B · Los seis edificios, en su nivel 2 (6)
+
+Cada uno es una edición de su propia imagen aprobada, que se adjunta sola: ninguno necesita a los otros. Si la conversación se alarga, pártela por donde quieras.
+
+| Archivo | Qué es | Tamaño y fondo |
+|---|---|---|
 | `conserjeria-n2.png` | La Conserjería de Reme, nivel 2 | 1024 × 1024 · fondo transparente |
 | `aula-n2.png` | El Aula, nivel 2 | 1024 × 1024 · fondo transparente |
 | `huerto-n2.png` | El Huerto, nivel 2 | 1024 × 1024 · fondo transparente |
 | `panaderia-n2.png` | La Panadería de Rafa, nivel 2 | 1024 × 1024 · fondo transparente |
 | `papeleria-n2.png` | La Papelería de Yoli, nivel 2 | 1024 × 1024 · fondo transparente |
 | `colegio-n2.png` | El colegio, con placas solares y jardineras | 1536 × 1024 · fondo transparente |
+
+### C · Dos hojas de piezas: los adornos y las obras del patio (2)
+
+Piezas sueltas, cada una de un solo bloque. La de los adornos adjunta la Panadería aprobada, por el estilo; la del patio, el colegio aprobado, por su inclinación.
+
+| Archivo | Qué es | Tamaño y fondo |
+|---|---|---|
 | `hoja-adornos.png` | Hoja de adornos: naranjo, banco, farola y buzón | 1536 × 1024 · fondo transparente |
 | `hoja-obras-del-patio.png` | Hoja de obras del patio y de la fachada: los otros cinco arreglos del cole | 1536 × 1024 · fondo transparente |
-| `hoja-vecinos-con-mania.png` | Hoja de los seis clientes con manía | 1536 × 1024 · fondo transparente |
+
+### D · Dos personajes nuevos: la seño de apoyo y don Próspero Tachón, en tres gestos cada uno (6)
+
+Ahora, solo el primer gesto de cada uno: `apoyo-barra.png` y `tachon-papel.png`, cada uno en su propia conversación. Los otros cuatro se piden después, con ese primer gesto ya aprobado y colocado como imagen de entrada, en la conversación de su personaje.
+
+| Archivo | Qué es | Tamaño y fondo |
+|---|---|---|
 | `apoyo-barra.png` | La seño de apoyo · ofreciendo una barra | 1024 × 1536 · fondo transparente |
 | `tachon-papel.png` | Don Próspero Tachón · ofreciendo un papel con sonrisa | 1024 × 1536 · fondo transparente |
 | `apoyo-recta.png` | La seño de apoyo · desenrollando la cinta | 1024 × 1536 · fondo transparente |
@@ -54,7 +77,7 @@ Cinco cosas a cuidar en este lote:
 - **Transparentes de verdad:** fondo totalmente transparente, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Si no puedes dar transparencia real, entrega sobre fondo liso magenta (#FF00FF) y dilo en el manifiesto.
 - **El motivo, entero y con margen:** nada toca el borde de la imagen.
 - **Las imágenes de entrada se adjuntan** cuando el texto las nombra, y cada una vale solo para lo que el texto dice: una plantilla, para la geometría; una imagen aprobada, para el estilo o para reconocer al personaje.
-- **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio y de su tamaño (el 88 % del ancho de la imagen, con un 6 % libre a cada lado y por debajo), sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños.
+- **Edificios sobre la base de la plantilla:** la misma base, en el mismo sitio y de su tamaño (el 88 % del ancho de la imagen, con un 6 % libre a cada lado y por debajo), sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos, salvo en el colegio y en el edificio de dos plantas, que siguen su propia plantilla y van algo más pequeños. En una edición manda la imagen aprobada que se edita, tal cual, también su base: no se corrige contra la plantilla.
 - **El nivel 2 de un edificio se edita** a partir de la imagen aprobada de su nivel 1, que está en `arte/referencias/aprobadas/`: cambia solo lo indicado y conserva la base, la cámara, la luz, los colores, la puerta y el toldo en su sitio. Nada se ensancha ni se mueve: lo nuevo va donde hay sitio libre.
 - **Personajes:** el cuerpo ocupa unos tres cuartos del alto, con los pies siempre a la misma altura y margen por los cuatro lados. El primer gesto de cada personaje, ya aprobado y colocado a su tamaño (`arte/referencias/aprobadas/`), es la referencia de los otros dos: misma cara, mismo pelo, misma ropa y mismos colores, la cabeza del mismo tamaño y lo que lleva, también del mismo tamaño. Un gesto nuevo no agranda la figura.
 - **Hojas:** un solo archivo con varios elementos, bien separados, sin tocarse y en el orden indicado; cada elemento, de un solo bloque, y sin recuadros ni etiquetas entre ellos. Un 5 % de margen vacío por cada lado y una franja vacía entre fila y fila: nada roza los bordes ni al vecino. Las figuritas, todas a la misma escala y con los mismos ojos grandes, redondos y abiertos: de dónde es cada una se nota en la piel y en el pelo, nunca en la forma de los ojos.
@@ -62,9 +85,9 @@ Cinco cosas a cuidar en este lote:
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, con lo que tengas listo, en el orden de la lista, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
 
-Orden sugerido: **primero, 13 imágenes,** empezando por `hoja-poblacion.png` y `hoja-centimo.png`, que el juego necesita antes que nada: después, los seis edificios (cada uno, una edición de su imagen aprobada), las otras tres hojas y el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Su imagen de entrada es el primer gesto de su personaje ya aprobado y colocado a su tamaño: se pedirán con un comentario en este mismo issue cuando esté.
+Orden sugerido: **primero, 13 imágenes, en cinco conversaciones, una por grupo y la del D partida en dos, una por personaje:** el A, empezando por `hoja-poblacion.png` y `hoja-centimo.png`, que el juego necesita antes que nada; el B, los seis edificios (cada uno, una edición de su imagen aprobada); el C, las dos hojas de piezas; y del D, el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Su imagen de entrada es el primer gesto de su personaje ya aprobado y colocado a su tamaño: se pedirán con un comentario en este mismo issue cuando esté.
 
 ¡Gracias!
 <!-- cuerpo:fin -->
