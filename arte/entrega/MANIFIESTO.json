@@ -1,0 +1,365 @@
+{
+  "lote": 2,
+  "encargo": {
+    "rama": "main",
+    "commit": "51ee698ea5377a7902242b3c58f1f2d86779b1f8",
+    "ruta": "arte/lote-2/ENCARGO.md",
+    "autorizacion": "Pablo confirmó en este chat: Sí, empieza el lote 2: las 13 primeras.",
+    "issue": null
+  },
+  "rama_entrega": "gpt/matemopolis-lote-2",
+  "nota_general": "PNG originales del generador, sin retoque por programa. Las copias sobre fondo oscuro se usaron solo para inspección. modo describe el último paso; las nuevas retocadas se declaran edicion. adjuntas incluye las referencias e intermedias realmente adjuntadas a lo largo del proceso; los nombres exec corresponden a PNG intermedios de esta sesión, no a archivos del repositorio. Validación con revisar/islas del integrador en memoria: no se integró ni se modificó el catálogo.",
+  "archivos": [
+    {
+      "nombre": "hoja-poblacion.png",
+      "sha256": "bd692a7d8fb74219f0861da5c5f63124ab39e424cc21a8256c6f196c708ac027",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "hoja-delegados.png",
+        "exec-e29c2708-29ec-4905-9908-e6b8fb3f2b8c.png"
+      ],
+      "notas": "Generación nueva con hoja-delegados como referencia; dos generaciones y una edición de la segunda para ampliar márgenes (tres intentos). Seis siluetas separadas. Franja libre global entre filas: 44 px (4,3 %), ligeramente inferior al 5 % pedido. El abuelo lleva bigote y las mujeres pendientes añadidos por el generador; el padre es el único al que el texto pide barba. Se entrega para revisión conforme al límite de tres intentos.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.1309,
+          0.0752,
+          0.1465,
+          0.0928
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0105,
+        "elementos_separables": 6
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-e29c2708-29ec-4905-9908-e6b8fb3f2b8c.png",
+          "sha256": "f904acd2d49947e4efaaffb15f42c251bbc9f6083209533ba89c550bdc4a1aad"
+        }
+      ]
+    },
+    {
+      "nombre": "hoja-centimo.png",
+      "sha256": "d3103242073cc3527e0770e995f91839f19530c29f2b7df063b71b152f329ccb",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "icono.png",
+        "exec-946bd6d4-c1ff-443e-892c-aafa3630ff83.png"
+      ],
+      "notas": "Generación nueva con icono como referencia y una edición para aumentar el margen derecho. Tres siluetas separadas. El gato central interpreta medio cuerpo con corte en la parte trasera, conservando la cola visible; revisar esta interpretación.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.082,
+          0.2656,
+          0.0684,
+          0.3027
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0043,
+        "elementos_separables": 3
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-946bd6d4-c1ff-443e-892c-aafa3630ff83.png",
+          "sha256": "0f42da7a08f70aaa87d81db3d530e5dadf686d2d701cad3825142dd2728fc409"
+        }
+      ]
+    },
+    {
+      "nombre": "conserjeria-n2.png",
+      "sha256": "99035550225fe4fa9b894a29c02cc42ed01efb3c4323898794ef5956f9b7b208",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "edicion",
+      "adjuntas": [
+        "conserjeria-n1.png"
+      ],
+      "notas": "Edición del nivel 1 aprobado. Base medida: ancho 87,8 % y punta inferior al 95,1 %, frente a 87,9 % y 95,1 % del original. Se entrega a 1254 × 1254, misma proporción y resolución superior a la pedida.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0606,
+          0.2687,
+          0.0598,
+          0.0478
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0035
+      }
+    },
+    {
+      "nombre": "aula-n2.png",
+      "sha256": "a12dbf05e8f230b01412897ef9b134be8151e8f100e026fca305074a36c28bd5",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "edicion",
+      "adjuntas": [
+        "aula-n1.png"
+      ],
+      "notas": "Edición del nivel 1 aprobado. Base: ancho 88,1 % y punta al 95,6 %, frente a 88,0 % y 95,3 % del original. Se entrega a 1254 × 1254.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0526,
+          0.2464,
+          0.0654,
+          0.0423
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0036
+      }
+    },
+    {
+      "nombre": "huerto-n2.png",
+      "sha256": "fe5438d80b5368e054ba40a3f8b48747736e0afad4ce3ef0f842394b65480cea",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "edicion",
+      "adjuntas": [
+        "huerto-n1.png",
+        "exec-9946542f-b334-4bd6-9d9a-7ccc7ce2634c.png"
+      ],
+      "notas": "Edición del nivel 1 y retoque posterior para restituir las dos tablas de la valla delante del espantapájaros. Conserva tres bancales. Base: ancho 88,2 % y punta al 95,6 %, frente a 87,9 % y 95,2 % del original. La proporción de la base es 1,76; la original ya era 1,79. Se entrega a 1254 × 1254.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0622,
+          0.2927,
+          0.055,
+          0.0439
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0038
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-9946542f-b334-4bd6-9d9a-7ccc7ce2634c.png",
+          "sha256": "f227528b8774fdaac94f8185d30ddd83bf3106456eefb5fa09faeba28d363ffd"
+        }
+      ]
+    },
+    {
+      "nombre": "panaderia-n2.png",
+      "sha256": "11b99b0c942c5583797291b28c707317d7d76f166395ceae215151395cfe1d7f",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "edicion",
+      "adjuntas": [
+        "panaderia-n1.png",
+        "exec-625ad85a-7c2f-45f1-a9b6-482f84e2b9b9.png"
+      ],
+      "notas": "Edición del nivel 1 y retoque de encuadre para devolver la base a su posición. Ancho 88,7 % y punta al 95,6 %, frente a 87,9 % y 95,2 % del original: queda una diferencia pequeña. Una sola chimenea, dos repisas, mesa, dos taburetes y naranjo. Se entrega a 1254 × 1254.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0542,
+          0.0853,
+          0.0582,
+          0.0431
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0039
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-625ad85a-7c2f-45f1-a9b6-482f84e2b9b9.png",
+          "sha256": "beca31db92fe5f410531f67acb35388a798c7dc5b72654942d64cb8208c61aed"
+        }
+      ]
+    },
+    {
+      "nombre": "papeleria-n2.png",
+      "sha256": "cd71ff09cbe7395e29d19c9406e22f77778136abafcc75a2f01a9496ea052431",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "edicion",
+      "adjuntas": [
+        "papeleria-n1.png"
+      ],
+      "notas": "Edición del nivel 1 aprobado. Base: ancho 88,4 % y punta al 95,3 %, frente a 88,0 % y 95,1 % del original. Se entrega a 1254 × 1254.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0574,
+          0.2049,
+          0.0566,
+          0.0463
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0039
+      }
+    },
+    {
+      "nombre": "colegio-n2.png",
+      "sha256": "97005ba29be1ab8bfb7b874a602c1049341bde49c630a43b2d9addd39c0daf16",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "colegio-n1.png"
+      ],
+      "notas": "Edición del colegio aprobado: diez placas lisas en dos filas y dos jardineras en fachada corta. El validador avisa de margen inferior del 2,64 %; se conserva porque coincide con el original aprobado (punta inferior al 97,3 %). No se recorta la base.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [
+          "el motivo queda a menos del 3% de un borde: puede estar cortado"
+        ],
+        "margenes": [
+          0.1178,
+          0.0508,
+          0.1178,
+          0.0264
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0037
+      }
+    },
+    {
+      "nombre": "hoja-adornos.png",
+      "sha256": "a286b92c7f1e286d40cfff2b81be41f82a4605e6b0014de503b51d97f85b7dd6",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "exec-92779795-ab2f-48ec-b60f-9293b71ab60e.png"
+      ],
+      "notas": "Generación nueva sin referencias y edición posterior para aumentar los márgenes. Cuatro siluetas independientes; márgenes exteriores superiores al 5 %.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.1979,
+          0.0811,
+          0.1882,
+          0.1006
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0047,
+        "elementos_separables": 4
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-92779795-ab2f-48ec-b60f-9293b71ab60e.png",
+          "sha256": "ceff57d07b67ae2f861c89d37373cfcd7fd657d284a0decbb656754747c8cd6f"
+        }
+      ]
+    },
+    {
+      "nombre": "hoja-obras-del-patio.png",
+      "sha256": "326fc7c5d73d374634d97ec31da5c487c60a55002d349410b71892464fa6c50c",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "colegio-n1.png",
+        "exec-12ff4126-25de-45c3-ba14-833d05881101.png",
+        "exec-8f69dd91-af5d-4652-86dd-52b4d1438c32.png"
+      ],
+      "notas": "Generación nueva con colegio-n1 como referencia, seguida de una edición de márgenes y otra del fondo (tres intentos). Cinco siluetas independientes. El último PNG supera la comprobación de transparencia; se descartó la segunda versión por alfa opaco en las esquinas.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0723,
+          0.1074,
+          0.0625,
+          0.1279
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.007,
+        "elementos_separables": 5
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-12ff4126-25de-45c3-ba14-833d05881101.png",
+          "sha256": "faf701f74e85eb6f2ee090e4ce10d4bd2798c7c87d06a29e4752673c41fdfd53"
+        },
+        {
+          "nombre": "exec-8f69dd91-af5d-4652-86dd-52b4d1438c32.png",
+          "sha256": "b68f3bf7277cd071f1b680d480f53c9e0d7423e64390e3c9c760230abfe368e6"
+        }
+      ]
+    },
+    {
+      "nombre": "hoja-vecinos-con-mania.png",
+      "sha256": "842cb3955d89fff7663fdf0c525b2965e0138e3f4326c31be4ab6e06788cb6d5",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "edicion",
+      "adjuntas": [
+        "hoja-delegados.png",
+        "exec-9b35ad48-fb88-4501-8a80-e2f0ab025e7c.png",
+        "exec-353309b3-682e-4b27-841c-82b5b09ce695.png"
+      ],
+      "notas": "Generación nueva con hoja-delegados como referencia y dos ediciones (tres intentos): márgenes ampliados, barba de Quique y bigote de Evaristo retirados, collar y pendientes grandes retirados. Seis siluetas; las mellizas forman una sola. En Nora queda un pequeño punto dorado en la oreja tras pedir retirar el pendiente; revisar si se interpreta como pendiente. No se han detectado letras o números.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.1185,
+          0.0566,
+          0.1003,
+          0.0518
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0095,
+        "elementos_separables": 6
+      },
+      "intermedias_adjuntas": [
+        {
+          "nombre": "exec-9b35ad48-fb88-4501-8a80-e2f0ab025e7c.png",
+          "sha256": "70af6d86ed7178dded63f3db703abf46e1b6c7fb0c69659adc2aa49764f89331"
+        },
+        {
+          "nombre": "exec-353309b3-682e-4b27-841c-82b5b09ce695.png",
+          "sha256": "c10001bed827ff73e35b542eec795b1c6cda2dd16f82e8bf5272c095a35485bc"
+        }
+      ]
+    },
+    {
+      "nombre": "apoyo-barra.png",
+      "sha256": "05a6e0f6e9efb8033de89af3ca35e54b92254fcbeec9bb3bd99b13acc1489707",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "reme-jarras.png"
+      ],
+      "notas": "Segunda generación nueva, con Reme solo como referencia de acabado y escala. Se descartó la primera por copiar su cara y pelo gris. La versión entregada tiene pelo castaño recogido, rostro distinto y gafas sobre la cabeza. Cuerpo aproximadamente al 77 % del alto y suelas cerca del 90 %, algo más bajo que el 87,5 % pedido; queda margen y el integrador podrá ajustar la escala.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.0459,
+          0.1276,
+          0.0439,
+          0.1022
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.0069
+      }
+    },
+    {
+      "nombre": "tachon-papel.png",
+      "sha256": "bec46d971a4543f2ce1039afcdbf3513a324dc78d6dcaeac187747d456537b5c",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "l0-tachon.png"
+      ],
+      "notas": "Generación nueva con l0-tachon como referencia de identidad y escala. Cuerpo al 75,4 % del alto y suelas al 88 %. Papel liso; solo piel y pluma roja con color.",
+      "verificacion": {
+        "rechazos": [],
+        "avisos": [],
+        "margenes": [
+          0.1172,
+          0.1257,
+          0.1416,
+          0.1204
+        ],
+        "halo_tras_normalizacion_del_integrador": 0.005
+      }
+    }
+  ]
+}
