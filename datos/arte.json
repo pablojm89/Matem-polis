@@ -452,10 +452,10 @@
       ],
       "orden": "**las 7 que quedan, ya.** Las 24 primeras están entregadas y aprobadas: no se redibuja ninguna. Van en tres conversaciones, una por grupo, y dentro de cada una en el orden de la lista: B (`puesto-provisional.png`, `andamio.png` y `hoja-obras-pequenas.png`), C (`lamina-barrio-dormido.png`) y F (`mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`). Ningún grupo necesita imágenes de otro, y cada uno se puede entregar por separado, en cuanto esté.",
       "subido": {
-        "repositorio": "pablojm89/Matem-polis",
+        "repositorio": "pablojm89/matem-polis",
         "rama": "main",
-        "commit": "950b8f29c0ce9ef10de05e875d8b062cf2f09291",
-        "encargo_sha256": "75c5833088b08d551682009f956f94185e876cd014b9db38deeb80d575b34db4"
+        "commit": "d9eb91c098ddec544adf16e9117b3d56eda53cb1",
+        "encargo_sha256": "157576fa4f789273868ef986e50d2343dc98c82e806304b7591ead727f433b97"
       },
       "calle": {
         "lamina": "lamina-calle-colegio",
@@ -498,7 +498,13 @@
         "**Las hojas, con aire:** un 5 % de margen por cada lado y una franja vacía entre fila y fila. Todas las personas, con los mismos ojos grandes, redondos y abiertos.",
         "**Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, lisos y de un solo color. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo."
       ],
-      "orden": "**primero, 13 imágenes, en cinco conversaciones, una por grupo y la del D partida en dos, una por personaje:** el A, empezando por `hoja-poblacion.png` y `hoja-centimo.png`, que el juego necesita antes que nada; el B, los seis edificios (cada uno, una edición de su imagen aprobada); el C, las dos hojas de piezas; y del D, el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Su imagen de entrada es el primer gesto de su personaje ya aprobado y colocado a su tamaño: se pedirán con un comentario en este mismo issue cuando esté."
+      "orden": "**primero, 13 imágenes, en cinco conversaciones, una por grupo y la del D partida en dos, una por personaje:** el A, empezando por `hoja-poblacion.png` y `hoja-centimo.png`, que el juego necesita antes que nada; el B, los seis edificios (cada uno, una edición de su imagen aprobada); el C, las dos hojas de piezas; y del D, el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Su imagen de entrada es el primer gesto de su personaje ya aprobado y colocado a su tamaño: se pedirán con un comentario en este mismo issue cuando esté.",
+      "subido": {
+        "repositorio": "pablojm89/matem-polis",
+        "rama": "main",
+        "commit": "d9eb91c098ddec544adf16e9117b3d56eda53cb1",
+        "encargo_sha256": "5b6f82f90424a1a0c4776871c2842e668a93bdadff68a4e194c82d88723dfd08"
+      }
     }
   },
   "l0-panaderia-n1": {

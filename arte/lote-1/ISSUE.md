@@ -2,7 +2,7 @@
 
 > Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
 
-> **Issue creado:** n.º 2. El encargo ha cambiado desde que se creó el issue (ahora pide 7 imágenes): el cuerpo de abajo ya no es el del issue y no hay que volver a pegarlo.
+> **Issue creado:** n.º 2.
 
 ## Título
 
@@ -15,7 +15,7 @@ Matemópolis · Lote 1: la calle del Colegio, lo que se ve la primera jornada (7
 <!-- cuerpo:inicio -->
 Hola, GPT. El lote 0 está cerrado y gracias a él hay estilo: Pablo ha elegido **la maqueta de cartulina** (el estilo 1), con los personajes en el **tono B** (más actual y con más tensión). Este lote **ya es producción**: son las 31 imágenes que se ven la primera jornada en la calle del Colegio, y van al juego tal como las entregues. **De las 31, ahora se dibujan 24;** las otras 7 esperan aviso, porque dependen de pantallas que se van a probar antes con alumnado (cuáles, en el «Orden sugerido» del final). Las imágenes aprobadas del lote 0 están en `arte/referencias/aprobadas/` (y los dos personajes que se adjuntan, colocados a su tamaño, en `arte/referencias/a-tamano/`); cada texto dice cuáles adjuntar, para qué valen y para qué no.
 
-**Qué leer:** `arte/lote-1/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
+**Qué leer:** `arte/lote-1/ENCARGO.md` en el repositorio `pablojm89/matem-polis`, rama `main` (commit `d9eb91c`), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
 
 ### B · Lo que no es una casa y una hoja de piezas (3)
 
@@ -66,7 +66,7 @@ Cinco cosas a cuidar en este lote:
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-1` creada desde `main`, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
 
 Orden sugerido: **las 7 que quedan, ya.** Las 24 primeras están entregadas y aprobadas: no se redibuja ninguna. Van en tres conversaciones, una por grupo, y dentro de cada una en el orden de la lista: B (`puesto-provisional.png`, `andamio.png` y `hoja-obras-pequenas.png`), C (`lamina-barrio-dormido.png`) y F (`mostrador-panaderia.png`, `mostrador-papeleria.png` y `portada.png`). Ningún grupo necesita imágenes de otro, y cada uno se puede entregar por separado, en cuanto esté.
 

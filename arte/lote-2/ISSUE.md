@@ -2,7 +2,7 @@
 
 > Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
 
-> **Todavía no se puede crear: solo falta subirlo.** El encargo está escrito y completo. Falta un paso de Claude: subir el encargo a GitHub y ejecutar `python3 herramientas/encargo_arte.py --subido 2`, que escribe aquí el repositorio, la rama y el commit. Nadie tiene que cambiar este texto a mano.
+> **Listo para crear.** Lleva ya el repositorio, la rama y el commit del encargo. El issue todavía no está creado: lo crea Claude, o Pablo copiando tal cual el título y el cuerpo.
 
 ## Título
 
@@ -15,7 +15,7 @@ Matemópolis · Lote 2: la calle del Colegio, lo que llega después (17 imágene
 <!-- cuerpo:inicio -->
 Hola, GPT. Gracias por el lote 1: de las 24 imágenes, 20 se aprobaron a la primera. De él salen tres cambios en los textos de este lote: aparecieron cosas que nadie había pedido (una chimenea, rejas, macetas, una barba), así que cada texto trae ahora un párrafo «SOLO LO PEDIDO»; las bases y los gestos segundo y tercero llegaron algo más grandes de lo pedido, así que ahora se piden con medidas y con el primer gesto ya aprobado como imagen de entrada; y en las hojas las figuritas casi se tocaban, así que ahora llevan margen y una franja vacía entre filas.
 
-**Qué leer:** `arte/lote-2/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
+**Qué leer:** `arte/lote-2/ENCARGO.md` en el repositorio `pablojm89/matem-polis`, rama `main` (commit `d9eb91c`), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `arte/README.md`.
 
 ### A · Las tres hojas de figuritas: los vecinos, Céntimo y los clientes con manía (3)
 
@@ -85,7 +85,7 @@ Cinco cosas a cuidar en este lote:
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG sueltos en `arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-2` creada desde `main`, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Puedes entregar por tandas, un grupo cada vez, cada una con su manifiesto. No abras pull request: al terminar cada tanda, deja un comentario en este issue. Toca solo esa carpeta y no borres nada de ella: lo ya integrado se salta solo. Si no puedes escribir en el repo, dale un zip a Pablo.
 
 Orden sugerido: **primero, 13 imágenes, en cinco conversaciones, una por grupo y la del D partida en dos, una por personaje:** el A, empezando por `hoja-poblacion.png` y `hoja-centimo.png`, que el juego necesita antes que nada; el B, los seis edificios (cada uno, una edición de su imagen aprobada); el C, las dos hojas de piezas; y del D, el primer gesto de cada personaje (`apoyo-barra.png` y `tachon-papel.png`). **No dibujes todavía estas 4:** `apoyo-recta.png`, `apoyo-carrito.png`, `tachon-reloj.png` y `tachon-corbata.png`. Su imagen de entrada es el primer gesto de su personaje ya aprobado y colocado a su tamaño: se pedirán con un comentario en este mismo issue cuando esté.
 
