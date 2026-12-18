@@ -1,0 +1,345 @@
+:root {
+  --tinta:#173f42; --verde:#106755; --papel:#fffdf3; --oro:#ffcb54; --sombra:0 4px 0 #154a3c22;
+  font:17px/1.35 "Trebuchet MS",system-ui,sans-serif;
+  color:var(--tinta); background:#e9f4e9;
+}
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:radial-gradient(#36866219 1px,transparent 1.4px) 0 0/19px 19px}
+button,input,select {font:inherit;color:inherit}
+button,select {cursor:pointer;border:none;background:none;font-weight:750;border-radius:14px;min-height:44px;padding:8px 14px}
+button:hover {filter:brightness(.96);transform:translateY(-1px)}
+button:active {transform:translateY(2px)}
+:focus-visible {outline:4px solid #2976ed;outline-offset:3px}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {font-weight:900;letter-spacing:-.04em;line-height:1.12}
+h1 {display:flex;align-items:center;font-size:1.67rem;gap:10px;color:#fff9de}
+h1 img {width:52px;height:52px}
+h2 {font-size:clamp(23px,3vw,34px)}
+h3 {font-size:1.52rem}
+header {background:#104f47;color:white;border-bottom:4px solid #093e38}
+.barra,main {width:min(1170px,95vw);margin:auto}
+.barra,.fila,footer,#recursos,.dato,nav button,#progreso {display:flex;align-items:center;gap:14px}
+.barra {min-height:78px}
+#recursos {margin-left:auto}
+.dato {gap:7px;background:#093f39;padding:5px 13px;border-radius:30px;font-weight:bold}
+.dato b {color:#fff;font-size:1.2rem}
+.dato small {color:#d5eee4}
+svg {width:28px;height:28px;vertical-align:middle;flex-shrink:0}
+.menu {background:#ffffff18;color:white}
+.fila,footer {justify-content:space-between}
+.fila {margin:22px 0 16px}
+#progreso {font-weight:bold;font-size:.95rem;gap:8px}
+.puntos {display:flex;gap:4px}
+.puntos i {background:#c2d9ca;width:22px;height:11px;border-radius:8px}
+.puntos .ok {background:#178466}
+.tablero {display:grid;grid-template-columns: minmax(0,1fr) clamp(310px,30%,365px);gap:20px}
+#mapa {align-self:center;position:relative;aspect-ratio:3/2;background:#cbe1ac url(../arte/lamina-calle-colegio.webp) center/cover;border-radius:24px;box-shadow:0 0 0 4px var(--papel),0 6px 0 #154a3c22;container-type:inline-size}
+.solar {position:absolute;width:15%;aspect-ratio:1;min-height:0;padding:0;display:block}
+.solar img {width:100%;height:100%;object-fit:contain;display:block;transition:filter .25s,transform .25s}
+.solar span {position:absolute;left:50%;top:88%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1.96cqw,17px);background:#fffcef;border-radius:20px;padding:3px 8px;box-shadow:0 2px 3px #28372a5c}
+.solar.cerrado .edificio,.gris {filter:grayscale(1) brightness(1.05) contrast(.9)}
+.solar.obra span,.solar.listo span,.solar.elegido span {background:var(--oro)}
+.solar.abierto span {background:#11594e;color:white}
+.solar:hover .edificio,.solar.elegido .edificio,.solar.listo .edificio {filter:drop-shadow(0 0 4px white) drop-shadow(0 0 2px #fdba25);transform:translateY(-3%)}
+.solar .precio {color:#894019}
+.cole {width:31%;aspect-ratio:3/2}
+#panel,dialog,nav button {background:var(--papel);border-radius:23px;border:2px solid #d5e0c9;box-shadow:var(--sombra)}
+#panel,dialog {padding:clamp(16px,2vw,28px)}
+#panel,.pila {display:flex;flex-direction:column;justify-content:center;gap:14px}
+#panel {position:relative;text-align:center;align-items:stretch}
+.retrato {width:100%;height:clamp(88px,11vw,138px);object-fit:contain;margin:0 auto}
+.etiqueta {text-transform:uppercase;letter-spacing:.1em;font-size:.77rem;font-weight:900;color:#246858}
+.principal,.secundario,select {background:var(--oro);border-bottom:4px solid #d4932c;font-weight:800;min-height:50px;color:#422d11}
+.secundario,select {background:#e3efe4;border-color:#bfdaca;color:var(--verde)}
+.principal svg {margin-right:5px}
+nav {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0 8px}
+nav button {text-align:left;padding:9px 16px;font-size:1.1rem}
+nav img {width:70px;height:68px;object-fit:contain}
+nav small {display:block;font-size:.84rem;font-weight:500;color:#47655f;margin-top:3px}
+footer {font-size:.87rem;color:#406559;padding-bottom:10px}
+footer button {text-decoration:underline}
+dialog {width:min(500px,94vw);max-height:92dvh;color:inherit;text-align:center}
+dialog::backdrop {background:#0b302ecc;backdrop-filter:blur(3px)}
+dialog h2 {font-size:1.55rem}
+dialog a {color:var(--verde)}
+dialog .fila {margin:0;justify-content:center}
+input {font-size:1.6rem;font-weight:800;width:100%;border:2px solid #619788;border-radius:12px;padding:9px;text-align:center}
+label {flex:1;font-weight:bold}
+form p {font-size:1.2rem}
+.nota,#aviso:not(:empty) {padding:12px;border-radius:12px;background:#fff0c1}
+.bien {background:#d6efcf}
+#aviso:not(:empty) {text-align:center}
+progress {accent-color:var(--verde);width:100%}
+@media(min-width:950px) and (max-height:780px){
+  .barra,main {width:min(95vw,1040px)}
+  .barra {min-height:60px}
+  .fila {margin:12px 0}
+  #panel {gap:10px;padding:14px}
+  .retrato {height:95px}
+  nav {margin:14px 0 0}
+  nav img {height:48px;width:50px}
+}
+@media(max-width:940px){
+  .tablero {grid-template-columns:1fr;gap:16px}
+  main {max-width:740px}
+  #panel {display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:center}
+  #panel>*:not(button),#panel button:only-of-type {grid-column:1/-1}
+  #panel .retrato {display:none}
+  nav button {flex-direction:column;gap:4px;text-align:center;font-size:1rem;padding:10px}
+  .dato small {display:none}
+}
+@media(max-width:680px){
+  :root {font-size:15px}
+  .barra {flex-wrap:wrap;gap:5px;padding:6px 0 9px}
+  .menu {margin-left:auto}
+  h1 img {width:38px;height:38px}
+  #recursos {order:3;justify-content:space-between;gap:4px;width:100%}
+  .dato {padding:4px 8px;gap:5px}
+  .dato small {display:inline;font-size:11px}
+  .dato svg {width:21px;height:21px}
+  .fila {margin:14px 0;gap:5px}
+  .puntos {display:none}
+  #progreso {font-size:.82rem}
+  #mapa {border-radius:15px}
+  .solar span {font-size:2.65cqw;padding:2px 3px}
+  .solar .precio {display:none}
+  nav {gap:6px;margin-top:13px}
+  nav img {height:46px;width:50px}
+  nav button {padding:7px 3px;font-size:.94rem;border-radius:16px}
+  nav small {display:none}
+  #panel {padding:14px}
+  button {padding:7px}
+}
+@media(max-width:390px){.dato small{display:none}.fila h2{font-size:19px}}
+.vecino {position:absolute;width:9%;height:19%;object-fit:contain;pointer-events:none}
+h1 img {border-radius:11px}
+@media(min-width:941px) and (max-height:660px) {
+  .barra,main {width:min(95vw,930px)}
+  .barra {min-height:54px}
+  h1 img {height:43px;width:43px}
+  .fila {margin:9px 0}
+  .retrato {height:70px}
+  #panel {gap:8px;font-size:.95rem}
+  nav {margin-top:11px}
+  nav button {padding:4px 12px}
+  .solar span {padding:3px 5px}
+}
+.filas {align-self:center;display:grid;gap:3px}
+.filas div {display:flex;gap:5px;border-radius:10px;background:#eed7ad;padding:2px 6px}
+.filas div.tapada {height:17px;background:#cda571}
+.filas i {background:#559b41;border:2px solid #347048;border-radius:50% 35%;height:13px;width:13px}
+
+/* Portada y cartel de cartulina */
+body:has(.portada[open]) {overflow:hidden;height:100dvh}
+dialog.portada {
+  width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden;
+  border:none;border-radius:0;padding:0;background:#eadcc4;
+}
+.portada[open] {display:grid;place-items:center}
+.barrio {position:absolute;width:100%;height:100%;object-fit:cover;filter:grayscale(.86) brightness(.93)}
+.letrero {width:min(72vw,112dvh);position:relative;container-type:inline-size;animation:llegar .5s ease-out}
+.azulejo {width:100%;display:block;filter:drop-shadow(0 12px 10px #31201245)}
+.bienvenida {position:absolute;inset:23% 10% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqw}
+.bienvenida h2 {font-size:9.1cqw;color:#233f78;letter-spacing:-.06em;text-shadow:0 .4cqw 0 #e7d2a8}
+.bienvenida p {font-size:3.3cqw;font-weight:800;letter-spacing:.02em;color:#97532f}
+.bienvenida button {margin-top:1.6cqw;font-size:clamp(16px,3.2cqw,30px);padding:1.1cqw 6cqw;border-radius:2cqw;min-height:42px}
+.gato {width:17%;position:absolute;right:11%;bottom:5%;filter:drop-shadow(0 4px 2px #50391a47)}
+@keyframes llegar {from {transform:translateY(-28px);opacity:0}}
+
+/* La calle, las piezas de obra y la ola desde la puerta. */
+.edificio,.edificio img,.edificio canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edificio {transition:transform .2s}
+.edificio .anterior,.solar.obra .base,.solar.listo .base {filter:grayscale(1) brightness(1.05) contrast(.9)}
+.solar .andamio {z-index:1}
+.solar span {z-index:3}
+.detalle {position:absolute;object-fit:contain;pointer-events:none;object-position:center bottom}
+.estreno .base,.estreno canvas {animation:ola .95s ease-in-out}
+@keyframes ola {from {clip-path:circle(0% at var(--puerta))} to {clip-path:circle(130% at var(--puerta))}}
+.confeti {position:absolute;top:0;width:8px;height:13px;border-radius:2px;pointer-events:none;opacity:0;animation:caer 1.6s ease-in;z-index:5}
+@keyframes caer {10% {opacity:1} 80% {opacity:1} to {opacity:0;transform:translate(-12px,min(42vw,420px)) rotate(410deg)}}
+.extras {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.extras button {font-size:.92rem;color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.extras button:hover {background:#d3eada}
+.articulo {display:flex;align-items:center;gap:12px;text-align:left}
+.articulo img {width:62px;height:55px;object-fit:contain;margin:0}
+.muestras {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.muestras i {display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px}
+.muestras button[aria-pressed=true] {outline:2px solid var(--verde);background:#d8ecdd}
+.galeria {width:min(1024px,95vw)}
+.album {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.album figure {margin:0;padding:10px;background:#e8efdf;border-radius:14px}
+.album img {width:100%;height:145px;object-fit:contain}
+.album span {font-weight:bold;font-size:.86rem}
+.galeria .pila>button {position:sticky;bottom:0}
+.escena {position:relative;height:clamp(105px,21dvh,182px);border-radius:16px;background:#e0ede0;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.escena img {height:100%;object-fit:contain}
+.escena .fondo {position:absolute;inset:0;width:100%;object-fit:cover;object-position:center 55%}
+.escena .persona {position:relative;height:122%}
+.escena .puesto {width:51%;height:125%;object-position:center bottom;align-self:end}
+.escena small {font-weight:bold;max-width:38%}
+dialog:has(.escena) .pila {gap:10px}
+@media(max-height:700px){
+  dialog:has(.escena) {padding:12px}
+  dialog:has(.escena) .pila {gap:6px}
+  .escena {height:88px}
+  form p {font-size:1.03rem}
+  form h3 {font-size:1.26rem}
+}
+@media(max-width:720px) and (orientation:portrait){
+  .letrero {width:99vw}
+  .bienvenida p {font-size:4.7cqw}
+  .bienvenida button {border-radius:12px}
+  .extras {gap:4px}
+  .extras button {font-size:.86rem}
+  .album {grid-template-columns:1fr 1fr}
+  .album img {height:95px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {animation:none!important;transition:none!important}
+  .anterior {display:none!important}
+}
+
+.album button {width:100%;padding:0}
+.album button:hover {background:#d6e5c7}
+.ampliacion {width:100%;height:min(68dvh,700px);object-fit:contain;background:#e8efdf;border-radius:18px}
+.escena .fondo ~ .persona {height:180%;align-self:start;margin-top:0;top:-20%}
+.escena:has(.fondo)::after {content:"";position:absolute;inset:auto 0 0;height:9%;background:#a84e20;border-top:5px solid #e6a242}
+.portada button:focus-visible {outline-color:#2b508d;outline-width:3px}
+
+@media(prefers-reduced-motion:no-preference) {
+  .cambio {animation:resaltar .68s ease-out}
+  .entrada .tablero {animation:llegar .5s ease-out}
+  .entrada nav {animation:llegar .5s .12s both}
+  .escena .persona {animation:aparecer .25s ease-out}
+  .solar.listo span {animation:resaltar .9s 2}
+  .nota.bien {animation:aparecer .3s ease-out}
+}
+@keyframes resaltar {35% {color:#ffd05c;transform:scale(1.12)}}
+@keyframes aparecer {from {opacity:0;transform:translateY(7px)}}
+
+/* El pasaporte, la despensa y el cuaderno */
+.acceso {position:absolute;right:3%;top:3%;background:var(--papel);box-shadow:var(--sombra)}
+#rutas {display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ruta {background:#fffdf5;flex:1;display:flex;align-items:center;gap:12px;padding:7px 12px;text-align:left;box-shadow:0 3px 0 #c6ddce;font-size:1.04rem}
+.ruta:first-child {background:#136455;color:white;box-shadow:0 3px 0 #093e38}
+.ruta small {font-size:.79rem;display:block;font-weight:500;line-height:1.2}
+.mini {width:52px;height:46px;object-fit:contain}
+.ruta:nth-child(2) img,.ruta:first-child img {object-fit:cover;border-radius:10px}
+.ruta:first-child img[src*="colegio"] {object-fit:contain}
+dialog.excursion,dialog.cuaderno {width:min(670px,96vw)}
+.postal {position:relative}
+.paisaje,.campo {display:block;width:100%;height:clamp(145px,32vh,370px);object-fit:cover;border-radius:17px}
+.campo {height:155px;object-position:50% 38%}
+.anfitrion {position:absolute;bottom:0;left:2%;height:55%;filter:drop-shadow(0 3px 2px #522f2166)}
+.postal b {background:#124f48;color:white;border-radius:20px;position:absolute;right:2%;bottom:5%;padding:5px 12px}
+.pasos,.recetas,.stock,.avatares {display:grid;gap:8px;align-items:stretch}
+.pasos {grid-template-columns:repeat(3,1fr);align-items:center}
+.pasos span {color:#68776c;font-weight:bold}
+.stock,.recetas {grid-template-columns:1fr 1fr}
+.stock span,.registro {background:#f6eed5;border-radius:8px;padding:5px 10px;text-align:left}
+.stock b,.recetas b {float:right}
+.recetas button {background:#dceee0;text-align:left}
+.recetas button:disabled {background:#ecebe2;color:#64706c;cursor:default}
+.recetas small {display:block;font-weight:500}
+.vender {display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.vender b {margin-right:auto}
+.avatares {grid-template-columns:repeat(6,1fr)}
+.avatares button {padding:3px}
+.avatares .mini {width:100%;height:75px}
+.avatares [aria-pressed=true] {background:var(--oro)}
+select {max-width:100%;text-overflow:ellipsis}
+dialog .fila select {min-width:0}
+.estante {background:#754022;border:7px solid #bd7345;display:flex;gap:1%;align-items:flex-end;height:74px;padding:0 7px}
+.estante i {background:#e5a545;height:75%;width:4%;border:solid #ffffff60;border-width:6px 0}
+.estante i:nth-child(2n) {height:90%;background:#79bdae}
+.estante i:nth-child(3n) {background:#d55343;height:65%}
+.esfera {width:115px;height:115px;align-self:center}
+.barraDatos {display:inline-block;height:19px;background:#159679;border-radius:4px;vertical-align:middle}
+.muestra {width:min(100%,310px);display:grid;grid-template-columns:repeat(var(--columnas),1fr);gap:3px;margin:auto}
+.muestra button {background:#e3e7d5;min-height:25px;padding:0;border-radius:3px;border:1px solid #c8caba}
+.suelo [aria-pressed=true] {background:linear-gradient(45deg,#258785 50%,#64bca7 50%)}
+.bandejas {padding:8px;background:#875236;border-radius:8px}
+.bandejas button {border-radius:50%;background:linear-gradient(130deg,#ea9337 44%,#ffdc81 45% 54%,#ed9734 55%);border:2px solid #ffc659}
+.bandejas [aria-pressed=true] {opacity:.25}
+.piezas {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.piezas button:not(:last-child) {padding:0 4px;min-width:46px;font-size:14px;background:#ffd469;border-radius:50%;border:3px double #b88316}
+.pesas button:not(:last-child) {background:#c9e6de;border-color:#78ab9d;border-radius:15px 15px 5px 5px}
+.cuaderno table {border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cuaderno td,.cuaderno th {padding:5px;border-bottom:1px solid #d5e0c9}
+.cuaderno code {font-size:1.05rem;overflow-wrap:anywhere;user-select:all;padding:10px;background:#f9edc9}
+.cuaderno select {width:100%}
+.cuaderno .fila {flex-wrap:wrap}
+.cuaderno .fila>* {min-width:0}
+@media print {
+  body>*:not(dialog),dialog button,.controles {display:none!important}
+  dialog[open] {position:static;width:100%!important;max-height:none;overflow:visible;border:none;box-shadow:none;padding:0}
+  dialog::backdrop {background:white}
+  .registro,tr,code {break-inside:avoid}
+}
+/* Las capas de ambiente dejan libres los controles del mapa */
+#mapa::after,#mapa::before {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+#mapa::after {background:var(--cielo,transparent);transition:background 3s}
+#mapa[data-luz=alba]{--cielo:#ffc12a09}
+#mapa[data-luz=tarde]{--cielo:#ff81312b}
+#mapa[data-luz=noche]{--cielo:linear-gradient(#1b267c60,#31285221)}
+#mapa.nublado::after {background:linear-gradient(#47677129,transparent)}
+#mapa.camino1::before,#mapa.camino2::before {inset:57% 0 36%;border-radius:0;background:repeating-linear-gradient(45deg,#83c8c9b0 0 12px,#3183a48a 12px 24px)}
+#mapa.camino2::before {background:#eeac4caa;border-block:2px dashed #fff2ca}
+.parque {position:absolute;right:21%;bottom:32%;width:10%;height:15%;pointer-events:none}
+.parque img {width:100%;height:100%}
+.frente1 .cole img {filter:hue-rotate(95deg)}
+.frente2 .cole img {filter:hue-rotate(330deg)}
+.frente3 .cole img {filter:hue-rotate(190deg)}
+.operario {width:34%;height:39%;position:absolute;left:80%;bottom:4%;z-index:2;overflow:visible}
+.humo {position:absolute;top:3%;left:28%;border-radius:50%;background:#fff8df;width:10%;height:10%;opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .vecino {animation:pasear 22s linear infinite alternate}
+  .v1,.v3 {animation-direction:alternate-reverse;animation-delay:-6s}
+  .v2,.v4 {animation-duration:29s;animation-delay:-10s}
+  .centimo {animation:merodear 15s ease-in-out infinite}
+  .humo {animation:chimenea 3s ease-out infinite}
+  .humo.otro {animation-delay:-1.5s}
+  .operario g {transform-origin:20px 22px;animation:martillo 1.1s infinite}
+  .parque.p1 img {transform-origin:bottom;animation:brisa 4s infinite alternate}
+  .edificio canvas {animation:brisa 5s infinite alternate}
+}
+@keyframes pasear {0%,10%{translate:0 0}40%,53%{translate:9cqw 6cqw}70%,76%{translate:12cqw 2cqw}95%,100%{translate:10cqw -2cqw}}
+@keyframes merodear {0%,20%,100%{translate:0}40%,60%{translate:-4cqw -11cqw}70%{translate:0 -14cqw}}
+@keyframes chimenea {0%{opacity:.9}100%{translate:120% -300%;opacity:0;scale:1.9}}
+@keyframes martillo {50%{transform:rotate(-50deg)}65%{transform:rotate(15deg)}}
+@keyframes brisa {to{rotate:1.2deg}}
+@media(max-width:940px) {
+  .ruta {padding:6px;gap:6px;font-size:.95rem}
+  .ruta .mini {width:38px;height:39px}
+  .ruta small {font-size:.7rem}
+}
+@media(max-width:650px) {
+  #rutas {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #rutas .principal {grid-column:1/-1}
+  .ruta {font-size:.88rem}
+  .ruta .mini {width:30px}
+  .pasos {grid-template-columns:1fr}
+  .stock,.recetas,.vender {font-size:.84rem}
+  .stock span,.vender button,.recetas button {padding:6px}
+  .avatares {gap:3px}
+  .cuaderno table {font-size:.8rem}
+  .cuaderno .fila {flex-direction:column}
+  .cuaderno .fila>* {width:100%}
+  .postal b {font-size:.84rem}
+  #progreso {white-space:nowrap}
+}
+
+.itinerario {display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding-block:2px}
+.itinerario button {padding:3px;background:#d9ecdf;border-radius:10px;font-size:.81rem}
+.itinerario [aria-current=step] {background:#0d584a;color:white}
+.itinerario button:disabled {background:#edece2;color:#69736f;cursor:default}
+.guirnalda {display:flex;justify-content:space-around;position:absolute;inset:2% 2% auto;pointer-events:none;border-top:2px solid #ffe6aa}
+.guirnalda i {width:3.3%;aspect-ratio:1/1.3;clip-path:polygon(0 0,100% 0,50% 100%);background:#ffd542}
+.guirnalda i:nth-child(3n) {background:#eb6952}
+.guirnalda i:nth-child(3n+1) {background:#80d8d1}
+#suma:empty {display:none}
+#suma {color:var(--verde);font-weight:bold}
+@media(max-width:550px) {
+  .itinerario {grid-template-columns:repeat(3,1fr)}
+  .itinerario button {font-size:.77rem}
+}

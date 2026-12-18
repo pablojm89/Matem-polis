@@ -11,7 +11,7 @@
 //     se abre el juego. Nunca se mezclan archivos de dos versiones.
 'use strict';
 
-const VERSION = 'p0.29-be5b0d';
+const VERSION = 'p0.30-200e12';
 const PREFIJO = 'matemopolis-p0-copia-';
 const COPIA = PREFIJO + VERSION;
 const PORTADA = 'index.html';
@@ -63,8 +63,8 @@ const ARCHIVOS = [
   ["ui/que-hacer.js", '051bf6d7770a84e126ac21361fa1e603d86aa247c8d22a6c65538bf39da91d9c', 'text/javascript; charset=utf-8'],
   ["ui/quieto.js", 'fbcfa935b104cc5d182bffa049bf17a753b7b8ba2cd1fa766e7c428f5343edd5', 'text/javascript; charset=utf-8'],
   ["ui/textos.js", 'e0871f5e8fd12629324c8d55e26010d9ef9374b495f81707a099e420c3b46199', 'text/javascript; charset=utf-8'],
-  ["ui/version.js", '34911cd7da64ac9436d415cf61e588470d1e4c9e2c96f5ead77a95f53ffe9b75', 'text/javascript; charset=utf-8'],
-  ["../sim/economia.js", '19254dc58748497c501d5dae994007ab9f64c9d4da44ba7a5facdca017bcbac4', 'text/javascript; charset=utf-8'],
+  ["ui/version.js", 'f692ea9941792c6923dba25fd558d7618f2d25819e9b9261d21739d14d83fa04', 'text/javascript; charset=utf-8'],
+  ["../sim/economia.js", 'd017301adb68cd80e8d3c898bcacce0e42906b30076c74a9a8cf0588ff4b7daa', 'text/javascript; charset=utf-8'],
   ["../sim/jornada.js", '9461898da277725e5a445cbde665dbde213f4fe712f60fea475b933c6bf6bcfe', 'text/javascript; charset=utf-8'],
 ];
 

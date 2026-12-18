@@ -1,6 +1,8 @@
 # Plan de Matemópolis
 
-**Resumen.** *Matemópolis: el cole y su barrio* es un juego web de gestión para trabajar todas las matemáticas de 2.º ciclo (3.º y 4.º). El concepto y la especificación de la primera calle están escritos y comprobados con programas; ahora se construye el **prototipo de cajas grises** (entrega 0), que diez alumnos probarán una hora. Este curso se hace una calle, no seis. Lo que manda sobre lo demás sigue sin saberse: si los ordenadores del centro conservan la partida de cada niño. Nada de esto lo ha probado todavía ningún alumno: todos los tiempos, precios y porcentajes son supuestos hasta el piloto.
+**Estado actual.** La [partida libre](README.md) reúne la gestión de la calle del Colegio, una campaña por seis zonas, producción, personalización y práctica adaptativa. El [servidor de aula](aula/README.md) añade plazas por código, tareas y un cuaderno propio. El plan original y sus hipótesis de equilibrio se conservan debajo como referencia histórica. La ampliación se ha probado con partidas ficticias. Falta contrastar los resultados en el centro.
+
+**Plan escolar original.** *Matemópolis: el cole y su barrio* es un juego web de gestión para trabajar todas las matemáticas de 2.º ciclo (3.º y 4.º). El concepto y la especificación de la primera calle están escritos y comprobados con programas; ahora se construye el **prototipo de cajas grises** (entrega 0), que diez alumnos probarán una hora. Este curso se hace una calle, no seis. Lo que manda sobre lo demás sigue sin saberse: si los ordenadores del centro conservan la partida de cada niño. Nada de esto lo ha probado todavía ningún alumno: todos los tiempos, precios y porcentajes son supuestos hasta el piloto.
 
 Las decisiones están aquí; lo hablado con Pablo, por fechas, en `BITACORA.md`; el detalle, en `diseno/`.
 
@@ -60,7 +62,7 @@ Las decisiones están aquí; lo hablado con Pablo, por fechas, en `BITACORA.md`;
 | Entrega | Qué tiene | Estado |
 |---|---|---|
 | **Especificación de la primera calle** | Economía simulada, mapa de las 95 destrezas del ciclo, actividades, motor de dominio, guion, maestro, pantallas, técnica, arte | **Escrita, revisada por seis revisores y corregida.** Sirve para 3.º y para 4.º. Queda una pasada de cierre (apartado 6 bis) y meterle el cuaderno común |
-| **0. Prototipo de cajas grises** | Tres lugares sin dibujos, cinco destrezas, campana y timbre, variante sin cuentas; mide solo y descarga un archivo anónimo por puesto | **En construcción** |
+| **0. Prototipo de cajas grises** | Tres lugares sin dibujos, cinco destrezas, campana y timbre, variante sin cuentas; mide solo y descarga un archivo anónimo por puesto | **Disponible en `prototipo/`** |
 | **Piloto** | Una sesión de sala con diez alumnos | Depende de Pablo |
 | **1a. La calle jugable** | Cinco lugares, tablón, talleres, 24 destrezas por curso, motor de dominio, parejas, Tachón, resguardo en papel. 48 ilustraciones | Después del piloto |
 | **1b. La parte del maestro** | Informe por alumno, nota por criterio, página de pizarra, días de revisión | Cuando la 1a lleve dos semanas en clase |

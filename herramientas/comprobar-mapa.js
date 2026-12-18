@@ -27,6 +27,7 @@ const rutaMapa = path.resolve(opciones.mapa || path.join(AQUI, '..', 'datos', 'm
 const candidatasCurriculo = [
   opciones.curriculo,
   process.env.MATEMOPOLIS_CURRICULO,
+  path.join(AQUI, '..', '..', 'normativa-primaria-andalucia', 'datos', 'curriculo-primaria-andalucia.json'),
   path.join(AQUI, '..', '..', '..', '..', 'normativa-primaria-andalucia', 'datos', 'curriculo-primaria-andalucia.json'),
   '/home/user/normativa-primaria-andalucia/datos/curriculo-primaria-andalucia.json',
 ].filter((r) => typeof r === 'string' && r);
