@@ -1,0 +1,86 @@
+{
+  "lote": 1,
+  "archivos": [
+    {
+      "nombre": "puesto-provisional.png",
+      "sha256": "bb3105be14d273645e72a80ae634b26425cdc527e46a6b8aacf5a5c471809b7a",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "nueva",
+      "adjuntas": [
+        "plantilla-base.png",
+        "panaderia-n1.png"
+      ],
+      "notas": "La herramienta de integración coloca la base en la posición de la plantilla."
+    },
+    {
+      "nombre": "andamio.png",
+      "sha256": "26ca56ef964f75b81b012f03f9332aa507fba98e159e7d633949e6d9740c0f8b",
+      "ancho": 1254,
+      "alto": 1254,
+      "modo": "nueva",
+      "adjuntas": [
+        "plantilla-base.png",
+        "panaderia-n1.png"
+      ],
+      "notas": "Hay un margen inferior al 3 % en algún borde. Motivos completos al revisar sobre fondo oscuro."
+    },
+    {
+      "nombre": "hoja-obras-pequenas.png",
+      "sha256": "71b43b828115243773828d423b7ebbee8b301f80b8836e62361ddccb699952ba",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "panaderia-n1.png",
+        "colegio-n1.png"
+      ],
+      "notas": "Hay un margen inferior al 3 % en algún borde. Motivos completos al revisar sobre fondo oscuro."
+    },
+    {
+      "nombre": "lamina-barrio-dormido.png",
+      "sha256": "0d593a40b29c7ff6655b94f499d24b11f2e7d55afa46fdd8173fcfe5fc3d9a6e",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "panaderia-n1.png"
+      ],
+      "notas": ""
+    },
+    {
+      "nombre": "mostrador-panaderia.png",
+      "sha256": "d8cb9996a37354ec0369e95708c507876a000dfb1ded3db28148f3952c89463e",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "panaderia-n1.png"
+      ],
+      "notas": ""
+    },
+    {
+      "nombre": "mostrador-papeleria.png",
+      "sha256": "cc4846d1d38b7d7021d9e8d3e64d7bf528d8a96003c6b4486dcccc8d4f46ab56",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "papeleria-n1.png"
+      ],
+      "notas": ""
+    },
+    {
+      "nombre": "portada.png",
+      "sha256": "9a64b384347769d07e77355bd2348c8b16f8256675f3dc0c1d5c0a4c9164ac25",
+      "ancho": 1536,
+      "alto": 1024,
+      "modo": "nueva",
+      "adjuntas": [
+        "panaderia-n1.png",
+        "icono.png"
+      ],
+      "notas": "Hay un margen inferior al 3 % en algún borde. Motivos completos al revisar sobre fondo oscuro."
+    }
+  ]
+}
