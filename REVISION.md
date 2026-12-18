@@ -31,13 +31,21 @@ Estos cuatro pasos corresponden a la versión libre. Se pueden reproducir las co
 - La prueba `pruebas/ilustraciones-libres.test.js` comprueba la presencia de las 48 piezas y sus 36 recortes, el formato y la ausencia de duplicados. La comprobación de navegador abrió el álbum, amplió una ilustración, cambió los toldos, mostró los seis edificios mejorados, los dos mostradores, las obras y la fiesta con y sin red.
 - El integrador avisó del margen de varias imágenes, la escala del reloj de Tachón y el encaje del Huerto. Se revisaron las siluetas y la presentación en la calle. El Huerto mejorado conserva una pequeña diferencia de perspectiva frente a la plantilla.
 
-## Qué falta para la entrega escolar
+## Ampliación de la ciudad y el aula
 
-| Orden | Trabajo | Cuándo se considera listo |
+| Fase | Entrega | Comprobación |
 |---|---|---|
-| 1 | Probar el guardado con los perfiles del centro y ejecutar el piloto de diez puestos según [el protocolo](diseno/09-entrega-0-prototipo.md). Usar el piloto sin dibujos para la comparación | Hay resultados para las siete preguntas de PLAN.md, incluidos segundos por cuenta, segundo turno voluntario y decisiones de compra. Se revisan los supuestos de tiempos y precios |
-| 2 | Completar las actividades previstas para cada curso, conectar el motor de dominio y revisar accesibilidad con teclado, ayudas y parejas | Cada una de las 24 destrezas previstas por curso tiene actividad, corrección y prueba. Se demuestra que los repasos y la dificultad sobreviven al cambio de sesión |
-| 3 | Integrar el cuaderno común, la recuperación y los informes del maestro con datos de prueba | Un cambio de equipo conserva el barrio correcto, cada alumno ve solo lo suyo y el docente puede explicar la evidencia de cada criterio antes de activar notas |
-| 4 | Evaluar la primera calle en aula antes de ampliar contenido | Se revisa el uso con alumnado y se decide el alcance de la siguiente calle |
+| 1. Barrio | Personajes, obras, luz, sonido opcional, rótulos, avatar, posiciones, camino, fachada y plaza | Cambiar el plano, recargar y comprobar las posiciones y los nombres |
+| 2. Gestión | Diez productos, recetas por tandas, venta con límites de almacén y mejores precios al abrir tiendas | Preparar menús y lotes, comprobar el inventario y vender |
+| 3. Campaña y aprendizaje | Seis zonas ilustradas, 18 encargos, seis eventos, materiales interactivos y libreta | Completar el recorrido, probar los tres niveles de las 95 familias y abrir las nueve propuestas de observación |
+| 4. Aula | Servidor de Node con SQLite, códigos por plaza, tareas con caducidad, biblioteca cooperativa, informes y revisión docente | Acceder desde dos navegadores, aislar clases, rechazar guardados antiguos y revocar accesos |
+
+El centro de gestión sigue siendo la calle del Colegio. Las demás zonas son destinos con encargos propios. El molino forma parte de la pantalla de producción. Las imágenes nuevas se sirven desde `juego/zonas/`. El catálogo del piloto permanece independiente.
+
+## Validación escolar pendiente
+
+1. Ejecutar el piloto de diez puestos según [el protocolo](diseno/09-entrega-0-prototipo.md). Revisar tiempos, precios, accesibilidad y decisiones de los jugadores antes de dar por validado el equilibrio.
+2. Contrastar las familias de práctica, la interpretación de errores, las ayudas y las propuestas de nota con el profesorado. La libreta cubre una selección de ejercicios por destreza y conserva el motor original. El trabajo oral y las producciones abiertas se revisan en clase.
+3. Elegir un alojamiento autorizado con almacenamiento persistente, HTTPS, restricción de altas y copias. Probar restauración y borrado en los equipos del centro. El cuaderno de Matemópolis es independiente de los servicios externos.
 
 Los casos marcados como pendientes en la suite original documentan límites de equilibrado del simulador y del piloto. Por ejemplo, un turno lento no siempre duplica la velocidad de construcción. No se han rebajado sus umbrales.

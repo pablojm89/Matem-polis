@@ -5,7 +5,7 @@ const local = JSON.parse(document.querySelector('#sin-red')?.textContent || 'nul
 export const datosLocales = local?.datos;
 const nuevas = /^(puesto-provisional|andamio|hoja-(?!delegados)|lamina-barrio|mostrador-|portada|apoyo-|tachon-)|-n2$/;
 export const dibujo = id => local ? local.imagenes[id] :
-  (nuevas.test(id) ? 'juego/arte/' : 'arte/') + id + '.webp';
+  (/^(mercado|deporte|centro|estacion|feria|finca)$/.test(id) ? 'juego/zonas/' : nuevas.test(id) ? 'juego/arte/' : 'arte/') + id + '.webp';
 
 const img = (id, clase = '') => `<img alt="" class="${clase}" src="${dibujo(id)}">`;
 const recortes = {
@@ -30,7 +30,7 @@ export function portada(continuar, btn) {
       ${btn('entrar', continuar ? 'Continuar partida' : 'Empezar', 'principal')}
     </div>
     ${img('hoja-centimo-1','gato')}
-  </div>`;
+  </div>${datosLocales ? '' : btn('aula','Entrar al aula','acceso')}`;
 }
 
 export function nivelDe(p, datos, id) {
@@ -48,7 +48,7 @@ export function pieza(id, datos) {
   return mejora ? mejora.lugar + '-n2' : 'colegio-n2';
 }
 
-export function decorado(p, datos, cantidad) {
+export function decorado(p, datos, cantidad, avatar) {
   const tiene = id => p.hechas.includes(id) && !p.por_inaugurar.includes(id);
   const parte = (id, x, y, ancho, alto, clase = '') =>
     `<img alt="" class="detalle ${clase}" style="left:${x}%;top:${y}%;width:${ancho}%;height:${alto}%" src="${dibujo(id)}">`;
@@ -68,9 +68,9 @@ export function decorado(p, datos, cantidad) {
   if (p.adornos.farola) cosas.push(parte(pieza('farola',datos), 11, 61, 5, 17));
   for (let i = 0; i < cantidad; i++) {
     const n = (i + p.jornadas_jugadas - 1) % 6 + 1;
-    cosas.push(parte('hoja-poblacion-' + n, 12 + i * 14, 49, 7, 15));
+    cosas.push(parte('hoja-poblacion-' + n, 12 + i * 14, 49, 7, 15, 'vecino v'+i));
   }
-  cosas.push(parte('hoja-delegados-' + ((p.jornadas_jugadas - 1) % 6 + 1), 82, 49, 7, 16));
+  cosas.push(parte('hoja-delegados-' + (avatar || (p.jornadas_jugadas - 1) % 6 + 1), 82, 49, 7, 16));
   return cosas.join('');
 }
 

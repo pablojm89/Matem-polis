@@ -183,3 +183,7 @@ Se revisó el estado de la rama principal en `3407243` para dejar una partida ut
 ## Ilustraciones completas de la partida libre
 
 Se completaron los lotes de producción con siete imágenes para la portada, las obras y los mostradores y cuatro gestos de la seño de apoyo y Tachón. La partida libre incorpora las 48 imágenes y 36 recortes. Se probaron la portada, los estados de obra, los seis edificios mejorados, la decoración, las actividades, el reto y la galería. Las entregas en PNG conservan manifiestos separados y las fichas del piloto conservan sus estados de aprobación. Véase [REVISION.md](REVISION.md).
+
+## 18-12-2026 · La ciudad y el aula
+
+Se amplió la partida libre con seis zonas, producción, personalización, eventos, práctica adaptativa y biblioteca. Se incorporaron cinco fondos de destinos y uno del molino con el estilo de cartulina de la primera calle. El servidor opcional ofrece un cuaderno propio para 3.º y 4.º. Se probaron la campaña, la versión autónoma y el cambio de navegador con códigos ficticios. El despliegue escolar y la observación con alumnado siguen pendientes. Véanse [la revisión](REVISION.md) y [la guía de aula](aula/README.md).

@@ -36,9 +36,9 @@ def exportar(destino):
     html = html.replace('<link rel="stylesheet" href="juego/estilo.css">', '<style>' + css + '</style>')
     html = re.sub(r'"arte/([\w.-]+)"', lambda m: '"' + imagen(m[1]) + '"', html)
     recursos = {p.stem: uri('image/webp', p.read_bytes())
-                for carpeta in ('arte', 'juego/arte') for p in (RAIZ / carpeta).glob('*.webp')}
+                for carpeta in ('arte', 'juego/arte', 'juego/zonas') for p in (RAIZ / carpeta).glob('*.webp')}
     datos = {k: json.loads((RAIZ / 'datos' / (k + '.json')).read_text())
-             for k in ('economia', 'problemas-tablon')}
+             for k in ('economia', 'problemas-tablon', 'mapa-destrezas')}
     catalogo = json.loads((RAIZ / 'datos/arte.json').read_text())
     datos['arte'] = {k: {'nombre': f['nombre'], 'lote': f['lote']} for k, f in catalogo.items()
                      if not k.startswith('_') and f['lote'] in (1, 2)}

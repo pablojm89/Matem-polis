@@ -1,4 +1,6 @@
 // Partida libre. La sesión experimental del piloto tiene su propio hilo y guardado.
+import { cobrarCiudad } from './ciudad.js';
+import { apuntar, analizar, escalon } from './libreta.js';
 import * as eco from '../sim/economia.js';
 import { crearAzar, semillaDe } from '../nucleo/azar.js';
 import { fabricarCaso } from '../actividades/problemas.js';
@@ -41,6 +43,8 @@ export function amanecer(s, datos) {
 function problema(plantilla, nivel, azar) {
   const { valores, respuesta, texto } = fabricarCaso(plantilla, 'e' + nivel, azar);
   const r = plantilla.respuesta;
+  const n = {'problema-con-el-dato-escondido':51,'problema-de-repartir-y-agrupar':47,
+    'problema-de-dos-pasos-guiado':49}[plantilla.destrezas?.despues] ?? 46;
   const campos = [[r.unidad, respuesta.principal]];
   if (r.segunda) campos.push([r.segunda.unidad + ' que sobran', respuesta.segunda]);
   const numeros = { ...valores, m: respuesta.intermedia };
@@ -48,7 +52,7 @@ function problema(plantilla, nivel, azar) {
     .replace('*', '×').replace('/', '÷').replace('techo', 'redondea hacia arriba ').replace('suelo', 'parte entera de ');
   const pista = 'Prueba con ' + cuenta(r.intermedia || r.formula) + '.';
   const paso = r.intermedia ? cuenta(r.intermedia) + ' = ' + respuesta.intermedia + '. Después, ' : '';
-  return { frase: texto.enunciado.join(' '), pregunta: texto.pregunta, campos, pista,
+  return { n, frase: texto.enunciado.join(' '), pregunta: texto.pregunta, campos, pista,
     prueba: paso + cuenta(r.formula) + ' = ' + respuesta.principal +
       (r.segunda ? '. Sobran ' + respuesta.segunda + '.' : '') };
 }
@@ -77,7 +81,10 @@ export function empezar(s, lugar, plantillas) {
   for (let i = 0; i < (tipo === 'pedido' ? 1 : 3); i++) {
     for (let intento = 0; intento < 20; intento++) {
       const semilla = semillaDe(s.semilla, s.serie, i, intento);
-      const e = ejercicio(claves[i % claves.length], s.nivel, semilla, plantillas, lugar);
+      const clave = claves[i % claves.length];
+      const n = {calculo:15, tablas:25, tablasAltas:26, reparto:33, filas:24, problemas:46}[clave];
+      const nivel = escalon(s,n);
+      const e = {n, nivel, ...ejercicio(clave, nivel, semilla, plantillas, lugar)};
       if (intento < 19 && lista.some(x => x.frase === e.frase && x.pregunta === e.pregunta)) continue;
       lista.push(e);
       break;
@@ -91,13 +98,22 @@ export function comprobar(s, datos, valores) {
   if (!t || t.resuelta) return;
   const ejercicio = t.lista[t.resultados.length];
   if (!ejercicio.campos.every(([, n], i) => valores[i] === n)) {
+    t.error ??= analizar(ejercicio,valores);
     t.fallos++;
     return;
   }
   const primera = !t.fallos && !t.ayuda;
+  if (t.orden?.repetir==null) {
+    apuntar(s,t,ejercicio,primera);
+    if (s.barrio) s.barrio.libros++;
+  }
   t.resultados.push(primera ? 'primera' : 'corregido');
   t.resuelta = true;
   t.chispas = 0;
+  if (t.tipo === 'ciudad') {
+    t.premio = cobrarCiudad(s,datos);
+    return;
+  }
   if (primera && t.tipo !== 'taller') {
     t.chispas = eco.chispasPorAcierto(datos, t.tipo, t.lista.length);
     s.partida = eco.darChispas(s.partida, datos, t.chispas).partida;
@@ -118,7 +134,7 @@ export function siguiente(s) {
   const t = s.tarea;
   if (!t?.resuelta) return;
   if (t.resultados.length === t.lista.length) s.tarea = null;
-  else Object.assign(t, { resuelta: false, ayuda: false, fallos: 0 });
+  else Object.assign(t, { resuelta: false, ayuda: false, fallos: 0, error:null });
 }
 
 // Tras el título se puede seguir jugando con el catálogo de la primera calle.

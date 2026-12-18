@@ -216,3 +216,130 @@ dialog:has(.escena) .pila {gap:10px}
 }
 @keyframes resaltar {35% {color:#ffd05c;transform:scale(1.12)}}
 @keyframes aparecer {from {opacity:0;transform:translateY(7px)}}
+
+/* El pasaporte, la despensa y el cuaderno */
+.acceso {position:absolute;right:3%;top:3%;background:var(--papel);box-shadow:var(--sombra)}
+#rutas {display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ruta {background:#fffdf5;flex:1;display:flex;align-items:center;gap:12px;padding:7px 12px;text-align:left;box-shadow:0 3px 0 #c6ddce;font-size:1.04rem}
+.ruta:first-child {background:#136455;color:white;box-shadow:0 3px 0 #093e38}
+.ruta small {font-size:.79rem;display:block;font-weight:500;line-height:1.2}
+.mini {width:52px;height:46px;object-fit:contain}
+.ruta:nth-child(2) img,.ruta:first-child img {object-fit:cover;border-radius:10px}
+.ruta:first-child img[src*="colegio"] {object-fit:contain}
+dialog.excursion,dialog.cuaderno {width:min(670px,96vw)}
+.postal {position:relative}
+.paisaje,.campo {display:block;width:100%;height:clamp(145px,32vh,370px);object-fit:cover;border-radius:17px}
+.campo {height:155px;object-position:50% 38%}
+.anfitrion {position:absolute;bottom:0;left:2%;height:55%;filter:drop-shadow(0 3px 2px #522f2166)}
+.postal b {background:#124f48;color:white;border-radius:20px;position:absolute;right:2%;bottom:5%;padding:5px 12px}
+.pasos,.recetas,.stock,.avatares {display:grid;gap:8px;align-items:stretch}
+.pasos {grid-template-columns:repeat(3,1fr);align-items:center}
+.pasos span {color:#68776c;font-weight:bold}
+.stock,.recetas {grid-template-columns:1fr 1fr}
+.stock span,.registro {background:#f6eed5;border-radius:8px;padding:5px 10px;text-align:left}
+.stock b,.recetas b {float:right}
+.recetas button {background:#dceee0;text-align:left}
+.recetas button:disabled {background:#ecebe2;color:#64706c;cursor:default}
+.recetas small {display:block;font-weight:500}
+.vender {display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.vender b {margin-right:auto}
+.avatares {grid-template-columns:repeat(6,1fr)}
+.avatares button {padding:3px}
+.avatares .mini {width:100%;height:75px}
+.avatares [aria-pressed=true] {background:var(--oro)}
+select {max-width:100%;text-overflow:ellipsis}
+dialog .fila select {min-width:0}
+.estante {background:#754022;border:7px solid #bd7345;display:flex;gap:1%;align-items:flex-end;height:74px;padding:0 7px}
+.estante i {background:#e5a545;height:75%;width:4%;border:solid #ffffff60;border-width:6px 0}
+.estante i:nth-child(2n) {height:90%;background:#79bdae}
+.estante i:nth-child(3n) {background:#d55343;height:65%}
+.esfera {width:115px;height:115px;align-self:center}
+.barraDatos {display:inline-block;height:19px;background:#159679;border-radius:4px;vertical-align:middle}
+.muestra {width:min(100%,310px);display:grid;grid-template-columns:repeat(var(--columnas),1fr);gap:3px;margin:auto}
+.muestra button {background:#e3e7d5;min-height:25px;padding:0;border-radius:3px;border:1px solid #c8caba}
+.suelo [aria-pressed=true] {background:linear-gradient(45deg,#258785 50%,#64bca7 50%)}
+.bandejas {padding:8px;background:#875236;border-radius:8px}
+.bandejas button {border-radius:50%;background:linear-gradient(130deg,#ea9337 44%,#ffdc81 45% 54%,#ed9734 55%);border:2px solid #ffc659}
+.bandejas [aria-pressed=true] {opacity:.25}
+.piezas {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.piezas button:not(:last-child) {padding:0 4px;min-width:46px;font-size:14px;background:#ffd469;border-radius:50%;border:3px double #b88316}
+.pesas button:not(:last-child) {background:#c9e6de;border-color:#78ab9d;border-radius:15px 15px 5px 5px}
+.cuaderno table {border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cuaderno td,.cuaderno th {padding:5px;border-bottom:1px solid #d5e0c9}
+.cuaderno code {font-size:1.05rem;overflow-wrap:anywhere;user-select:all;padding:10px;background:#f9edc9}
+.cuaderno select {width:100%}
+.cuaderno .fila {flex-wrap:wrap}
+.cuaderno .fila>* {min-width:0}
+@media print {
+  body>*:not(dialog),dialog button,.controles {display:none!important}
+  dialog[open] {position:static;width:100%!important;max-height:none;overflow:visible;border:none;box-shadow:none;padding:0}
+  dialog::backdrop {background:white}
+  .registro,tr,code {break-inside:avoid}
+}
+/* Las capas de ambiente dejan libres los controles del mapa */
+#mapa::after,#mapa::before {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+#mapa::after {background:var(--cielo,transparent);transition:background 3s}
+#mapa[data-luz=alba]{--cielo:#ffc12a09}
+#mapa[data-luz=tarde]{--cielo:#ff81312b}
+#mapa[data-luz=noche]{--cielo:linear-gradient(#1b267c60,#31285221)}
+#mapa.nublado::after {background:linear-gradient(#47677129,transparent)}
+#mapa.camino1::before,#mapa.camino2::before {inset:57% 0 36%;border-radius:0;background:repeating-linear-gradient(45deg,#83c8c9b0 0 12px,#3183a48a 12px 24px)}
+#mapa.camino2::before {background:#eeac4caa;border-block:2px dashed #fff2ca}
+.parque {position:absolute;right:21%;bottom:32%;width:10%;height:15%;pointer-events:none}
+.parque img {width:100%;height:100%}
+.frente1 .cole img {filter:hue-rotate(95deg)}
+.frente2 .cole img {filter:hue-rotate(330deg)}
+.frente3 .cole img {filter:hue-rotate(190deg)}
+.operario {width:34%;height:39%;position:absolute;left:80%;bottom:4%;z-index:2;overflow:visible}
+.humo {position:absolute;top:3%;left:28%;border-radius:50%;background:#fff8df;width:10%;height:10%;opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .vecino {animation:pasear 22s linear infinite alternate}
+  .v1,.v3 {animation-direction:alternate-reverse;animation-delay:-6s}
+  .v2,.v4 {animation-duration:29s;animation-delay:-10s}
+  .centimo {animation:merodear 15s ease-in-out infinite}
+  .humo {animation:chimenea 3s ease-out infinite}
+  .humo.otro {animation-delay:-1.5s}
+  .operario g {transform-origin:20px 22px;animation:martillo 1.1s infinite}
+  .parque.p1 img {transform-origin:bottom;animation:brisa 4s infinite alternate}
+  .edificio canvas {animation:brisa 5s infinite alternate}
+}
+@keyframes pasear {0%,10%{translate:0 0}40%,53%{translate:9cqw 6cqw}70%,76%{translate:12cqw 2cqw}95%,100%{translate:10cqw -2cqw}}
+@keyframes merodear {0%,20%,100%{translate:0}40%,60%{translate:-4cqw -11cqw}70%{translate:0 -14cqw}}
+@keyframes chimenea {0%{opacity:.9}100%{translate:120% -300%;opacity:0;scale:1.9}}
+@keyframes martillo {50%{transform:rotate(-50deg)}65%{transform:rotate(15deg)}}
+@keyframes brisa {to{rotate:1.2deg}}
+@media(max-width:940px) {
+  .ruta {padding:6px;gap:6px;font-size:.95rem}
+  .ruta .mini {width:38px;height:39px}
+  .ruta small {font-size:.7rem}
+}
+@media(max-width:650px) {
+  #rutas {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #rutas .principal {grid-column:1/-1}
+  .ruta {font-size:.88rem}
+  .ruta .mini {width:30px}
+  .pasos {grid-template-columns:1fr}
+  .stock,.recetas,.vender {font-size:.84rem}
+  .stock span,.vender button,.recetas button {padding:6px}
+  .avatares {gap:3px}
+  .cuaderno table {font-size:.8rem}
+  .cuaderno .fila {flex-direction:column}
+  .cuaderno .fila>* {width:100%}
+  .postal b {font-size:.84rem}
+  #progreso {white-space:nowrap}
+}
+
+.itinerario {display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding-block:2px}
+.itinerario button {padding:3px;background:#d9ecdf;border-radius:10px;font-size:.81rem}
+.itinerario [aria-current=step] {background:#0d584a;color:white}
+.itinerario button:disabled {background:#edece2;color:#69736f;cursor:default}
+.guirnalda {display:flex;justify-content:space-around;position:absolute;inset:2% 2% auto;pointer-events:none;border-top:2px solid #ffe6aa}
+.guirnalda i {width:3.3%;aspect-ratio:1/1.3;clip-path:polygon(0 0,100% 0,50% 100%);background:#ffd542}
+.guirnalda i:nth-child(3n) {background:#eb6952}
+.guirnalda i:nth-child(3n+1) {background:#80d8d1}
+#suma:empty {display:none}
+#suma {color:var(--verde);font-weight:bold}
+@media(max-width:550px) {
+  .itinerario {grid-template-columns:repeat(3,1fr)}
+  .itinerario button {font-size:.77rem}
+}

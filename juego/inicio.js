@@ -1,3 +1,8 @@
+import { preparar } from './ciudad.js';
+import { cargar, perfil } from './libreta.js';
+import { paseo, rutas, material, luz, letrero } from './paseo.js';
+import { sesion, aula, guardarAula, cerrarDocente } from './aula.js';
+import { sonido, ambiente } from './ambiente.js';
 import * as eco from '../sim/economia.js';
 import { obras, tituloObra } from './obras.js';
 import { construir, nueva, empezar, comprobar, siguiente, completada, talleres, amanecer, semana } from './partida.js';
@@ -13,6 +18,7 @@ const crear = () => nueva(datos, crypto.getRandomValues(new Uint32Array(1))[0]);
 
 function guardar() {
   if (bloqueada) return;
+  if (sesion) return guardarAula(s);
   try {
     if (localStorage.getItem(clave) !== ultimoTexto) {
       bloqueada = true;
@@ -59,19 +65,23 @@ const solares = [
 
 function solar([id, titulo, x, y, arte]) {
   const p = s.partida;
+  if (!arte) {
+    const pos = solares.filter(a=>!a[4])[s.barrio.puestos.indexOf(id)];
+    if (pos) [, , x, y] = pos;
+  }
   const clase = id === 'cole' ? 'cole' : arte ? '' : p.por_inaugurar.includes(id) ? 'listo' :
     p.hechas.includes(id) ? 'abierto' : p.obras.some(o => o.id === id) ? 'obra' : 'cerrado';
   const detalle = clase === 'listo' ? ' ✦' : clase === 'obra' ? ' ◷' : clase === 'cerrado' ?
     ` <b class="precio">· ${eco.obraDelCatalogo(datos, id).precio}</b>` : '';
   return `<button class="solar ${clase} ${id === seleccionado ? 'elegido' : ''}"
     style="left:${x - (clase === 'cole' ? 15.5 : 7.5)}%;top:${y}%" data-accion="${arte ? id : 'ver-' + id}">
-    ${fachada(p, datos, id, arte)}<span>${titulo}${detalle}</span></button>`;
+    ${fachada(p, datos, id, arte)}<span>${letrero(s,id,titulo)}${detalle}</span></button>`;
 }
 
 function panel() {
   const p = s.partida;
   const id = seleccionado;
-  const dia = rotulo('Día ' + p.jornadas_jugadas + ' · Nivel ' + s.nivel);
+  const dia = rotulo('Día ' + p.jornadas_jugadas + (s.manual?' · Nivel '+s.nivel:' · Adaptativo'));
   const lista = p.por_inaugurar[0];
   if (lista) return imagen('dire-cinta') + rotulo('¡Obra terminada!') + '<h3>' + nombre(lista) + '</h3><p>Ya puedes abrir las puertas y recibir a los vecinos.</p>' + btn('abrir', 'Cortar la cinta', 'principal');
   if (p.jornada.timbre) return imagen('reme-jarras') + '<h3>¡Ha sonado el timbre!</h3><p>Reme adelantará las obras durante la noche. Mañana recogerás la caja de tus tiendas.</p>' + btn('noche', 'Empezar otro día', 'principal');
@@ -108,6 +118,8 @@ function panel() {
 
 function pintar() {
   const p = s.partida;
+  preparar(s);
+  perfil(s,sesion?.curso,!sesion);
   const anteriores = [...document.querySelectorAll('.dato b')].map(b => b.textContent);
   $('#recursos').innerHTML = [['Ladrillos', p.ladrillos], ['Farol', p.chispas_farol + '/' + datos.farol.capacidad], ['Vecinos', eco.poblacion(p, datos)]]
     .map(([k,v]) => `<span class="dato" aria-label="${v} ${k}">${icono(k)}<b>${v}</b><small>${k}</small></span>`).join('');
@@ -116,7 +128,9 @@ function pintar() {
   });
   const n = abiertos(p).length;
   $('#progreso').innerHTML = `<span class="puntos">${'<i class="ok"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>${n} de 5 abiertos`;
-  $('#mapa').innerHTML = solares.map(solar).join('') + decorado(p, datos, n);
+  $('#mapa').innerHTML = solares.map(solar).join('') + decorado(p, datos, n, s.barrio.avatar);
+  rutas(s,sesion);
+  ambiente(s);
   alPintar(s, datos, inauguracion);
   inauguracion = null;
   const lateral = $('#panel');
@@ -129,13 +143,13 @@ function mostrar(titulo, contenido, cerrar = true) {
   dialogo.className = '';
   dialogo.innerHTML = `<div class="pila"><h2 id="titulo">${titulo}</h2>${contenido}${cerrar ? btn('cerrar', 'Volver al barrio') : ''}</div>`;
   if (!dialogo.open) dialogo.showModal();
-  dialogo.querySelector('input,button')?.focus({ preventScroll: true });
+  (dialogo.querySelector('input[name=dato]') || dialogo.querySelector('input,button'))?.focus({ preventScroll: true });
   dialogo.scrollTop = 0;
 }
 
 function nivel() {
-  return `<label>Dificultad <select id="nivel">${['Inicial','Media','Avanzada'].map((n,i) =>
-    `<option value="${i+1}" ${s.nivel === i+1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  return `<label>Dificultad <select id="nivel"><option value="0" ${!s.manual ? 'selected' : ''}>Adaptativa</option>${['Inicial','Media','Avanzada'].map((n,i) =>
+    `<option value="${i+1}" ${s.manual && s.nivel === i+1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 }
 
 function huerto(matriz) {
@@ -149,22 +163,22 @@ function tarea() {
   const t = s.tarea;
   const i = t.resultados.length - (t.resuelta ? 1 : 0);
   const e = t.lista[i];
-  const titulo = t.tipo === 'taller' ? talleres[t.lugar][0] : t.tipo === 'pedido' ? 'Pedido del tablón' : nombre(t.lugar);
+  const titulo = t.tipo==='ciudad'?e.nombre:t.tipo === 'taller' ? talleres[t.lugar][0] : t.tipo === 'pedido' ? 'Pedido del tablón' : nombre(t.lugar);
   const ultima = i + 1 === t.lista.length;
-  const resumen = mostrador(s, i) + rotulo((t.tipo === 'taller' ? 'Taller' : 'Encargo') + ' · ' + (i + 1) + ' de ' + t.lista.length);
+  const resumen = (t.tipo==='ciudad'?'':mostrador(s, i)) + rotulo((t.tipo === 'taller' ? 'Taller' : 'Encargo') + ' · ' + (i + 1) + ' de ' + t.lista.length);
   const solucion = e.campos.map(([k,v]) => k + ' · ' + v).join(' / ');
   if (t.resuelta) {
     const premio = t.chispas ? ' +' + t.chispas + ' chispas' : '';
-    const pago = t.tipo === 'taller' ? '¡Has ganado una medalla!' : '+' + t.paga + ' ladrillos' + (t.hucha ? ' · +' + t.hucha + ' en la hucha' : '');
+    const pago = t.tipo==='ciudad'?t.premio:t.tipo === 'taller' ? '¡Has ganado una medalla!' : '+' + t.paga + ' ladrillos' + (t.hucha ? ' · +' + t.hucha + ' en la hucha' : '');
     mostrar(titulo, resumen + '<h3>¡Correcto!' + premio + '</h3><p>' + solucion + '</p><p>' + e.prueba + '</p>' +
-      (ultima ? '<b class="nota bien">' + pago + '</b>' : '') + btn('siguiente', ultima ? 'Volver al barrio' : 'Siguiente', 'principal'), false);
+      (ultima ? '<b class="nota bien">' + pago + '</b>' : '') + btn('siguiente', ultima ? (t.orden?'Continuar':'Volver al barrio') : 'Siguiente', 'principal'), false);
     if (ultima && t.tipo === 'taller') confeti(dialogo);
     return;
   }
   const ayuda = t.ayuda || t.fallos ? '<div role="status" class="nota">' +
     (t.fallos ? 'Vuelve a intentarlo. ' : '') + e.pista +
     (t.fallos >= 2 ? '<br>' + e.prueba + '<br>' + solucion : '') + '</div>' : '';
-  mostrar(titulo, resumen + `<form class="pila"><p>${e.frase}</p>${huerto(e.matriz)}<h3>${e.pregunta}</h3>
+  mostrar(titulo, resumen + `<form class="pila"><p>${e.frase}</p>${huerto(e.matriz)}${material(e)}<h3>${e.pregunta}</h3>
     <div class="fila">${e.campos.map(([k]) => `<label>${k}<input name="dato" inputmode="numeric" pattern="[0-9]+" required maxlength="6" autocomplete="off"></label>`).join('')}</div>
     ${ayuda}<button class="principal">Comprobar</button></form>` +
     (ayuda ? '' : btn('pista','Dame una pista')) + btn('salir','Dejar el ejercicio', ''), false);
@@ -178,6 +192,7 @@ dialogo.addEventListener('submit', ev => {
 });
 
 dialogo.addEventListener('cancel', ev => {
+  if (dialogo.classList.contains('cuaderno')) { cerrarDocente(); dialogo.innerHTML=''; return; }
   if (dialogo.classList.contains('portada')) { ev.preventDefault(); return actuar('entrar'); }
   if (dialogo.querySelector('.ampliacion')) { ev.preventDefault(); return actuar('album-volver'); }
   if (s.tarea) {
@@ -189,7 +204,8 @@ dialogo.addEventListener('cancel', ev => {
 
 dialogo.addEventListener('change', ev => {
   if (ev.target.id === 'nivel') {
-    s.nivel = Number(ev.target.value);
+    s.manual = !!Number(ev.target.value);
+    s.nivel = Number(ev.target.value)||1;
     pintar();
   }
 });
@@ -198,11 +214,36 @@ function actuar(accion) {
   const p = s.partida;
   const [op, ...partes] = accion.split('-');
   const id = partes.join('-');
+  if (op==='aula') {
+    s.partida=eco.pararElReloj(s.partida);
+    if (datosLocales) return mostrar('Aula','<p>Abre la versión del servidor para compartir el progreso de la clase. Tu libreta está disponible sin conexión.</p>'+btn('libreta','Mi libreta'));
+    return aula(id,{mostrar,cambiar(partida,curso) {
+      s=partida||crear();
+      perfil(s,curso,false);
+      s.entro=true;
+      s.partida=eco.pararElReloj(s.partida);
+      seleccionado=null;
+      dialogo.close();
+      dialogo.innerHTML='';
+      $('[data-accion="aula"]').textContent='Mi aula · '+sesion.id;
+      pintar();
+      if (s.tarea) tarea();
+    }});
+  }
+  if (paseo(op,id,{s,aula:sesion,mostrar,pintar,tarea,guardar})) return;
   const puedeMejorar = completada(p, datos) && !p.jornada.timbre;
   if (p.jornada.timbre && (op === 'tablon' || op === 'turno' || (op === 'jugar' && !talleres[id]))) {
     return mostrar('¡Ha sonado el timbre!', '<p>Empieza otro día para seguir ganando ladrillos.</p>' + btn('noche', 'Empezar otro día', 'principal'));
   }
   switch (op) {
+    case 'sonido': return sonido(()=>s);
+    case 'sumar': {
+      const campo=$('input[name=dato]');
+      const anterior=Number(campo.value);
+      campo.value=Number(id)?anterior+Number(id):'';
+      $('#suma').textContent=Number(id)?anterior+' + '+id+' = '+campo.value:'';
+      return;
+    }
     case 'portada':
       dialogo.className = 'portada';
       dialogo.innerHTML = portada(Boolean(s.entro || s.serie || p.primera_tienda), btn);
@@ -225,7 +266,7 @@ function actuar(accion) {
       return mostrar('El reto de Tachón', texto);
     }
     case 'decorar':
-      return mostrar('Personaliza el barrio', personalizar(s, datos, btn));
+      return mostrar('Personaliza el barrio', btn('plano','Personaje, nombre y plano','principal')+personalizar(s, datos, btn));
     case 'color':
       s.toldo = id;
       break;
@@ -270,13 +311,13 @@ function actuar(accion) {
     case 'menu':
       return mostrar('Mi partida', nivel() + `<p>Día ${p.jornadas_jugadas} · Quedan ${tiempo(eco.segundosDeJornadaQueQuedan(p))} min</p>
         <p>${s.medallas} medallas · ${p.estrellas} estrellas<br>Almacén · ${p.ladrillos} de ${eco.capacidadDelAlmacen(p, datos)} ladrillos<br>Hucha · ${p.hucha} ladrillos</p>
-        <p>Solo se guarda en este navegador y dispositivo.</p>` + (p.jornada.turnos_cobrados + p.jornada.pedidos_cobrados >= 3 ? btn('fin','Terminar el día') : '<small>Tras 3 turnos o pedidos puedes terminar el día antes.</small>') + btn('decorar','Personaliza el barrio') + btn('album','Álbum de ilustraciones') + btn('portada','Ver portada') + btn('ayuda', 'Cómo jugar') + btn('reiniciar', 'Nueva partida') +
+        <p>${sesion?'Tu partida se guarda en el servidor del aula.':'Tu partida libre se guarda en este navegador.'}</p>` + (p.jornada.turnos_cobrados + p.jornada.pedidos_cobrados >= 3 ? btn('fin','Terminar el día') : '<small>Tras 3 turnos o pedidos puedes terminar el día antes.</small>') + btn('decorar','Personaliza el barrio') + btn('album','Álbum de ilustraciones') + btn('ayuda', 'Cómo jugar') + (sesion?btn('aula','Mi aula · Cerrar sesión'):btn('portada','Ver portada')+btn('reiniciar', 'Nueva partida')) +
         (datosLocales ? '' : '<small><a href="prototipo/">Piloto de clase</a> · <a href="prueba-ordenadores/">Prueba de ordenadores</a></small>'));
     case 'ayuda':
       return mostrar('Despierta los 5 lugares', `<p>Reme ya ha abierto la Conserjería. Elige la Panadería o la Papelería y pulsa en los edificios para ver cuánto cuesta abrirlos.</p>
         <p>Gana ladrillos atendiendo turnos o resolviendo pedidos del tablón. Si corriges, también cobras. Los primeros 4 turnos y 2 pedidos del día pagan el doble que los siguientes.</p>
         <p>Cada chispa quita un minuto de obra. Sin obra, el farol guarda hasta 6 para la siguiente. Lo que sobra va a la hucha.</p>
-        <p>Cada día dura 25 minutos de juego. Después, las tiendas dan ladrillos y las obras avanzan 15 minutos. En los talleres ganas medallas.</p>` + nivel());
+        <p>Cada día dura 25 minutos de juego. Después, las tiendas dan ladrillos y las obras avanzan 15 minutos. En los talleres ganas medallas.</p><p>En Explorar, resuelve tres encargos por zona. En Producir, transforma trigo en harina y pan o papel en cuadernos. Vende tus productos para financiar obras. Cada respuesta resuelta aporta un libro a la biblioteca.</p>` + nivel());
     case 'reiniciar': return mostrar('¿Empezar de cero?', '<p>Se borrará tu barrio y sus medallas en este navegador.</p>' + btn('borrar','Borrar y empezar','principal'));
     case 'borrar': s = crear(); s.entro = true; seleccionado = null; break;
     case 'taller':
@@ -293,12 +334,21 @@ function actuar(accion) {
     case 'salir': return mostrar('¿Dejar el ejercicio?', '<p>Perderás el progreso del turno sin terminar.</p>' + btn('seguir','Seguir','principal') + btn('dejar','Dejarlo'), false);
     case 'seguir': return tarea();
     case 'dejar': s.tarea = null; break;
-    case 'siguiente':
+    case 'siguiente': {
+      const orden=s.tarea.orden;
       siguiente(s);
+      if (orden) {
+        pintar();
+        if (orden.cantidad) return actuar('venta');
+        if (orden.lotes) return actuar('finca');
+        if (orden.paso!=null || orden.repetir!=null) return actuar(orden.repetir!=null?'viaje-'+Math.floor(orden.repetir/3):'viaje');
+        if (orden.practica) return actuar('libreta');
+      }
       guardar();
       if (s.tarea) return tarea();
       if (p.por_inaugurar.length) seleccionado = null;
       break;
+    }
     case 'comprar': {
       if (construir(s, datos, id)) seleccionado = esLugar(id) ? id : null;
       break;
@@ -319,25 +369,29 @@ function actuar(accion) {
 }
 
 function tick() {
-  if (document.hidden || bloqueada || dialogo.classList.contains('portada')) return;
+  if (document.hidden || bloqueada || dialogo.matches('[open].portada,[open].cuaderno')) return;
+  luz(s);
   const antes = s.partida;
   s.partida = eco.ponerAlDia(antes, datos, performance.now()).partida;
   const obra = s.partida.obras.find(o => o.id === eco.obraDeLaFranja(s.partida));
   if (obra && $('#reloj')) {
     $('#reloj').textContent = tiempo(obra.restante_seg);
-    $('progress').value = obra.total_seg - obra.restante_seg;
+    $('#panel progress').value = obra.total_seg - obra.restante_seg;
   }
   if (antes.obras.length !== s.partida.obras.length || antes.jornada.timbre !== s.partida.jornada.timbre) pintar();
   else if (Math.floor(antes.jornada.segundos / 5) !== Math.floor(s.partida.jornada.segundos / 5)) guardar();
 }
 
 async function iniciar() {
-  [datos, { plantillas }, arte] = await Promise.all(['economia', 'problemas-tablon', 'arte'].map(async nombre => {
+  let mapa;
+  [datos, { plantillas }, arte, mapa] = await Promise.all(['economia', 'problemas-tablon', 'arte','mapa-destrezas'].map(async nombre => {
     if (datosLocales) return datosLocales[nombre];
     const r = await fetch('datos/' + nombre + '.json');
     if (!r.ok) throw Error(nombre);
     return r.json();
   }));
+  cargar(mapa);
+  document.addEventListener('aulaactualizada',()=>rutas(s,sesion));
   try { ultimoTexto = localStorage.getItem(clave); } catch { ultimoTexto = null; }
   try {
     s = ultimoTexto ? JSON.parse(ultimoTexto) : crear();
@@ -348,6 +402,7 @@ async function iniciar() {
     s = crear();
     $('#aviso').textContent = 'No se pudo recuperar el barrio. Se guardó una copia de la partida dañada en este navegador.';
   }
+  if (!s.barrio && ultimoTexto && s.nivel>1) s.manual=true;
   s.partida = eco.pararElReloj(s.partida);
   seleccionado = s.partida.obras.find(o => esLugar(o.id))?.id;
   pintar();
@@ -355,13 +410,14 @@ async function iniciar() {
   else if (!s.entro && !s.serie && !s.partida.primera_tienda) actuar('portada');
   document.addEventListener('click', ev => {
     const accion = ev.target.closest('[data-accion]')?.dataset.accion;
+    if (accion==='casilla') {const b=ev.target.closest('button'); return b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));}
     if (accion && !bloqueada) actuar(accion);
   });
   document.addEventListener('visibilitychange', () => {
     s.partida = eco.pararElReloj(s.partida);
     if (document.hidden) guardar();
   });
-  window.addEventListener('storage', ev => { if (ev.key === clave) guardar(); });
+  window.addEventListener('storage', ev => { if (!sesion && ev.key === clave) guardar(); });
   tick();
   setInterval(tick, 500);
 }

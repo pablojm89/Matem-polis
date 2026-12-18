@@ -827,3 +827,10 @@ export function turnoEsperado(datos, clientes, acierto) {
     cuentas: clientes + hayRevancha,
   };
 }
+
+// Las ventas y los encargos de la ciudad comparten los límites del almacén.
+export function abonar(partida, datos, cantidad) {
+  const p = copiar(partida);
+  if (Number.isSafeInteger(cantidad)) ingresar(p, datos, cantidad, []);
+  return p;
+}
