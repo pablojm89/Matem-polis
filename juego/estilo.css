@@ -1,0 +1,130 @@
+:root {
+  --tinta:#173f42; --verde:#106755; --papel:#fffdf3; --oro:#ffcb54; --sombra:0 4px 0 #154a3c22;
+  font:17px/1.35 "Trebuchet MS",system-ui,sans-serif;
+  color:var(--tinta); background:#e9f4e9;
+}
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:radial-gradient(#36866219 1px,transparent 1.4px) 0 0/19px 19px}
+button,input,select {font:inherit;color:inherit}
+button,select {cursor:pointer;border:none;background:none;font-weight:750;border-radius:14px;min-height:44px;padding:8px 14px}
+button:hover {filter:brightness(.96);transform:translateY(-1px)}
+button:active {transform:translateY(2px)}
+:focus-visible {outline:4px solid #2976ed;outline-offset:3px}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {font-weight:900;letter-spacing:-.04em;line-height:1.12}
+h1 {display:flex;align-items:center;font-size:1.67rem;gap:10px;color:#fff9de}
+h1 img {width:52px;height:52px}
+h2 {font-size:clamp(23px,3vw,34px)}
+h3 {font-size:1.52rem}
+header {background:#104f47;color:white;border-bottom:4px solid #093e38}
+.barra,main {width:min(1170px,95vw);margin:auto}
+.barra,.fila,footer,#recursos,.dato,nav button,#progreso {display:flex;align-items:center;gap:14px}
+.barra {min-height:78px}
+#recursos {margin-left:auto}
+.dato {gap:7px;background:#093f39;padding:5px 13px;border-radius:30px;font-weight:bold}
+.dato b {color:#fff;font-size:1.2rem}
+.dato small {color:#d5eee4}
+svg {width:28px;height:28px;vertical-align:middle;flex-shrink:0}
+.menu {background:#ffffff18;color:white}
+.fila,footer {justify-content:space-between}
+.fila {margin:22px 0 16px}
+#progreso {font-weight:bold;font-size:.95rem;gap:8px}
+.puntos {display:flex;gap:4px}
+.puntos i {background:#c2d9ca;width:22px;height:11px;border-radius:8px}
+.puntos .ok {background:#178466}
+.tablero {display:grid;grid-template-columns: minmax(0,1fr) clamp(310px,30%,365px);gap:20px}
+#mapa {align-self:center;position:relative;aspect-ratio:3/2;background:#cbe1ac url(../arte/lamina-calle-colegio.webp) center/cover;border-radius:24px;box-shadow:0 0 0 4px var(--papel),0 6px 0 #154a3c22;container-type:inline-size}
+.solar {position:absolute;width:15%;aspect-ratio:1;min-height:0;padding:0;display:block}
+.solar img {width:100%;height:100%;object-fit:contain;display:block;transition:filter .25s,transform .25s}
+.solar span {position:absolute;left:50%;top:88%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1.96cqw,17px);background:#fffcef;border-radius:20px;padding:3px 8px;box-shadow:0 2px 3px #28372a5c}
+.solar.cerrado img {filter:grayscale(.85) contrast(.82)}
+.solar.obra span,.solar.listo span,.solar.elegido span {background:var(--oro)}
+.solar.abierto span {background:#11594e;color:white}
+.solar:hover img,.solar.elegido img,.solar.listo img {filter:drop-shadow(0 0 4px white) drop-shadow(0 0 2px #fdba25);transform:translateY(-3%)}
+.solar .precio {color:#894019}
+.cole {width:31%;aspect-ratio:3/2}
+#panel,dialog,nav button {background:var(--papel);border-radius:23px;border:2px solid #d5e0c9;box-shadow:var(--sombra)}
+#panel,dialog {padding:clamp(16px,2vw,28px)}
+#panel,.pila {display:flex;flex-direction:column;justify-content:center;gap:14px}
+#panel {position:relative;text-align:center;align-items:stretch}
+.retrato {width:100%;height:clamp(88px,11vw,138px);object-fit:contain;margin:0 auto}
+.etiqueta {text-transform:uppercase;letter-spacing:.1em;font-size:.77rem;font-weight:900;color:#246858}
+.principal,.secundario,select {background:var(--oro);border-bottom:4px solid #d4932c;font-weight:800;min-height:50px;color:#422d11}
+.secundario,select {background:#e3efe4;border-color:#bfdaca;color:var(--verde)}
+.principal svg {margin-right:5px}
+nav {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0 8px}
+nav button {text-align:left;padding:9px 16px;font-size:1.1rem}
+nav img {width:70px;height:68px;object-fit:contain}
+nav small {display:block;font-size:.84rem;font-weight:500;color:#47655f;margin-top:3px}
+footer {font-size:.87rem;color:#406559;padding-bottom:10px}
+footer button {text-decoration:underline}
+dialog {width:min(500px,94vw);max-height:92dvh;color:inherit;text-align:center}
+dialog::backdrop {background:#0b302ecc;backdrop-filter:blur(3px)}
+dialog h2 {font-size:1.55rem}
+dialog a {color:var(--verde)}
+dialog .fila {margin:0;justify-content:center}
+input {font-size:1.6rem;font-weight:800;width:100%;border:2px solid #619788;border-radius:12px;padding:9px;text-align:center}
+label {flex:1;font-weight:bold}
+form p {font-size:1.2rem}
+.nota,#aviso:not(:empty) {padding:12px;border-radius:12px;background:#fff0c1}
+.bien {background:#d6efcf}
+#aviso:not(:empty) {text-align:center}
+progress {accent-color:var(--verde);width:100%}
+@media(min-width:950px) and (max-height:780px){
+  .barra,main {width:min(95vw,1040px)}
+  .barra {min-height:60px}
+  .fila {margin:12px 0}
+  #panel {gap:10px;padding:14px}
+  .retrato {height:95px}
+  nav {margin:14px 0 0}
+  nav img {height:48px;width:50px}
+}
+@media(max-width:940px){
+  .tablero {grid-template-columns:1fr;gap:16px}
+  main {max-width:740px}
+  #panel {display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:center}
+  #panel>*:not(button),#panel button:only-of-type {grid-column:1/-1}
+  #panel .retrato {display:none}
+  nav button {flex-direction:column;gap:4px;text-align:center;font-size:1rem;padding:10px}
+  .dato small {display:none}
+}
+@media(max-width:680px){
+  :root {font-size:15px}
+  .barra {flex-wrap:wrap;gap:5px;padding:6px 0 9px}
+  .menu {margin-left:auto}
+  h1 img {width:38px;height:38px}
+  #recursos {order:3;justify-content:space-between;gap:4px;width:100%}
+  .dato {padding:4px 8px;gap:5px}
+  .dato small {display:inline;font-size:11px}
+  .dato svg {width:21px;height:21px}
+  .fila {margin:14px 0;gap:5px}
+  .puntos {display:none}
+  #progreso {font-size:.82rem}
+  #mapa {border-radius:15px}
+  .solar span {font-size:2.65cqw;padding:2px 3px}
+  .solar .precio {display:none}
+  nav {gap:6px;margin-top:13px}
+  nav img {height:46px;width:50px}
+  nav button {padding:7px 3px;font-size:.94rem;border-radius:16px}
+  nav small {display:none}
+  #panel {padding:14px}
+  button {padding:7px}
+}
+@media(max-width:390px){.dato small{display:none}.fila h2{font-size:19px}}
+.vecino {position:absolute;width:9%;height:19%;object-fit:contain;pointer-events:none}
+h1 img {border-radius:11px}
+@media(min-width:941px) and (max-height:660px) {
+  .barra,main {width:min(95vw,930px)}
+  .barra {min-height:54px}
+  h1 img {height:43px;width:43px}
+  .fila {margin:9px 0}
+  .retrato {height:70px}
+  #panel {gap:8px;font-size:.95rem}
+  nav {margin-top:11px}
+  nav button {padding:4px 12px}
+  .solar span {padding:3px 5px}
+}
+.filas {align-self:center;display:grid;gap:3px}
+.filas div {display:flex;gap:5px;border-radius:10px;background:#eed7ad;padding:2px 6px}
+.filas div.tapada {height:17px;background:#cda571}
+.filas i {background:#559b41;border:2px solid #347048;border-radius:50% 35%;height:13px;width:13px}
