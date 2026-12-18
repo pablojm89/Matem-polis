@@ -179,3 +179,7 @@ Qué cambia (interpretación de Claude):
 ## Partida libre en la raíz
 
 Se revisó el estado de la rama principal en `3407243` para dejar una partida utilizable. La portada anterior solo conducía a la prueba del centro. Se conservaron los accesos del piloto y se conectaron por separado el mapa, la economía, las cuentas, el tablón, los talleres y las obras del colegio. El progreso sustituye al calendario de clase en este modo. La partida se guarda en `matemopolis-libre-v1` y se puede generar una copia autónoma. Alcance, comprobaciones y tareas escolares pendientes en [REVISION.md](REVISION.md).
+
+## Ilustraciones completas de la partida libre
+
+Se completaron los lotes de producción con siete imágenes para la portada, las obras y los mostradores y cuatro gestos de la seño de apoyo y Tachón. La partida libre incorpora las 48 imágenes y 36 recortes. Se probaron la portada, los estados de obra, los seis edificios mejorados, la decoración, las actividades, el reto y la galería. Las entregas en PNG conservan manifiestos separados y las fichas del piloto conservan sus estados de aprobación. Véase [REVISION.md](REVISION.md).

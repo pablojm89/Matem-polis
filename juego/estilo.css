@@ -37,10 +37,10 @@ svg {width:28px;height:28px;vertical-align:middle;flex-shrink:0}
 .solar {position:absolute;width:15%;aspect-ratio:1;min-height:0;padding:0;display:block}
 .solar img {width:100%;height:100%;object-fit:contain;display:block;transition:filter .25s,transform .25s}
 .solar span {position:absolute;left:50%;top:88%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1.96cqw,17px);background:#fffcef;border-radius:20px;padding:3px 8px;box-shadow:0 2px 3px #28372a5c}
-.solar.cerrado img {filter:grayscale(.85) contrast(.82)}
+.solar.cerrado .edificio,.gris {filter:grayscale(1) brightness(1.05) contrast(.9)}
 .solar.obra span,.solar.listo span,.solar.elegido span {background:var(--oro)}
 .solar.abierto span {background:#11594e;color:white}
-.solar:hover img,.solar.elegido img,.solar.listo img {filter:drop-shadow(0 0 4px white) drop-shadow(0 0 2px #fdba25);transform:translateY(-3%)}
+.solar:hover .edificio,.solar.elegido .edificio,.solar.listo .edificio {filter:drop-shadow(0 0 4px white) drop-shadow(0 0 2px #fdba25);transform:translateY(-3%)}
 .solar .precio {color:#894019}
 .cole {width:31%;aspect-ratio:3/2}
 #panel,dialog,nav button {background:var(--papel);border-radius:23px;border:2px solid #d5e0c9;box-shadow:var(--sombra)}
@@ -128,3 +128,91 @@ h1 img {border-radius:11px}
 .filas div {display:flex;gap:5px;border-radius:10px;background:#eed7ad;padding:2px 6px}
 .filas div.tapada {height:17px;background:#cda571}
 .filas i {background:#559b41;border:2px solid #347048;border-radius:50% 35%;height:13px;width:13px}
+
+/* Portada y cartel de cartulina */
+body:has(.portada[open]) {overflow:hidden;height:100dvh}
+dialog.portada {
+  width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden;
+  border:none;border-radius:0;padding:0;background:#eadcc4;
+}
+.portada[open] {display:grid;place-items:center}
+.barrio {position:absolute;width:100%;height:100%;object-fit:cover;filter:grayscale(.86) brightness(.93)}
+.letrero {width:min(72vw,112dvh);position:relative;container-type:inline-size;animation:llegar .5s ease-out}
+.azulejo {width:100%;display:block;filter:drop-shadow(0 12px 10px #31201245)}
+.bienvenida {position:absolute;inset:23% 10% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqw}
+.bienvenida h2 {font-size:9.1cqw;color:#233f78;letter-spacing:-.06em;text-shadow:0 .4cqw 0 #e7d2a8}
+.bienvenida p {font-size:3.3cqw;font-weight:800;letter-spacing:.02em;color:#97532f}
+.bienvenida button {margin-top:1.6cqw;font-size:clamp(16px,3.2cqw,30px);padding:1.1cqw 6cqw;border-radius:2cqw;min-height:42px}
+.gato {width:17%;position:absolute;right:11%;bottom:5%;filter:drop-shadow(0 4px 2px #50391a47)}
+@keyframes llegar {from {transform:translateY(-28px);opacity:0}}
+
+/* La calle, las piezas de obra y la ola desde la puerta. */
+.edificio,.edificio img,.edificio canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edificio {transition:transform .2s}
+.edificio .anterior,.solar.obra .base,.solar.listo .base {filter:grayscale(1) brightness(1.05) contrast(.9)}
+.solar .andamio {z-index:1}
+.solar span {z-index:3}
+.detalle {position:absolute;object-fit:contain;pointer-events:none;object-position:center bottom}
+.estreno .base,.estreno canvas {animation:ola .95s ease-in-out}
+@keyframes ola {from {clip-path:circle(0% at var(--puerta))} to {clip-path:circle(130% at var(--puerta))}}
+.confeti {position:absolute;top:0;width:8px;height:13px;border-radius:2px;pointer-events:none;opacity:0;animation:caer 1.6s ease-in;z-index:5}
+@keyframes caer {10% {opacity:1} 80% {opacity:1} to {opacity:0;transform:translate(-12px,min(42vw,420px)) rotate(410deg)}}
+.extras {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.extras button {font-size:.92rem;color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.extras button:hover {background:#d3eada}
+.articulo {display:flex;align-items:center;gap:12px;text-align:left}
+.articulo img {width:62px;height:55px;object-fit:contain;margin:0}
+.muestras {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.muestras i {display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px}
+.muestras button[aria-pressed=true] {outline:2px solid var(--verde);background:#d8ecdd}
+.galeria {width:min(1024px,95vw)}
+.album {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.album figure {margin:0;padding:10px;background:#e8efdf;border-radius:14px}
+.album img {width:100%;height:145px;object-fit:contain}
+.album span {font-weight:bold;font-size:.86rem}
+.galeria .pila>button {position:sticky;bottom:0}
+.escena {position:relative;height:clamp(105px,21dvh,182px);border-radius:16px;background:#e0ede0;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.escena img {height:100%;object-fit:contain}
+.escena .fondo {position:absolute;inset:0;width:100%;object-fit:cover;object-position:center 55%}
+.escena .persona {position:relative;height:122%}
+.escena .puesto {width:51%;height:125%;object-position:center bottom;align-self:end}
+.escena small {font-weight:bold;max-width:38%}
+dialog:has(.escena) .pila {gap:10px}
+@media(max-height:700px){
+  dialog:has(.escena) {padding:12px}
+  dialog:has(.escena) .pila {gap:6px}
+  .escena {height:88px}
+  form p {font-size:1.03rem}
+  form h3 {font-size:1.26rem}
+}
+@media(max-width:720px) and (orientation:portrait){
+  .letrero {width:99vw}
+  .bienvenida p {font-size:4.7cqw}
+  .bienvenida button {border-radius:12px}
+  .extras {gap:4px}
+  .extras button {font-size:.86rem}
+  .album {grid-template-columns:1fr 1fr}
+  .album img {height:95px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {animation:none!important;transition:none!important}
+  .anterior {display:none!important}
+}
+
+.album button {width:100%;padding:0}
+.album button:hover {background:#d6e5c7}
+.ampliacion {width:100%;height:min(68dvh,700px);object-fit:contain;background:#e8efdf;border-radius:18px}
+.escena .fondo ~ .persona {height:180%;align-self:start;margin-top:0;top:-20%}
+.escena:has(.fondo)::after {content:"";position:absolute;inset:auto 0 0;height:9%;background:#a84e20;border-top:5px solid #e6a242}
+.portada button:focus-visible {outline-color:#2b508d;outline-width:3px}
+
+@media(prefers-reduced-motion:no-preference) {
+  .cambio {animation:resaltar .68s ease-out}
+  .entrada .tablero {animation:llegar .5s ease-out}
+  .entrada nav {animation:llegar .5s .12s both}
+  .escena .persona {animation:aparecer .25s ease-out}
+  .solar.listo span {animation:resaltar .9s 2}
+  .nota.bien {animation:aparecer .3s ease-out}
+}
+@keyframes resaltar {35% {color:#ffd05c;transform:scale(1.12)}}
+@keyframes aparecer {from {opacity:0;transform:translateY(7px)}}

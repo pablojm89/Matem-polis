@@ -35,10 +35,13 @@ def exportar(destino):
     css = css.replace('../arte/lamina-calle-colegio.webp', imagen('lamina-calle-colegio.webp'))
     html = html.replace('<link rel="stylesheet" href="juego/estilo.css">', '<style>' + css + '</style>')
     html = re.sub(r'"arte/([\w.-]+)"', lambda m: '"' + imagen(m[1]) + '"', html)
-    recursos = {p.stem: imagen(p.name) for p in (RAIZ / 'arte').glob('*.webp')
-                if p.stem not in ('lamina-calle-colegio', 'hoja-delegados', 'icono')}
+    recursos = {p.stem: uri('image/webp', p.read_bytes())
+                for carpeta in ('arte', 'juego/arte') for p in (RAIZ / carpeta).glob('*.webp')}
     datos = {k: json.loads((RAIZ / 'datos' / (k + '.json')).read_text())
              for k in ('economia', 'problemas-tablon')}
+    catalogo = json.loads((RAIZ / 'datos/arte.json').read_text())
+    datos['arte'] = {k: {'nombre': f['nombre'], 'lote': f['lote']} for k, f in catalogo.items()
+                     if not k.startswith('_') and f['lote'] in (1, 2)}
     carga = '<script type="importmap">' + json.dumps({'imports': modulos}) + '</script>'
     contenido = json.dumps({'imagenes': recursos, 'datos': datos}).replace('<', r'\u003c')
     carga += '<script id="sin-red" type="application/json">' + contenido + '</script>'

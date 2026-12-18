@@ -1,6 +1,6 @@
 # Plan de Matemópolis
 
-**Estado actual.** La raíz ya abre una [partida libre](README.md) con los cinco lugares, turnos, pedidos, talleres y mejoras. La [revisión y hoja de ruta](REVISION.md) distingue esta versión de las entregas escolares. Las reglas específicas de la partida libre no cambian el piloto. La observación con alumnado, el cuaderno común y la validación de la economía siguen pendientes.
+**Estado actual.** La raíz ya abre una [partida libre](README.md) con los cinco lugares, turnos, pedidos, talleres y mejoras. La [revisión y hoja de ruta](REVISION.md) distingue esta versión de las entregas escolares. Las reglas específicas de la partida libre no cambian el piloto. El álbum libre incorpora las 48 ilustraciones de la primera calle. La observación con alumnado, el cuaderno común y la validación de la economía siguen pendientes.
 
 **Plan escolar original.** *Matemópolis: el cole y su barrio* es un juego web de gestión para trabajar todas las matemáticas de 2.º ciclo (3.º y 4.º). El concepto y la especificación de la primera calle están escritos y comprobados con programas; ahora se construye el **prototipo de cajas grises** (entrega 0), que diez alumnos probarán una hora. Este curso se hace una calle, no seis. Lo que manda sobre lo demás sigue sin saberse: si los ordenadores del centro conservan la partida de cada niño. Nada de esto lo ha probado todavía ningún alumno: todos los tiempos, precios y porcentajes son supuestos hasta el piloto.
 

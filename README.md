@@ -1,10 +1,10 @@
 # Matemópolis · El cole y su barrio
 
-Juego de gestión para practicar matemáticas de 3.º y 4.º de Primaria. La portada abre directamente la partida libre de la calle del Colegio. No pide nombre, usuario ni correo.
+Juego de gestión para practicar matemáticas de 3.º y 4.º de Primaria. La portada abre la partida libre de la calle del Colegio. Al volver, el juego recupera la partida abierta. No pide nombre, usuario ni correo.
 
 ## Para jugar
 
-1. Elige la Panadería o la Papelería. Empiezas con 80 ladrillos. Tu primera tienda cuesta 50 y tarda dos minutos.
+1. Pulsa **Empezar** y elige la Panadería o la Papelería. Empiezas con 80 ladrillos. Tu primera tienda cuesta 50 y tarda dos minutos.
 2. Pulsa **Atender un turno**. Cada acierto a la primera quita tres minutos de obra. Al acabar las tres cuentas cobras ladrillos. Si te equivocas puedes corregir y recibir parte de la paga.
 3. Pulsa **Cortar la cinta**. Elige otra obra en el mapa o resuelve un pedido del tablón. El farol guarda hasta seis chispas para la siguiente obra.
 4. Abre los cinco lugares para obtener el título. En **Colegio** puedes hacer arreglos, contratar otra cuadrilla al subir de nivel y preparar la chocolatada.
@@ -13,6 +13,12 @@ Juego de gestión para practicar matemáticas de 3.º y 4.º de Primaria. La por
 Un día dura 25 minutos de juego. El reloj se detiene al ocultar o cerrar la pestaña. Tras tres turnos o pedidos puedes terminar el día en **Partida**. Al amanecer avanzan las obras y se cobra la caja de la noche.
 
 **Guardado**. Una partida por navegador, perfil y dirección. Al volver al mismo sitio se recupera incluso el ejercicio pendiente. No se sincroniza entre equipos ni entre la web y la copia descargada. Evita la navegación privada y comprueba que aparece el aviso de guardado. Para borrar el barrio usa **Partida → Nueva partida** y confirma. Para un equipo compartido usa perfiles distintos.
+
+## El barrio ilustrado
+
+Desde el mapa, **Álbum de ilustraciones** muestra las 48 imágenes de producción de la primera calle. Pulsa cualquier lámina para ampliarla. **Decorar el barrio** permite cambiar el color de los toldos y comprar adornos. **El reto de Tachón** propone detectar errores de multiplicación sin alterar la partida. Para volver a ver el cartel de bienvenida usa **Partida → Ver portada**.
+
+Cada obra se distingue por el andamio. Al cortar la cinta, una ola de color despierta el lugar. Las mejoras cambian los edificios y los arreglos se ven en el patio. Si el dispositivo tiene activada la reducción de movimiento, se omiten las animaciones.
 
 ## Arranque
 
