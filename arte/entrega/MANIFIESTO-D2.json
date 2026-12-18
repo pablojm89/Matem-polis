@@ -1,0 +1,49 @@
+{
+  "lote": 2,
+  "archivos": [
+    {
+      "nombre": "apoyo-recta.png",
+      "sha256": "1709c0e40279085be0c47b5cb9c260f02349c913d951e5f7e41ad9a1fd326124",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "apoyo-barra.png"
+      ],
+      "notas": "Se usó el PNG original del primer gesto entregado en el lote 2 como referencia."
+    },
+    {
+      "nombre": "apoyo-carrito.png",
+      "sha256": "f51cfd75c12031f1cfeffe8268a672e23b9b449a91daa20e5dbeb823eba3df4c",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "apoyo-barra.png"
+      ],
+      "notas": "Se usó el PNG original del primer gesto entregado en el lote 2 como referencia."
+    },
+    {
+      "nombre": "tachon-reloj.png",
+      "sha256": "691500936daad1d1e0a0f348bc20f65014e5f880710da8af6709638d8a8eafd1",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "tachon-papel.png"
+      ],
+      "notas": "Se usó el PNG original del primer gesto entregado en el lote 2 como referencia. El original tiene un margen superior estrecho. El integrador lo iguala al primer gesto."
+    },
+    {
+      "nombre": "tachon-corbata.png",
+      "sha256": "1e1b6f4a7a7f78c80f5bb2bca243573e508d7faa2c44cf474ae85cc10f116f33",
+      "ancho": 1024,
+      "alto": 1536,
+      "modo": "nueva",
+      "adjuntas": [
+        "tachon-papel.png"
+      ],
+      "notas": "Se usó el PNG original del primer gesto entregado en el lote 2 como referencia."
+    }
+  ]
+}
